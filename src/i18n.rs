@@ -1,0 +1,156 @@
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Lang {
+    #[default]
+    #[serde(rename = "en")]
+    En,
+    #[serde(rename = "de")]
+    De,
+}
+
+impl Lang {
+    pub const ALL: [Lang; 2] = [Lang::En, Lang::De];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Lang::En => "English",
+            Lang::De => "Deutsch",
+        }
+    }
+}
+
+const STRINGS: &[(&str, &str, &str)] = &[
+    ("channel_hint", "Channel name", "Kanalname"),
+    ("user_hint", "@username", "@benutzername"),
+    ("tiktok_key", "TikTok key", "TikTok-Key"),
+    ("optional", "optional", "optional"),
+    ("key_note", "optional, only if you hit limits", "optional, nur bei Limits"),
+    ("connect", "Connect", "Verbinden"),
+    ("disconnect", "Disconnect", "Trennen"),
+    ("test", "Test message", "Testnachricht"),
+    ("test_tip", "Sends a test message to the window so you can see if everything arrives.", "Schickt eine Probe-Nachricht aufs Fenster, um zu sehen, ob alles ankommt."),
+    ("test_text", "Hello from the arm! ♥ ({n}s)", "Hallo vom Arm! äöü ß ♥ ({n}s)"),
+    ("clear", "Clear", "Leeren"),
+    ("clear_tip", "Removes all messages from the window.", "Löscht alle Nachrichten im Fenster."),
+    ("resend", "Resend", "Neu senden"),
+    ("resend_tip", "Sends the whole window to VRChat again, for example after switching avatars.", "Schickt den ganzen Inhalt nochmal an VRChat, zum Beispiel nach einem Avatarwechsel."),
+    ("st_off", "off", "aus"),
+    ("st_connecting", "connecting…", "verbinde …"),
+    ("st_connected", "connected", "verbunden"),
+    ("st_error", "error", "Fehler"),
+    ("d_timeout", "connection timed out", "Zeitüberschreitung beim Verbinden"),
+    ("d_connect_failed", "could not connect: {e}", "Verbindung fehlgeschlagen: {e}"),
+    ("d_server_closed", "the server closed the connection", "Der Server hat die Verbindung getrennt"),
+    ("d_no_data", "no more data, reconnecting", "Keine Daten mehr, verbinde neu"),
+    ("d_unknown_format", "connected, but the data format is unknown", "verbunden, aber Datenformat unbekannt"),
+    ("d_closed", "disconnected ({c})", "getrennt ({c})"),
+    ("d_closed_reason", "disconnected: {r} ({c})", "getrennt: {r} ({c})"),
+    ("d_ended", "connection ended", "Verbindung beendet"),
+    ("osc_to", "OSC to {a}", "OSC an {a}"),
+    ("osc_sent", "last sent {n}s ago", "zuletzt gesendet vor {n}s"),
+    ("osc_error", "error: {e}", "Fehler: {e}"),
+    ("settings", "Settings", "Einstellungen"),
+    ("sec_display", "What the window shows", "Was im Fenster angezeigt wird"),
+    ("max_rows", "Lines per message, at most", "Höchstens so viele Zeilen pro Nachricht"),
+    (
+        "max_rows_hint",
+        "Longer messages are cut off with … so one message does not fill the whole window. The window has {n} lines.",
+        "Lange Nachrichten werden danach mit … abgeschnitten, damit eine Nachricht nicht das ganze Fenster füllt. Das Fenster hat {n} Zeilen.",
+    ),
+    ("commands", "Bot commands", "Bot-Befehle"),
+    ("hide", "hide", "ausblenden"),
+    (
+        "commands_hint",
+        "Messages starting with ! (for example !song or !discord) are not shown.",
+        "Nachrichten, die mit ! anfangen (zum Beispiel !song oder !discord), werden nicht angezeigt.",
+    ),
+    ("ignore", "Never show these names", "Diese Namen nie anzeigen"),
+    ("ignore_hint", "For example bots. Separate names with commas.", "Zum Beispiel Bots. Mehrere Namen mit Komma trennen."),
+    ("sec_vrchat", "Connection to VRChat", "Verbindung zu VRChat"),
+    ("address", "Address and port", "Adresse und Port"),
+    (
+        "address_hint",
+        "Usually 127.0.0.1 and 9000. Only change this if VRChat runs on another PC or you use a different OSC port.",
+        "Normal ist 127.0.0.1 und 9000. Nur ändern, wenn VRChat auf einem anderen PC läuft oder du einen anderen OSC-Port eingestellt hast.",
+    ),
+    ("step", "Pause while sending", "Pause beim Senden"),
+    (
+        "step_hint",
+        "Lower means new messages show up faster. If wrong or shifted letters appear on the arm, raise it, for example to 30 to 40 ms.",
+        "Kleiner heißt, neue Nachrichten erscheinen schneller. Wenn auf dem Arm falsche oder verrutschte Buchstaben auftauchen, den Wert höher stellen, zum Beispiel auf 30 bis 40 ms.",
+    ),
+    ("sec_program", "Program", "Programm"),
+    ("language", "Language", "Sprache"),
+    ("language_hint", "Only changes the program, not the chat.", "Ändert nur das Programm, nicht den Chat."),
+    ("auto_connect", "Connect automatically", "Automatisch verbinden"),
+    ("on", "on", "an"),
+    ("auto_connect_hint", "Connect to Twitch and TikTok as soon as the program opens.", "Beim Öffnen des Programms sofort mit Twitch und TikTok verbinden."),
+    ("updates", "Updates", "Updates"),
+    ("version", "Version {v}", "Version {v}"),
+    ("check_updates", "Check for updates", "Nach Updates suchen"),
+    ("checking", "Checking…", "Suche …"),
+    ("up_to_date", "You have the latest version.", "Du hast die neueste Version."),
+    ("bar_available", "Version {v} is available.", "Version {v} ist verfügbar."),
+    ("bar_update", "Update now", "Jetzt updaten"),
+    ("bar_notes", "What's new", "Was ist neu"),
+    ("bar_later", "Later", "Später"),
+    ("bar_downloading", "Downloading version {v}… {p}%", "Version {v} wird geladen … {p}%"),
+    ("bar_installing", "Installing version {v}, the program restarts…", "Version {v} wird installiert, das Programm startet neu …"),
+    ("bar_failed", "Update failed: {e}", "Update fehlgeschlagen: {e}"),
+    ("bar_retry", "Try again", "Nochmal versuchen"),
+    ("check_failed", "Could not check for updates: {e}", "Update-Suche fehlgeschlagen: {e}"),
+    ("offline", "no connection to GitHub", "keine Verbindung zu GitHub"),
+];
+
+pub fn t(lang: Lang, key: &str) -> String {
+    STRINGS
+        .iter()
+        .find(|(k, _, _)| *k == key)
+        .map(|(_, en, de)| match lang {
+            Lang::En => *en,
+            Lang::De => *de,
+        })
+        .unwrap_or(key)
+        .to_string()
+}
+
+pub fn tf(lang: Lang, key: &str, args: &[(&str, String)]) -> String {
+    let mut s = t(lang, key);
+    for (k, v) in args {
+        s = s.replace(&format!("{{{k}}}"), v);
+    }
+    s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keys_unique_and_filled() {
+        for (i, (k, en, de)) in STRINGS.iter().enumerate() {
+            assert!(!en.is_empty() && !de.is_empty(), "{k}");
+            assert!(STRINGS.iter().skip(i + 1).all(|(o, _, _)| o != k), "duplicate {k}");
+        }
+    }
+
+    #[test]
+    fn placeholders_match() {
+        for (k, en, de) in STRINGS {
+            let ph = |s: &str| {
+                let mut v: Vec<String> = s.split('{').skip(1).filter_map(|p| p.split('}').next().map(str::to_string)).collect();
+                v.sort();
+                v
+            };
+            assert_eq!(ph(en), ph(de), "{k}");
+        }
+    }
+
+    #[test]
+    fn default_is_english() {
+        assert_eq!(Lang::default(), Lang::En);
+        assert_eq!(tf(Lang::En, "version", &[("v", "1.2.3".into())]), "Version 1.2.3");
+        assert_eq!(t(Lang::De, "connect"), "Verbinden");
+    }
+}

@@ -1,0 +1,11 @@
+# Changelog
+
+## [0.1.0] - 2026-12-16
+- New: Twitch chat without login and TikTok LIVE chat through Euler Stream
+- New: Chat window on the avatar's forearm over OSC, 10 lines with 40 characters, a colored bar per message (purple for Twitch, pink for TikTok)
+- New: Long messages wrap at word borders and are cut off after a set number of lines
+- New: Messages deleted by Twitch moderators and banned users disappear from the window
+- New: Bot commands and chosen names can be hidden
+- New: Unity installer under Tools > NyrexFur > Arm Chat with local-only parameters, backup and remove
+- New: English and German, English by default
+- New: Setup and update bar when a new version is out

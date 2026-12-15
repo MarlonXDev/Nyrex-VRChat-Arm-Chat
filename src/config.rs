@@ -1,0 +1,91 @@
+use crate::i18n::Lang;
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Settings {
+    pub twitch_channel: String,
+    pub tiktok_user: String,
+    pub euler_key: String,
+    pub use_twitch: bool,
+    pub use_tiktok: bool,
+    pub osc_host: String,
+    pub osc_port: u16,
+    pub step_ms: u64,
+    pub max_rows: usize,
+    pub hide_commands: bool,
+    pub ignore: String,
+    pub auto_connect: bool,
+    pub lang: Lang,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            twitch_channel: String::new(),
+            tiktok_user: String::new(),
+            euler_key: String::new(),
+            use_twitch: true,
+            use_tiktok: true,
+            osc_host: "127.0.0.1".into(),
+            osc_port: 9000,
+            step_ms: 20,
+            max_rows: 3,
+            hide_commands: true,
+            ignore: "nightbot, streamelements, streamlabs, moobot, fossabot, wizebot".into(),
+            auto_connect: false,
+            lang: Lang::En,
+        }
+    }
+}
+
+impl Settings {
+    pub fn ignored(&self, login: &str, name: &str) -> bool {
+        self.ignore
+            .split([',', ';', ' '])
+            .map(|s| s.trim().trim_start_matches('@').to_lowercase())
+            .filter(|s| !s.is_empty())
+            .any(|s| s == login.to_lowercase() || s == name.to_lowercase())
+    }
+}
+
+fn path() -> Option<PathBuf> {
+    Some(dirs::config_dir()?.join("NyrexArmChat").join("settings.json"))
+}
+
+pub fn load() -> Settings {
+    path().and_then(|p| std::fs::read_to_string(p).ok()).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
+}
+
+pub fn save(s: &Settings) {
+    if let Some(p) = path() {
+        if let Some(dir) = p.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        if let Ok(json) = serde_json::to_string_pretty(s) {
+            let _ = std::fs::write(p, json);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ignore_list() {
+        let s = Settings::default();
+        assert!(s.ignored("nightbot", "Nightbot"));
+        assert!(s.ignored("x", "StreamElements"));
+        assert!(!s.ignored("lukas_vr", "Lukas_VR"));
+    }
+
+    #[test]
+    fn partial_json_uses_defaults() {
+        let s: Settings = serde_json::from_str(r#"{"twitch_channel":"nyrexfur"}"#).unwrap();
+        assert_eq!(s.twitch_channel, "nyrexfur");
+        assert_eq!(s.osc_port, 9000);
+        assert_eq!(s.lang, Lang::En);
+    }
+}

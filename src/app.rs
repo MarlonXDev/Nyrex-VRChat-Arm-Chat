@@ -1,0 +1,454 @@
+use std::sync::Arc;
+use std::time::Instant;
+
+use eframe::egui::{self, Align2, Color32, CornerRadius, FontId, Pos2, Rect, RichText, Vec2};
+
+use crate::charset::{self, ACCENT};
+use crate::config::{self, Settings};
+use crate::hub::{ConnState, Detail, Event, Hub};
+use crate::i18n::{t, tf, Lang};
+use crate::layout::{self, ChatMessage, Source, COLS, ROWS};
+use crate::update::{self, Updater};
+
+const TWITCH: Color32 = Color32::from_rgb(169, 112, 255);
+const TIKTOK: Color32 = Color32::from_rgb(254, 44, 85);
+const SYSTEM: Color32 = Color32::from_rgb(150, 150, 160);
+const BG: Color32 = Color32::from_rgb(16, 16, 20);
+const TEXT: Color32 = Color32::from_rgb(236, 236, 240);
+const BAR: Color32 = Color32::from_rgb(88, 54, 160);
+const HINT: Color32 = Color32::from_gray(135);
+const UPDATE_INTERVAL: f64 = 1800.0;
+
+type Repaint = Arc<dyn Fn() + Send + Sync>;
+
+pub fn run() -> eframe::Result {
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_title("Nyrex Arm Chat")
+            .with_inner_size([560.0, 640.0])
+            .with_min_inner_size([480.0, 480.0]),
+        ..Default::default()
+    };
+    eframe::run_native(
+        "Nyrex Arm Chat",
+        options,
+        Box::new(|cc| {
+            let ctx = cc.egui_ctx.clone();
+            let repaint: Repaint = Arc::new(move || ctx.request_repaint());
+            Ok(Box::new(ArmChatApp::new(repaint)))
+        }),
+    )
+}
+
+struct ArmChatApp {
+    hub: Hub,
+    edit: Settings,
+    started: Instant,
+    updater: Updater,
+    repaint: Repaint,
+    last_check: Instant,
+    bar_hidden: bool,
+    install_started: bool,
+}
+
+impl ArmChatApp {
+    fn new(repaint: Repaint) -> Self {
+        let settings = config::load();
+        let mut hub = Hub::new(settings.clone(), repaint.clone());
+        if settings.auto_connect {
+            hub.connect();
+        }
+        let updater = Updater::new();
+        updater.check(true, repaint.clone());
+        Self {
+            hub,
+            edit: settings,
+            started: Instant::now(),
+            updater,
+            repaint,
+            last_check: Instant::now(),
+            bar_hidden: false,
+            install_started: false,
+        }
+    }
+
+    fn push_settings(&mut self) {
+        let changed = {
+            let mut st = self.hub.state.lock().unwrap();
+            if st.settings != self.edit {
+                st.settings = self.edit.clone();
+                true
+            } else {
+                false
+            }
+        };
+        if changed {
+            config::save(&self.edit);
+            self.hub.settings_changed();
+        }
+    }
+
+    fn start_install(&mut self, release: update::Release) {
+        self.install_started = true;
+        self.bar_hidden = false;
+        let settings = self.edit.clone();
+        self.updater.install(release, Box::new(move || config::save(&settings)), self.repaint.clone());
+    }
+
+    fn update_bar(&mut self, ui: &mut egui::Ui) {
+        let lang = self.edit.lang;
+        let state = self.updater.get();
+        let (text, button, progress, page) = match &state {
+            update::State::Available(r) if !self.bar_hidden => {
+                (tf(lang, "bar_available", &[("v", r.version.clone())]), Some(t(lang, "bar_update")), None, r.page.clone())
+            }
+            update::State::Downloading { release, done, total } => {
+                let f = if *total > 0 { *done as f32 / *total as f32 } else { 0.0 };
+                let p = format!("{:.0}", f * 100.0);
+                (tf(lang, "bar_downloading", &[("v", release.version.clone()), ("p", p)]), None, Some(f), release.page.clone())
+            }
+            update::State::Installing(r) => (tf(lang, "bar_installing", &[("v", r.version.clone())]), None, None, String::new()),
+            update::State::Failed(e) if self.install_started && !self.bar_hidden => {
+                (tf(lang, "bar_failed", &[("e", fail_text(lang, e))]), Some(t(lang, "bar_retry")), None, String::new())
+            }
+            _ => return,
+        };
+        let mut clicked_main = false;
+        let mut clicked_close = false;
+        egui::Panel::top("update_bar").exact_size(34.0).frame(egui::Frame::new().fill(BAR)).show(ui, |ui| {
+            let rect = ui.max_rect();
+            let p = ui.painter().clone();
+            let font = FontId::proportional(13.0);
+            let bfont = FontId::proportional(12.5);
+            let text_w = p.layout_no_wrap(text.clone(), font.clone(), Color32::WHITE).size().x;
+            let b1 = button.clone().map(|b| {
+                let w = p.layout_no_wrap(b.clone(), bfont.clone(), BAR).size().x + 24.0;
+                (b, w)
+            });
+            let notes = t(lang, "bar_notes");
+            let b2w = p.layout_no_wrap(notes.clone(), bfont.clone(), Color32::WHITE).size().x + 24.0;
+            let total = text_w + 14.0 + b1.as_ref().map(|b| b.1 + 8.0).unwrap_or(0.0) + if page.is_empty() { 0.0 } else { b2w };
+            let mut x = (rect.center().x - total / 2.0).max(rect.left() + 10.0);
+            p.text(egui::pos2(x, rect.center().y), Align2::LEFT_CENTER, &text, font, Color32::WHITE);
+            x += text_w + 14.0;
+            if let Some((label, w)) = b1 {
+                let br = Rect::from_min_size(egui::pos2(x, rect.center().y - 11.0), Vec2::new(w, 22.0));
+                let r = ui.interact(br, ui.scope_id().with("bar_main"), egui::Sense::click());
+                p.rect_filled(br, CornerRadius::same(2), if r.hovered() { Color32::from_rgb(235, 228, 255) } else { Color32::WHITE });
+                p.text(br.center(), Align2::CENTER_CENTER, label, bfont.clone(), BAR);
+                clicked_main = r.clicked();
+                x += w + 8.0;
+            }
+            if !page.is_empty() {
+                let br = Rect::from_min_size(egui::pos2(x, rect.center().y - 11.0), Vec2::new(b2w, 22.0));
+                let r = ui.interact(br, ui.scope_id().with("bar_notes"), egui::Sense::click());
+                let stroke = if r.hovered() { Color32::WHITE } else { Color32::from_white_alpha(150) };
+                p.rect_stroke(br, CornerRadius::same(2), egui::Stroke::new(1.0, stroke), egui::StrokeKind::Inside);
+                p.text(br.center(), Align2::CENTER_CENTER, notes, bfont, Color32::WHITE);
+                if r.clicked() {
+                    ui.ctx().open_url(egui::OpenUrl::new_tab(&page));
+                }
+            }
+            if button.is_some() {
+                let xr = Rect::from_center_size(rect.right_center() - Vec2::new(18.0, 0.0), Vec2::splat(22.0));
+                let xresp = ui.interact(xr, ui.scope_id().with("bar_close"), egui::Sense::click());
+                if xresp.hovered() {
+                    p.rect_filled(xr, CornerRadius::same(2), Color32::from_white_alpha(30));
+                }
+                for (a, b) in [(Vec2::new(-5.0, -5.0), Vec2::new(5.0, 5.0)), (Vec2::new(-5.0, 5.0), Vec2::new(5.0, -5.0))] {
+                    p.line_segment([xr.center() + a, xr.center() + b], egui::Stroke::new(1.5, Color32::WHITE));
+                }
+                clicked_close = xresp.on_hover_text(t(lang, "bar_later")).clicked();
+            }
+            if let Some(f) = progress {
+                let pr = Rect::from_min_size(egui::pos2(rect.left(), rect.bottom() - 2.0), Vec2::new(rect.width() * f, 2.0));
+                p.rect_filled(pr, CornerRadius::ZERO, Color32::WHITE);
+            }
+        });
+        if clicked_close {
+            self.bar_hidden = true;
+        }
+        if clicked_main {
+            match state {
+                update::State::Available(r) => self.start_install(r),
+                update::State::Failed(_) => {
+                    self.install_started = false;
+                    self.updater.check(false, self.repaint.clone());
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
+fn fail_text(lang: Lang, f: &update::Fail) -> String {
+    match f {
+        update::Fail::Offline => t(lang, "offline"),
+        update::Fail::Other(e) => e.clone(),
+    }
+}
+
+fn detail_text(lang: Lang, d: &Detail) -> Option<String> {
+    Some(match d {
+        Detail::None => return None,
+        Detail::Joined(s) => s.clone(),
+        Detail::Timeout => t(lang, "d_timeout"),
+        Detail::ConnectFailed(e) | Detail::Io(e) => tf(lang, "d_connect_failed", &[("e", e.clone())]),
+        Detail::ServerClosed => t(lang, "d_server_closed"),
+        Detail::NoData => t(lang, "d_no_data"),
+        Detail::Notice(n) => n.clone(),
+        Detail::UnknownFormat => t(lang, "d_unknown_format"),
+        Detail::Closed(c, r) if r.is_empty() => tf(lang, "d_closed", &[("c", c.to_string())]),
+        Detail::Closed(c, r) => tf(lang, "d_closed_reason", &[("c", c.to_string()), ("r", r.clone())]),
+        Detail::Ended => t(lang, "d_ended"),
+    })
+}
+
+fn status_line(ui: &mut egui::Ui, lang: Lang, st: &(ConnState, Detail)) {
+    let detail = detail_text(lang, &st.1);
+    let (color, label) = match st.0 {
+        ConnState::Off => (Color32::from_gray(110), t(lang, "st_off")),
+        ConnState::Connecting => (Color32::from_rgb(230, 180, 60), t(lang, "st_connecting")),
+        ConnState::Connected => (Color32::from_rgb(80, 200, 120), detail.unwrap_or_else(|| t(lang, "st_connected"))),
+        ConnState::Error => (Color32::from_rgb(230, 80, 80), detail.unwrap_or_else(|| t(lang, "st_error"))),
+    };
+    let (rect, _) = ui.allocate_exact_size(Vec2::splat(10.0), egui::Sense::hover());
+    ui.painter().circle_filled(rect.center(), 4.5, color);
+    ui.label(RichText::new(label).color(Color32::from_gray(190)));
+}
+
+fn row_color(marker: u8) -> Color32 {
+    match layout::marker_source(marker) {
+        layout::MARK_TWITCH => TWITCH,
+        layout::MARK_TIKTOK => TIKTOK,
+        layout::MARK_SYSTEM => SYSTEM,
+        _ => TEXT,
+    }
+}
+
+fn heart(p: &egui::Painter, pos: Pos2, size: f32, color: Color32) {
+    let c0 = pos + Vec2::new(0.0, -size * 0.2);
+    p.circle_filled(c0 + Vec2::new(-size * 0.5, -size * 0.3), size * 0.55, color);
+    p.circle_filled(c0 + Vec2::new(size * 0.5, -size * 0.3), size * 0.55, color);
+    p.add(egui::Shape::convex_polygon(
+        vec![c0 + Vec2::new(-size * 1.02, -size * 0.12), c0 + Vec2::new(size * 1.02, -size * 0.12), c0 + Vec2::new(0.0, size * 1.2)],
+        color,
+        egui::Stroke::NONE,
+    ));
+}
+
+fn preview(ui: &mut egui::Ui, grid: &layout::Grid) {
+    let width = ui.available_width();
+    let cell_w = (width - 24.0) / COLS as f32;
+    let cell_h = cell_w * 2.0 * 1.25;
+    let height = cell_h * ROWS as f32 + 20.0;
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(width, height), egui::Sense::hover());
+    let p = ui.painter_at(rect);
+    p.rect_filled(rect, CornerRadius::same(8), BG);
+    let font = FontId::monospace(cell_w * 1.4);
+    let origin = rect.min + Vec2::new(12.0, 10.0);
+    for r in 0..ROWS {
+        let marker = grid[r * COLS];
+        let accent = row_color(marker);
+        let y = origin.y + r as f32 * cell_h;
+        if marker != 0 {
+            let next_cont = r + 1 < ROWS && layout::marker_cont(grid[(r + 1) * COLS]);
+            let top = if layout::marker_cont(marker) { 0.0 } else { 0.15 };
+            let bottom = if next_cont { 1.0 } else { 0.85 };
+            let bar = Rect::from_min_max(
+                Pos2::new(origin.x + cell_w * 0.2, y + cell_h * top),
+                Pos2::new(origin.x + cell_w * 0.5, y + cell_h * bottom),
+            );
+            p.rect_filled(bar, CornerRadius::ZERO, accent);
+        }
+        for c in 1..COLS {
+            let code = grid[r * COLS + c];
+            let (g, acc) = if code >= ACCENT { (code - ACCENT, true) } else { (code, false) };
+            let ch = charset::decode_glyph(g);
+            if ch == ' ' {
+                continue;
+            }
+            let pos = Pos2::new(origin.x + (c as f32 + 0.5) * cell_w, y + cell_h * 0.5);
+            let color = if acc { accent } else { TEXT };
+            if ch == '♥' {
+                heart(&p, pos, cell_w * 0.32, color);
+            } else {
+                p.text(pos, Align2::CENTER_CENTER, ch, font.clone(), color);
+            }
+        }
+    }
+}
+
+fn section(ui: &mut egui::Ui, title: String) {
+    ui.add_space(6.0);
+    ui.label(RichText::new(title).strong());
+    ui.separator();
+}
+
+fn setting(ui: &mut egui::Ui, title: String, hint: String, add: impl FnOnce(&mut egui::Ui)) {
+    ui.label(RichText::new(title).color(Color32::from_gray(225)));
+    add(ui);
+    ui.label(RichText::new(hint).color(HINT));
+    ui.add_space(4.0);
+}
+
+impl eframe::App for ArmChatApp {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        if self.last_check.elapsed().as_secs_f64() >= UPDATE_INTERVAL {
+            self.last_check = Instant::now();
+            self.updater.check(true, self.repaint.clone());
+        }
+        self.update_bar(ui);
+        let lang = self.edit.lang;
+
+        egui::CentralPanel::default().show(ui, |ui| {
+            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                ui.spacing_mut().item_spacing = Vec2::new(8.0, 8.0);
+                ui.heading("Nyrex Arm Chat");
+                ui.add_space(4.0);
+
+                let (twitch_st, tiktok_st, grid, osc_error, last_sent) = {
+                    let st = self.hub.state.lock().unwrap();
+                    (st.twitch.clone(), st.tiktok.clone(), st.grid, st.osc_error.clone(), st.last_sent)
+                };
+                let connected = self.hub.connected();
+
+                egui::Grid::new("sources").num_columns(3).spacing([10.0, 8.0]).show(ui, |ui| {
+                    ui.checkbox(&mut self.edit.use_twitch, RichText::new("Twitch").color(TWITCH));
+                    ui.add_enabled_ui(!connected, |ui| {
+                        ui.add_sized(
+                            [180.0, 22.0],
+                            egui::TextEdit::singleline(&mut self.edit.twitch_channel).hint_text(t(lang, "channel_hint")),
+                        );
+                    });
+                    ui.horizontal(|ui| status_line(ui, lang, &twitch_st));
+                    ui.end_row();
+
+                    ui.checkbox(&mut self.edit.use_tiktok, RichText::new("TikTok").color(TIKTOK));
+                    ui.add_enabled_ui(!connected, |ui| {
+                        ui.add_sized([180.0, 22.0], egui::TextEdit::singleline(&mut self.edit.tiktok_user).hint_text(t(lang, "user_hint")));
+                    });
+                    ui.horizontal(|ui| status_line(ui, lang, &tiktok_st));
+                    ui.end_row();
+
+                    ui.label(t(lang, "tiktok_key"));
+                    ui.add_enabled_ui(!connected, |ui| {
+                        ui.add_sized(
+                            [180.0, 22.0],
+                            egui::TextEdit::singleline(&mut self.edit.euler_key).password(true).hint_text(t(lang, "optional")),
+                        );
+                    });
+                    ui.label(RichText::new(t(lang, "key_note")).color(Color32::from_gray(140)));
+                    ui.end_row();
+                });
+
+                ui.horizontal(|ui| {
+                    if connected {
+                        if ui.button(t(lang, "disconnect")).clicked() {
+                            self.hub.disconnect();
+                        }
+                    } else if ui.button(t(lang, "connect")).clicked() {
+                        self.push_settings();
+                        self.hub.connect();
+                    }
+                    if ui.button(t(lang, "test")).on_hover_text(t(lang, "test_tip")).clicked() {
+                        let n = self.started.elapsed().as_secs().to_string();
+                        let _ = self.hub.sender().send(Event::Message(ChatMessage {
+                            source: Source::System,
+                            id: None,
+                            login: "test".into(),
+                            name: "Test".into(),
+                            text: tf(lang, "test_text", &[("n", n)]),
+                        }));
+                    }
+                    if ui.button(t(lang, "clear")).on_hover_text(t(lang, "clear_tip")).clicked() {
+                        self.hub.clear();
+                    }
+                    if ui.button(t(lang, "resend")).on_hover_text(t(lang, "resend_tip")).clicked() {
+                        self.hub.resend();
+                    }
+                });
+
+                preview(ui, &grid);
+
+                let mut line = tf(lang, "osc_to", &[("a", format!("{}:{}", self.edit.osc_host, self.edit.osc_port))]);
+                let mut color = Color32::from_gray(150);
+                if let Some(e) = &osc_error {
+                    line = format!("{line} · {}", tf(lang, "osc_error", &[("e", e.clone())]));
+                    color = Color32::from_rgb(230, 80, 80);
+                } else if let Some(at) = last_sent {
+                    line = format!("{line} · {}", tf(lang, "osc_sent", &[("n", at.elapsed().as_secs().to_string())]));
+                }
+                ui.label(RichText::new(line).color(color));
+
+                egui::CollapsingHeader::new(t(lang, "settings")).default_open(false).show(ui, |ui| {
+                    section(ui, t(lang, "sec_display"));
+                    setting(ui, t(lang, "max_rows"), tf(lang, "max_rows_hint", &[("n", ROWS.to_string())]), |ui| {
+                        ui.add(egui::Slider::new(&mut self.edit.max_rows, 1..=ROWS));
+                    });
+                    setting(ui, t(lang, "commands"), t(lang, "commands_hint"), |ui| {
+                        ui.checkbox(&mut self.edit.hide_commands, t(lang, "hide"));
+                    });
+                    setting(ui, t(lang, "ignore"), t(lang, "ignore_hint"), |ui| {
+                        ui.add(egui::TextEdit::multiline(&mut self.edit.ignore).desired_rows(2).desired_width(f32::INFINITY));
+                    });
+
+                    section(ui, t(lang, "sec_vrchat"));
+                    setting(ui, t(lang, "address"), t(lang, "address_hint"), |ui| {
+                        ui.horizontal(|ui| {
+                            ui.add(egui::TextEdit::singleline(&mut self.edit.osc_host).desired_width(120.0));
+                            ui.add(egui::DragValue::new(&mut self.edit.osc_port).range(1..=65535));
+                        });
+                    });
+                    setting(ui, t(lang, "step"), t(lang, "step_hint"), |ui| {
+                        ui.add(egui::Slider::new(&mut self.edit.step_ms, 5..=100).suffix(" ms"));
+                    });
+
+                    section(ui, t(lang, "sec_program"));
+                    setting(ui, t(lang, "language"), t(lang, "language_hint"), |ui| {
+                        egui::ComboBox::from_id_salt("lang").selected_text(self.edit.lang.name()).show_ui(ui, |ui| {
+                            for l in Lang::ALL {
+                                ui.selectable_value(&mut self.edit.lang, l, l.name());
+                            }
+                        });
+                    });
+                    setting(ui, t(lang, "auto_connect"), t(lang, "auto_connect_hint"), |ui| {
+                        ui.checkbox(&mut self.edit.auto_connect, t(lang, "on"));
+                    });
+
+                    section(ui, t(lang, "updates"));
+                    ui.label(tf(lang, "version", &[("v", update::VERSION.to_string())]));
+                    ui.horizontal(|ui| {
+                        let state = self.updater.get();
+                        let busy =
+                            matches!(state, update::State::Checking | update::State::Downloading { .. } | update::State::Installing(_));
+                        if ui.add_enabled(!busy, egui::Button::new(t(lang, "check_updates"))).clicked() {
+                            self.bar_hidden = false;
+                            self.install_started = false;
+                            self.updater.check(false, self.repaint.clone());
+                        }
+                        let note = match state {
+                            update::State::Checking => Some((t(lang, "checking"), HINT)),
+                            update::State::UpToDate => Some((t(lang, "up_to_date"), HINT)),
+                            update::State::Available(r) => Some((tf(lang, "bar_available", &[("v", r.version)]), TWITCH)),
+                            update::State::Failed(e) if !self.install_started => {
+                                Some((tf(lang, "check_failed", &[("e", fail_text(lang, &e))]), Color32::from_rgb(230, 80, 80)))
+                            }
+                            _ => None,
+                        };
+                        if let Some((text, c)) = note {
+                            ui.label(RichText::new(text).color(c));
+                        }
+                    });
+                });
+            });
+        });
+
+        self.push_settings();
+        ui.ctx().request_repaint_after(std::time::Duration::from_secs(1));
+    }
+
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        config::save(&self.edit);
+    }
+}

@@ -1,0 +1,48 @@
+# Nyrex Arm Chat
+
+Shows your Twitch and TikTok chat as a chat window on the forearm of your VRChat avatar. The program reads the chat and sends it to your avatar over OSC. Since the window is part of the avatar, your stream camera sees it too, so viewers can tell what you are reading.
+
+## Download
+
+Get `NyrexArmChat-Setup-x.y.z.exe` and `NyrexArmChat-Unity-x.y.z.zip` from the [Releases page](https://github.com/MarlonXDev/Nyrex-VRChat-Arm-Chat/releases/latest). The setup installs for your user only and needs no admin rights. Windows 10 and 11, 64 bit.
+
+Windows SmartScreen may warn because the setup is not code-signed: choose "More info", then "Run anyway". `SHA256SUMS.txt` on the release page lets you check the download.
+
+The program looks for a new version on start and every 30 minutes. A bar at the top shows when one is out, one click installs it and restarts the program.
+
+## Unity
+
+1. Unpack `NyrexArmChat-Unity-x.y.z.zip` and copy the `ArmChat` folder anywhere under `Assets` in your avatar project. The setup also puts a copy next to the program.
+2. Open `Tools > NyrexFur > Arm Chat`, drop in your avatar, pick an arm and press **Install**.
+3. The `ArmChat` object now sits on the forearm. Move, rotate and scale it as you like.
+4. Upload the avatar.
+
+The installer backs up your FX controller, parameters and menu to `Assets/NyrexFur/ArmChat/Generated/<Avatar>/Backup_...` first. **Remove** takes everything out again.
+
+All 18 parameters (`ArmChat_On`, `ArmChat_Ptr`, `ArmChat_C0` to `ArmChat_C15`) are local only and cost no synced bits. Only you and your own view or stream camera see the window, other players don't.
+
+## VRChat
+
+1. Turn on OSC: Action Menu > Options > OSC > Enabled.
+2. If you used the avatar with OSC before, press Action Menu > Options > OSC > **Reset Config** and reload the avatar, so VRChat knows the new parameters.
+3. Turn on **Arm Chat** in your menu.
+
+## Program
+
+Enter your Twitch channel and/or TikTok username and press **Connect**. Twitch doesn't need to be open in a browser. TikTok only works while you are live. Without a key the free tier of [Euler Stream](https://www.eulerstream.com) is used; if you hit its limits, get a free key there and enter it as **TikTok key**.
+
+**Test message** shows whether anything arrives on your arm. If letters show up wrong or shifted, raise **Pause while sending** in the settings.
+
+Settings are stored in `%APPDATA%\NyrexArmChat\settings.json`.
+
+## Building
+
+```
+cargo build --release
+```
+
+The setup is built with [Inno Setup](https://jrsoftware.org/isinfo.php): `ISCC.exe /DAppVersion=x.y.z installer\setup.iss`.
+
+## License
+
+MIT
