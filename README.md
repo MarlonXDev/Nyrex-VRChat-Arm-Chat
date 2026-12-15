@@ -14,7 +14,7 @@ The program looks for a new version on start and every 30 minutes. A bar at the 
 
 1. Unpack `NyrexArmChat-Unity-x.y.z.zip` and copy the `ArmChat` folder anywhere under `Assets` in your avatar project. The setup also puts a copy next to the program.
 2. Open `Tools > NyrexFur > Arm Chat`, drop in your avatar, pick an arm and press **Install**.
-3. The `ArmChat` object now sits on the forearm. Move, rotate and scale it as you like.
+3. The `ArmChat` object now stands upright on the forearm and faces you when you hold your arm like a watch. Move, rotate and scale it as you like.
 4. Upload the avatar.
 
 The installer backs up your FX controller, parameters and menu to `Assets/NyrexFur/ArmChat/Generated/<Avatar>/Backup_...` first. **Remove** takes everything out again.

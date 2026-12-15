@@ -228,21 +228,24 @@ namespace NyrexFur.ArmChat
             go.name = ObjectName;
 
             float len = Vector3.Distance(lower.position, hand.position);
-            Vector3 up = d.transform.up;
-            Vector3 along = Vector3.ProjectOnPlane(hand.position - lower.position, up).normalized;
+            Vector3 along = (hand.position - lower.position).normalized;
             if (along.sqrMagnitude < 0.01f)
             {
                 along = left ? -d.transform.right : d.transform.right;
             }
-            Vector3 forward = -up;
-            Vector3 localUp = Vector3.Cross(forward, along);
+            Vector3 up = Vector3.ProjectOnPlane(d.transform.up, along).normalized;
+            Vector3 facing = Vector3.ProjectOnPlane(Vector3.ProjectOnPlane(d.transform.forward, along), up).normalized;
+            if (facing.sqrMagnitude < 0.01f)
+            {
+                facing = Vector3.Cross(up, along).normalized * (left ? 1f : -1f);
+            }
 
-            float height = len * 0.42f;
+            float height = len * 0.5f;
             float areaH = 1f - 2f * Padding;
             float aspect = areaH * 2f / LineSpacing + 2f * Padding;
 
-            go.transform.position = Vector3.Lerp(lower.position, hand.position, 0.5f) + up * len * 0.2f;
-            go.transform.rotation = Quaternion.LookRotation(forward, localUp);
+            go.transform.position = Vector3.Lerp(lower.position, hand.position, 0.55f) + up * (len * 0.12f + height * 0.5f);
+            go.transform.rotation = Quaternion.LookRotation(-facing, up);
             go.transform.SetParent(lower, true);
             float s = Mathf.Max(1e-6f, lower.lossyScale.x);
             go.transform.localScale = new Vector3(height * aspect / s, height / s, 1f);
@@ -253,6 +256,7 @@ namespace NyrexFur.ArmChat
             mat.SetFloat("_Aspect", aspect);
             mat.SetFloat("_Padding", Padding);
             mat.SetFloat("_LineSpacing", LineSpacing);
+            SetPlaceholder(mat);
             AssetDatabase.CreateAsset(mat, folder + "/ArmChat.mat");
 
             var mr = go.GetComponent<MeshRenderer>();
@@ -266,6 +270,29 @@ namespace NyrexFur.ArmChat
             go.SetActive(false);
             Undo.RegisterCreatedObjectUndo(go, "Arm Chat");
             return go;
+        }
+
+        private static void SetPlaceholder(Material mat)
+        {
+            const int cols = 40;
+            const int row = 9;
+            string name = "Arm Chat";
+            string text = " waiting for the program...";
+            var codes = new List<int> { 3 };
+            foreach (char c in name)
+            {
+                codes.Add(c == ' ' ? 128 : c + 128);
+            }
+            codes.Add(':');
+            foreach (char c in text)
+            {
+                codes.Add(c == ' ' ? 0 : c);
+            }
+            for (int i = 0; i < codes.Count && i < cols; i++)
+            {
+                int code = codes[i];
+                mat.SetFloat("_Char" + (row * cols + i), code > 127 ? code - 255 : code);
+            }
         }
 
         private class Clips

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.2] - 2026-12-16
+- Changed: The chat window stands upright on the forearm and faces you when you hold your arm like a watch
+- New: The window shows "Arm Chat: waiting for the program..." until the program sends the chat, so it can be placed in Unity
+
 ## [0.1.1] - 2026-12-16
 - New: Events in the window with a gold bar: Twitch subs, resubs, gifted subs, gift bombs, bits and raids, TikTok gifts, follows, shares and subscriptions
 - New: Events tab to turn each event type on or off, with a test event
