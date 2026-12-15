@@ -31,6 +31,8 @@ All 18 parameters (`ArmChat_On`, `ArmChat_Ptr`, `ArmChat_C0` to `ArmChat_C15`) a
 
 Enter your Twitch channel and/or TikTok username and press **Connect**. Twitch doesn't need to be open in a browser. TikTok only works while you are live. Without a key the free tier of [Euler Stream](https://www.eulerstream.com) is used; if you hit its limits, get a free key there and enter it as **TikTok key**.
 
+The **Events** tab picks which events show up besides normal messages: Twitch subs, gifted subs, bits and raids, TikTok gifts, follows and shares. Events get a gold bar. Twitch follows are not available without logging in, so they are not shown.
+
 **Test message** shows whether anything arrives on your arm. If letters show up wrong or shifted, raise **Pause while sending** in the settings.
 
 Settings are stored in `%APPDATA%\NyrexArmChat\settings.json`.

@@ -1,4 +1,5 @@
 use crate::charset::{self, ACCENT};
+use crate::i18n::{t, tf, Lang};
 
 pub const COLS: usize = 40;
 pub const ROWS: usize = 10;
@@ -10,6 +11,7 @@ pub const MARK_TWITCH: u8 = 1;
 pub const MARK_TIKTOK: u8 = 2;
 pub const MARK_SYSTEM: u8 = 3;
 pub const MARK_CONT: u8 = 4;
+pub const MARK_EVENT: u8 = 8;
 
 pub fn marker_source(m: u8) -> u8 {
     m & 3
@@ -17,6 +19,10 @@ pub fn marker_source(m: u8) -> u8 {
 
 pub fn marker_cont(m: u8) -> bool {
     m & MARK_CONT != 0
+}
+
+pub fn marker_event(m: u8) -> bool {
+    m & MARK_EVENT != 0
 }
 
 pub type Grid = [u8; CELLS];
@@ -39,23 +45,76 @@ impl Source {
 }
 
 #[derive(Clone, Debug, PartialEq)]
+pub enum Kind {
+    Chat,
+    Sub { months: u32, tier: String },
+    SubGift { to: String },
+    MassGift { count: u32 },
+    Bits(u32),
+    Raid(u32),
+    Gift { name: String, count: u32 },
+    Follow,
+    Share,
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct ChatMessage {
     pub source: Source,
+    pub kind: Kind,
     pub id: Option<String>,
     pub login: String,
     pub name: String,
     pub text: String,
 }
 
-fn wrap(name: &[u8], text: &[u8], max_rows: usize) -> Vec<Vec<u8>> {
+impl ChatMessage {
+    pub fn chat(source: Source, id: Option<String>, login: String, name: String, text: String) -> Self {
+        Self { source, kind: Kind::Chat, id, login, name, text }
+    }
+}
+
+fn tier_suffix(tier: &str) -> String {
+    match tier {
+        "Prime" => " (Prime)".into(),
+        "2000" => " (Tier 2)".into(),
+        "3000" => " (Tier 3)".into(),
+        _ => String::new(),
+    }
+}
+
+pub fn event_phrase(lang: Lang, kind: &Kind) -> Option<String> {
+    Some(match kind {
+        Kind::Chat => return None,
+        Kind::Sub { months, tier } if *months > 1 => tf(lang, "ev_sub_months", &[("n", months.to_string())]) + &tier_suffix(tier),
+        Kind::Sub { tier, .. } => t(lang, "ev_sub") + &tier_suffix(tier),
+        Kind::SubGift { to } => tf(lang, "ev_subgift", &[("to", to.clone())]),
+        Kind::MassGift { count: 1 } => t(lang, "ev_massgift_one"),
+        Kind::MassGift { count } => tf(lang, "ev_massgift", &[("n", count.to_string())]),
+        Kind::Bits(n) => tf(lang, "ev_bits", &[("n", n.to_string())]),
+        Kind::Raid(n) => tf(lang, "ev_raid", &[("n", n.to_string())]),
+        Kind::Gift { name, count } if *count > 1 => tf(lang, "ev_gift_many", &[("g", name.clone()), ("n", count.to_string())]),
+        Kind::Gift { name, .. } => tf(lang, "ev_gift", &[("g", name.clone())]),
+        Kind::Follow => t(lang, "ev_follow"),
+        Kind::Share => t(lang, "ev_share"),
+    })
+}
+
+fn wrap(name: &[u8], phrase: &[u8], text: &[u8], max_rows: usize) -> Vec<Vec<u8>> {
     let mut words: Vec<Vec<u8>> = Vec::new();
     if !name.is_empty() {
         let mut w: Vec<u8> = name.iter().take(NAME_MAX).map(|g| g + ACCENT).collect();
         while w.last() == Some(&ACCENT) {
             w.pop();
         }
-        w.push(b':');
         words.push(w);
+    }
+    for w in phrase.split(|g| *g == 0).filter(|w| !w.is_empty()) {
+        words.push(w.iter().map(|g| g + ACCENT).collect());
+    }
+    if let Some(last) = words.last_mut() {
+        if phrase.is_empty() || !text.is_empty() {
+            last.push(b':');
+        }
     }
     for w in text.split(|g| *g == 0).filter(|w| !w.is_empty()) {
         words.push(w.to_vec());
@@ -104,11 +163,12 @@ fn wrap(name: &[u8], text: &[u8], max_rows: usize) -> Vec<Vec<u8>> {
     rows
 }
 
-pub fn message_rows(msg: &ChatMessage, max_rows: usize) -> Vec<[u8; COLS]> {
+pub fn message_rows(msg: &ChatMessage, max_rows: usize, lang: Lang) -> Vec<[u8; COLS]> {
     let name = charset::encode(&msg.name);
+    let phrase = event_phrase(lang, &msg.kind).map(|p| charset::encode(&p)).unwrap_or_default();
     let text = charset::encode(&msg.text);
-    let marker = msg.source.marker();
-    wrap(&name, &text, max_rows.max(1))
+    let marker = msg.source.marker() | if msg.kind == Kind::Chat { 0 } else { MARK_EVENT };
+    wrap(&name, &phrase, &text, max_rows.max(1))
         .into_iter()
         .enumerate()
         .map(|(i, r)| {
@@ -122,13 +182,13 @@ pub fn message_rows(msg: &ChatMessage, max_rows: usize) -> Vec<[u8; COLS]> {
         .collect()
 }
 
-pub fn build_grid<'a, I>(messages: I, max_rows: usize) -> Grid
+pub fn build_grid<'a, I>(messages: I, max_rows: usize, lang: Lang) -> Grid
 where
     I: DoubleEndedIterator<Item = &'a ChatMessage>,
 {
     let mut rows: Vec<[u8; COLS]> = Vec::new();
     for msg in messages.rev() {
-        let mut r = message_rows(msg, max_rows);
+        let mut r = message_rows(msg, max_rows, lang);
         while let Some(row) = r.pop() {
             rows.push(row);
             if rows.len() == ROWS {
@@ -163,13 +223,13 @@ mod tests {
     use super::*;
 
     fn msg(name: &str, text: &str) -> ChatMessage {
-        ChatMessage { source: Source::Twitch, id: None, login: name.to_lowercase(), name: name.into(), text: text.into() }
+        ChatMessage::chat(Source::Twitch, None, name.to_lowercase(), name.into(), text.into())
     }
 
     #[test]
     fn short_message_bottom_row() {
         let m = vec![msg("Kev", "welche welt ist das?")];
-        let g = build_grid(m.iter(), 3);
+        let g = build_grid(m.iter(), 3, Lang::En);
         assert_eq!(row_text(&g, ROWS - 1), "Kev: welche welt ist das?");
         assert_eq!(g[(ROWS - 1) * COLS], MARK_TWITCH);
         assert_eq!(g[(ROWS - 1) * COLS + 1], b'K' + ACCENT);
@@ -183,7 +243,7 @@ mod tests {
     #[test]
     fn wraps_on_words() {
         let m = vec![msg("Lukas_VR", "yo der beat ist richtig krank heute, mach weiter so bitte")];
-        let g = build_grid(m.iter(), 3);
+        let g = build_grid(m.iter(), 3, Lang::En);
         let lines: Vec<String> = (0..ROWS).map(|r| row_text(&g, r)).filter(|s| !s.is_empty()).collect();
         assert_eq!(lines.len(), 2);
         assert_eq!(g[(ROWS - 2) * COLS], MARK_TWITCH);
@@ -197,7 +257,7 @@ mod tests {
     #[test]
     fn long_word_breaks_and_truncates() {
         let m = vec![msg("x", &"a".repeat(200))];
-        let g = build_grid(m.iter(), 3);
+        let g = build_grid(m.iter(), 3, Lang::En);
         let lines: Vec<String> = (0..ROWS).map(|r| row_text(&g, r)).filter(|s| !s.is_empty()).collect();
         assert_eq!(lines.len(), 3);
         assert!(lines[2].ends_with('…'));
@@ -207,7 +267,7 @@ mod tests {
     #[test]
     fn newest_at_bottom_and_overflow() {
         let m: Vec<ChatMessage> = (0..12).map(|i| msg(&format!("u{i}"), "hi")).collect();
-        let g = build_grid(m.iter(), 3);
+        let g = build_grid(m.iter(), 3, Lang::En);
         assert_eq!(row_text(&g, ROWS - 1), "u11: hi");
         assert_eq!(row_text(&g, 0), "u2: hi");
     }
@@ -215,14 +275,33 @@ mod tests {
     #[test]
     fn long_name_cut() {
         let m = vec![msg("AVeryVeryLongUserName123", "ok")];
-        let g = build_grid(m.iter(), 3);
+        let g = build_grid(m.iter(), 3, Lang::En);
         assert_eq!(row_text(&g, ROWS - 1), "AVeryVeryLongUse: ok");
     }
 
     #[test]
     fn emoji_only_message_keeps_name() {
         let m = vec![msg("zoe", "🔥🔥")];
-        let g = build_grid(m.iter(), 3);
+        let g = build_grid(m.iter(), 3, Lang::En);
         assert_eq!(row_text(&g, ROWS - 1), "zoe:");
+    }
+
+    #[test]
+    fn events_have_gold_marker_and_phrase() {
+        let mut e = msg("Kev", "");
+        e.kind = Kind::Sub { months: 5, tier: "1000".into() };
+        let g = build_grid([e.clone()].iter(), 3, Lang::En);
+        assert_eq!(row_text(&g, ROWS - 1), "Kev subscribed for 5 months");
+        assert_eq!(g[(ROWS - 1) * COLS], MARK_TWITCH | MARK_EVENT);
+        assert_eq!(g[(ROWS - 1) * COLS + 5], b's' + ACCENT);
+        e.text = "hype!".into();
+        let g = build_grid([e.clone()].iter(), 3, Lang::De);
+        assert_eq!(row_text(&g, ROWS - 1), "Kev abonniert seit 5 Monaten: hype!");
+        e.kind = Kind::Gift { name: "Rose".into(), count: 5 };
+        e.source = Source::TikTok;
+        e.text.clear();
+        let g = build_grid([e].iter(), 3, Lang::En);
+        assert_eq!(row_text(&g, ROWS - 1), "Kev sent Rose x5");
+        assert_eq!(g[(ROWS - 1) * COLS], MARK_TIKTOK | MARK_EVENT);
     }
 }

@@ -8,6 +8,7 @@ Shader "NyrexFur/ArmChat"
         _TwitchColor ("Twitch", Color) = (0.66, 0.44, 1, 1)
         _TikTokColor ("TikTok", Color) = (1, 0.17, 0.33, 1)
         _SystemColor ("System", Color) = (0.6, 0.6, 0.65, 1)
+        _EventColor ("Events", Color) = (1, 0.78, 0.3, 1)
         _Aspect ("Aspect (width / height)", Float) = 1.7
         _Padding ("Padding", Range(0, 0.25)) = 0.06
         _Corner ("Corner", Range(0, 0.5)) = 0.08
@@ -446,6 +447,7 @@ Shader "NyrexFur/ArmChat"
             float4 _TwitchColor;
             float4 _TikTokColor;
             float4 _SystemColor;
+            float4 _EventColor;
             float _Aspect;
             float _Padding;
             float _Corner;
@@ -889,6 +891,7 @@ Shader "NyrexFur/ArmChat"
 
             float3 rowColor(int marker)
             {
+                if ((marker & 8) != 0) return _EventColor.rgb;
                 marker = marker & 3;
                 if (marker == 1) return _TwitchColor.rgb;
                 if (marker == 2) return _TikTokColor.rgb;
@@ -934,7 +937,7 @@ Shader "NyrexFur/ArmChat"
 
                     if (col == 0)
                     {
-                        if (marker >= 1 && marker <= 7)
+                        if ((marker & 3) != 0)
                         {
                             int nextMarker = row < 9 ? decode(_Chars[(row + 1) * 40]) : 0;
                             float top = (marker & 4) != 0 ? -1.0 : 0.12;

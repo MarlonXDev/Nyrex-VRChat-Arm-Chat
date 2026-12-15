@@ -11,7 +11,7 @@ use tokio::task::JoinHandle;
 
 use crate::charset;
 use crate::config::Settings;
-use crate::layout::{self, ChatMessage, Grid, Source, CELLS};
+use crate::layout::{self, ChatMessage, Grid, Kind, Source, CELLS};
 
 pub const CHUNK: usize = 16;
 pub const CHUNKS: usize = CELLS / CHUNK;
@@ -63,7 +63,7 @@ pub struct State {
 
 impl State {
     fn rebuild(&mut self) {
-        self.grid = layout::build_grid(self.messages.iter(), self.settings.max_rows);
+        self.grid = layout::build_grid(self.messages.iter(), self.settings.max_rows, self.settings.lang);
     }
 
     pub fn apply(&mut self, ev: Event) -> bool {
@@ -73,13 +73,17 @@ impl State {
                 if (m.source == Source::Twitch && !s.use_twitch) || (m.source == Source::TikTok && !s.use_tiktok) {
                     return false;
                 }
-                if s.hide_commands && m.text.trim_start().starts_with('!') {
-                    return false;
-                }
-                if s.ignored(&m.login, &m.name) {
-                    return false;
-                }
-                if charset::encode(&m.text).is_empty() {
+                let allowed = match &m.kind {
+                    Kind::Chat => !(s.hide_commands && m.text.trim_start().starts_with('!')) && !charset::encode(&m.text).is_empty(),
+                    Kind::Sub { .. } => s.ev_subs,
+                    Kind::SubGift { .. } | Kind::MassGift { .. } => s.ev_gifted,
+                    Kind::Bits(_) => s.ev_bits,
+                    Kind::Raid(_) => s.ev_raids,
+                    Kind::Gift { .. } => s.ev_gifts,
+                    Kind::Follow => s.ev_follows,
+                    Kind::Share => s.ev_shares,
+                };
+                if !allowed || s.ignored(&m.login, &m.name) {
                     return false;
                 }
                 self.messages.push_back(m);
@@ -312,7 +316,7 @@ mod tests {
     }
 
     fn m(src: Source, id: &str, login: &str, text: &str) -> ChatMessage {
-        ChatMessage { source: src, id: Some(id.into()), login: login.into(), name: login.into(), text: text.into() }
+        ChatMessage::chat(src, Some(id.into()), login.into(), login.into(), text.into())
     }
 
     #[test]
@@ -324,6 +328,16 @@ mod tests {
         assert!(!s.apply(Event::Message(m(Source::TikTok, "4", "zoe", "🔥🔥"))));
         assert!(s.apply(Event::Message(m(Source::TikTok, "5", "zoe", "nice"))));
         assert_eq!(s.messages.len(), 2);
+        let mut ev = m(Source::Twitch, "6", "raider", "");
+        ev.kind = Kind::Raid(12);
+        assert!(s.apply(Event::Message(ev.clone())));
+        s.settings.ev_raids = false;
+        assert!(!s.apply(Event::Message(ev)));
+        let mut share = m(Source::TikTok, "7", "zoe", "");
+        share.kind = Kind::Share;
+        assert!(!s.apply(Event::Message(share)));
+        s.messages.retain(|x| x.kind == Kind::Chat);
+        s.rebuild();
         assert!(s.apply(Event::Delete(Source::Twitch, "1".into())));
         assert_eq!(s.messages.len(), 1);
         assert!(s.apply(Event::ClearUser(Source::TikTok, "zoe".into())));

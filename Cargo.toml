@@ -1,6 +1,6 @@
 [package]
 name = "nyrex-arm-chat"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 authors = ["NyrexFur"]
 description = "Shows your Twitch and TikTok chat as a window on your VRChat avatar's arm"
@@ -23,6 +23,9 @@ unicode-normalization = "0.1"
 dirs = "7"
 ureq = { version = "2", default-features = false, features = ["tls", "json"] }
 sha2 = "0.10"
+
+[build-dependencies]
+winresource = "0.1"
 
 [profile.release]
 opt-level = 3

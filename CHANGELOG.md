@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1] - 2026-12-16
+- New: Events in the window with a gold bar: Twitch subs, resubs, gifted subs, gift bombs, bits and raids, TikTok gifts, follows, shares and subscriptions
+- New: Events tab to turn each event type on or off, with a test event
+- New: Tabs for Chat, Events and Settings
+- New: Event color in the Unity shader
+- New: App icon for the program, taskbar and setup
+
 ## [0.1.0] - 2026-12-16
 - New: Twitch chat without login and TikTok LIVE chat through Euler Stream
 - New: Chat window on the avatar's forearm over OSC, 10 lines with 40 characters, a colored bar per message (purple for Twitch, pink for TikTok)

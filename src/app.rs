@@ -7,7 +7,7 @@ use crate::charset::{self, ACCENT};
 use crate::config::{self, Settings};
 use crate::hub::{ConnState, Detail, Event, Hub};
 use crate::i18n::{t, tf, Lang};
-use crate::layout::{self, ChatMessage, Source, COLS, ROWS};
+use crate::layout::{self, ChatMessage, Kind, Source, COLS, ROWS};
 use crate::update::{self, Updater};
 
 const TWITCH: Color32 = Color32::from_rgb(169, 112, 255);
@@ -17,18 +17,25 @@ const BG: Color32 = Color32::from_rgb(16, 16, 20);
 const TEXT: Color32 = Color32::from_rgb(236, 236, 240);
 const BAR: Color32 = Color32::from_rgb(88, 54, 160);
 const HINT: Color32 = Color32::from_gray(135);
+const GOLD: Color32 = Color32::from_rgb(255, 199, 77);
 const UPDATE_INTERVAL: f64 = 1800.0;
 
 type Repaint = Arc<dyn Fn() + Send + Sync>;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Tab {
+    Chat,
+    Events,
+    Settings,
+}
+
 pub fn run() -> eframe::Result {
-    let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title("Nyrex Arm Chat")
-            .with_inner_size([560.0, 640.0])
-            .with_min_inner_size([480.0, 480.0]),
-        ..Default::default()
-    };
+    let mut viewport =
+        egui::ViewportBuilder::default().with_title("Nyrex Arm Chat").with_inner_size([560.0, 640.0]).with_min_inner_size([480.0, 480.0]);
+    if let Ok(icon) = eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon-256.png")) {
+        viewport = viewport.with_icon(Arc::new(icon));
+    }
+    let options = eframe::NativeOptions { viewport, ..Default::default() };
     eframe::run_native(
         "Nyrex Arm Chat",
         options,
@@ -49,6 +56,7 @@ struct ArmChatApp {
     last_check: Instant,
     bar_hidden: bool,
     install_started: bool,
+    tab: Tab,
 }
 
 impl ArmChatApp {
@@ -69,6 +77,7 @@ impl ArmChatApp {
             last_check: Instant::now(),
             bar_hidden: false,
             install_started: false,
+            tab: Tab::Chat,
         }
     }
 
@@ -218,6 +227,9 @@ fn status_line(ui: &mut egui::Ui, lang: Lang, st: &(ConnState, Detail)) {
 }
 
 fn row_color(marker: u8) -> Color32 {
+    if layout::marker_event(marker) {
+        return GOLD;
+    }
     match layout::marker_source(marker) {
         layout::MARK_TWITCH => TWITCH,
         layout::MARK_TIKTOK => TIKTOK,
@@ -279,6 +291,14 @@ fn preview(ui: &mut egui::Ui, grid: &layout::Grid) {
     }
 }
 
+fn event_toggle(ui: &mut egui::Ui, value: &mut bool, title: String, hint: String) {
+    ui.checkbox(value, RichText::new(title.clone()).color(Color32::from_gray(225)));
+    ui.indent(title, |ui| {
+        ui.label(RichText::new(hint).color(HINT));
+    });
+    ui.add_space(2.0);
+}
+
 fn section(ui: &mut egui::Ui, title: String) {
     ui.add_space(6.0);
     ui.label(RichText::new(title).strong());
@@ -313,75 +333,108 @@ impl eframe::App for ArmChatApp {
                 };
                 let connected = self.hub.connected();
 
-                egui::Grid::new("sources").num_columns(3).spacing([10.0, 8.0]).show(ui, |ui| {
-                    ui.checkbox(&mut self.edit.use_twitch, RichText::new("Twitch").color(TWITCH));
-                    ui.add_enabled_ui(!connected, |ui| {
-                        ui.add_sized(
-                            [180.0, 22.0],
-                            egui::TextEdit::singleline(&mut self.edit.twitch_channel).hint_text(t(lang, "channel_hint")),
-                        );
-                    });
-                    ui.horizontal(|ui| status_line(ui, lang, &twitch_st));
-                    ui.end_row();
-
-                    ui.checkbox(&mut self.edit.use_tiktok, RichText::new("TikTok").color(TIKTOK));
-                    ui.add_enabled_ui(!connected, |ui| {
-                        ui.add_sized([180.0, 22.0], egui::TextEdit::singleline(&mut self.edit.tiktok_user).hint_text(t(lang, "user_hint")));
-                    });
-                    ui.horizontal(|ui| status_line(ui, lang, &tiktok_st));
-                    ui.end_row();
-
-                    ui.label(t(lang, "tiktok_key"));
-                    ui.add_enabled_ui(!connected, |ui| {
-                        ui.add_sized(
-                            [180.0, 22.0],
-                            egui::TextEdit::singleline(&mut self.edit.euler_key).password(true).hint_text(t(lang, "optional")),
-                        );
-                    });
-                    ui.label(RichText::new(t(lang, "key_note")).color(Color32::from_gray(140)));
-                    ui.end_row();
-                });
-
                 ui.horizontal(|ui| {
-                    if connected {
-                        if ui.button(t(lang, "disconnect")).clicked() {
-                            self.hub.disconnect();
-                        }
-                    } else if ui.button(t(lang, "connect")).clicked() {
-                        self.push_settings();
-                        self.hub.connect();
-                    }
-                    if ui.button(t(lang, "test")).on_hover_text(t(lang, "test_tip")).clicked() {
-                        let n = self.started.elapsed().as_secs().to_string();
-                        let _ = self.hub.sender().send(Event::Message(ChatMessage {
-                            source: Source::System,
-                            id: None,
-                            login: "test".into(),
-                            name: "Test".into(),
-                            text: tf(lang, "test_text", &[("n", n)]),
-                        }));
-                    }
-                    if ui.button(t(lang, "clear")).on_hover_text(t(lang, "clear_tip")).clicked() {
-                        self.hub.clear();
-                    }
-                    if ui.button(t(lang, "resend")).on_hover_text(t(lang, "resend_tip")).clicked() {
-                        self.hub.resend();
+                    for (tab, key) in [(Tab::Chat, "tab_chat"), (Tab::Events, "tab_events"), (Tab::Settings, "tab_settings")] {
+                        ui.selectable_value(&mut self.tab, tab, RichText::new(t(lang, key)).size(15.0));
                     }
                 });
+                ui.separator();
 
-                preview(ui, &grid);
+                if self.tab == Tab::Chat {
+                    egui::Grid::new("sources").num_columns(3).spacing([10.0, 8.0]).show(ui, |ui| {
+                        ui.checkbox(&mut self.edit.use_twitch, RichText::new("Twitch").color(TWITCH));
+                        ui.add_enabled_ui(!connected, |ui| {
+                            ui.add_sized(
+                                [180.0, 22.0],
+                                egui::TextEdit::singleline(&mut self.edit.twitch_channel).hint_text(t(lang, "channel_hint")),
+                            );
+                        });
+                        ui.horizontal(|ui| status_line(ui, lang, &twitch_st));
+                        ui.end_row();
 
-                let mut line = tf(lang, "osc_to", &[("a", format!("{}:{}", self.edit.osc_host, self.edit.osc_port))]);
-                let mut color = Color32::from_gray(150);
-                if let Some(e) = &osc_error {
-                    line = format!("{line} · {}", tf(lang, "osc_error", &[("e", e.clone())]));
-                    color = Color32::from_rgb(230, 80, 80);
-                } else if let Some(at) = last_sent {
-                    line = format!("{line} · {}", tf(lang, "osc_sent", &[("n", at.elapsed().as_secs().to_string())]));
+                        ui.checkbox(&mut self.edit.use_tiktok, RichText::new("TikTok").color(TIKTOK));
+                        ui.add_enabled_ui(!connected, |ui| {
+                            ui.add_sized(
+                                [180.0, 22.0],
+                                egui::TextEdit::singleline(&mut self.edit.tiktok_user).hint_text(t(lang, "user_hint")),
+                            );
+                        });
+                        ui.horizontal(|ui| status_line(ui, lang, &tiktok_st));
+                        ui.end_row();
+
+                        ui.label(t(lang, "tiktok_key"));
+                        ui.add_enabled_ui(!connected, |ui| {
+                            ui.add_sized(
+                                [180.0, 22.0],
+                                egui::TextEdit::singleline(&mut self.edit.euler_key).password(true).hint_text(t(lang, "optional")),
+                            );
+                        });
+                        ui.label(RichText::new(t(lang, "key_note")).color(Color32::from_gray(140)));
+                        ui.end_row();
+                    });
+
+                    ui.horizontal(|ui| {
+                        if connected {
+                            if ui.button(t(lang, "disconnect")).clicked() {
+                                self.hub.disconnect();
+                            }
+                        } else if ui.button(t(lang, "connect")).clicked() {
+                            self.push_settings();
+                            self.hub.connect();
+                        }
+                        if ui.button(t(lang, "test")).on_hover_text(t(lang, "test_tip")).clicked() {
+                            let n = self.started.elapsed().as_secs().to_string();
+                            let _ = self.hub.sender().send(Event::Message(ChatMessage::chat(
+                                Source::System,
+                                None,
+                                "test".into(),
+                                "Test".into(),
+                                tf(lang, "test_text", &[("n", n)]),
+                            )));
+                        }
+                        if ui.button(t(lang, "clear")).on_hover_text(t(lang, "clear_tip")).clicked() {
+                            self.hub.clear();
+                        }
+                        if ui.button(t(lang, "resend")).on_hover_text(t(lang, "resend_tip")).clicked() {
+                            self.hub.resend();
+                        }
+                    });
+
+                    preview(ui, &grid);
+
+                    let mut line = tf(lang, "osc_to", &[("a", format!("{}:{}", self.edit.osc_host, self.edit.osc_port))]);
+                    let mut color = Color32::from_gray(150);
+                    if let Some(e) = &osc_error {
+                        line = format!("{line} · {}", tf(lang, "osc_error", &[("e", e.clone())]));
+                        color = Color32::from_rgb(230, 80, 80);
+                    } else if let Some(at) = last_sent {
+                        line = format!("{line} · {}", tf(lang, "osc_sent", &[("n", at.elapsed().as_secs().to_string())]));
+                    }
+                    ui.label(RichText::new(line).color(color));
                 }
-                ui.label(RichText::new(line).color(color));
 
-                egui::CollapsingHeader::new(t(lang, "settings")).default_open(false).show(ui, |ui| {
+                if self.tab == Tab::Events {
+                    ui.label(RichText::new(t(lang, "events_intro")).color(HINT));
+                    section(ui, "Twitch".into());
+                    event_toggle(ui, &mut self.edit.ev_subs, t(lang, "evs_subs"), t(lang, "evs_subs_hint"));
+                    event_toggle(ui, &mut self.edit.ev_gifted, t(lang, "evs_gifted"), t(lang, "evs_gifted_hint"));
+                    event_toggle(ui, &mut self.edit.ev_bits, t(lang, "evs_bits"), t(lang, "evs_bits_hint"));
+                    event_toggle(ui, &mut self.edit.ev_raids, t(lang, "evs_raids"), t(lang, "evs_raids_hint"));
+                    ui.label(RichText::new(t(lang, "evs_twitch_follow_note")).color(HINT));
+                    section(ui, "TikTok".into());
+                    event_toggle(ui, &mut self.edit.ev_gifts, t(lang, "evs_gifts"), t(lang, "evs_gifts_hint"));
+                    event_toggle(ui, &mut self.edit.ev_follows, t(lang, "evs_follows"), t(lang, "evs_follows_hint"));
+                    event_toggle(ui, &mut self.edit.ev_shares, t(lang, "evs_shares"), t(lang, "evs_shares_hint"));
+                    ui.add_space(8.0);
+                    if ui.button(t(lang, "test_event")).on_hover_text(t(lang, "test_event_tip")).clicked() {
+                        let mut m = ChatMessage::chat(Source::Twitch, None, "test".into(), "Test".into(), String::new());
+                        m.kind = Kind::Sub { months: 3, tier: "1000".into() };
+                        let _ = self.hub.sender().send(Event::Message(m));
+                        self.tab = Tab::Chat;
+                    }
+                }
+
+                if self.tab == Tab::Settings {
                     section(ui, t(lang, "sec_display"));
                     setting(ui, t(lang, "max_rows"), tf(lang, "max_rows_hint", &[("n", ROWS.to_string())]), |ui| {
                         ui.add(egui::Slider::new(&mut self.edit.max_rows, 1..=ROWS));
@@ -440,7 +493,7 @@ impl eframe::App for ArmChatApp {
                             ui.label(RichText::new(text).color(c));
                         }
                     });
-                });
+                }
             });
         });
 

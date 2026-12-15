@@ -6,7 +6,7 @@ use tokio::net::TcpStream;
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::hub::{ConnState, Detail, Event};
-use crate::layout::{ChatMessage, Source};
+use crate::layout::{ChatMessage, Kind, Source};
 
 #[derive(Debug, PartialEq)]
 pub enum IrcEvent {
@@ -77,8 +77,14 @@ pub fn parse_line(line: &str) -> IrcEvent {
                 text = a.trim_end_matches('\u{1}').to_string();
             }
             let name = tags.get("display-name").filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| login.clone());
-            IrcEvent::Message(ChatMessage { source: Source::Twitch, id: tags.get("id").cloned(), login, name, text })
+            let mut msg = ChatMessage::chat(Source::Twitch, tags.get("id").cloned(), login, name, text);
+            if let Some(bits) = tags.get("bits").and_then(|b| b.parse::<u32>().ok()).filter(|b| *b > 0) {
+                msg.kind = Kind::Bits(bits);
+                msg.text = strip_cheermotes(&msg.text);
+            }
+            IrcEvent::Message(msg)
         }
+        "USERNOTICE" => usernotice(&tags, trailing.unwrap_or("")),
         "CLEARMSG" => match tags.get("target-msg-id") {
             Some(id) => IrcEvent::Delete(id.clone()),
             None => IrcEvent::Other,
@@ -89,6 +95,48 @@ pub fn parse_line(line: &str) -> IrcEvent {
         },
         _ => IrcEvent::Other,
     }
+}
+
+fn num(tags: &HashMap<&str, String>, key: &str) -> u32 {
+    tags.get(key).and_then(|v| v.parse().ok()).unwrap_or(0)
+}
+
+fn strip_cheermotes(text: &str) -> String {
+    text.split_whitespace()
+        .filter(|w| {
+            let letters = w.trim_end_matches(|c: char| c.is_ascii_digit());
+            !(letters.len() < w.len() && !letters.is_empty() && letters.chars().all(|c| c.is_ascii_alphabetic()))
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn usernotice(tags: &HashMap<&str, String>, text: &str) -> IrcEvent {
+    let login = tags.get("login").cloned().unwrap_or_default();
+    let name = tags.get("display-name").filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| login.clone());
+    let plan = tags.get("msg-param-sub-plan").cloned().unwrap_or_default();
+    let kind = match tags.get("msg-id").map(String::as_str).unwrap_or("") {
+        "sub" | "resub" => Kind::Sub { months: num(tags, "msg-param-cumulative-months"), tier: plan },
+        "giftpaidupgrade" | "anongiftpaidupgrade" | "primepaidupgrade" => Kind::Sub { months: 0, tier: plan },
+        "subgift" | "anonsubgift" => {
+            if tags.get("msg-param-community-gift-id").is_some_and(|v| !v.is_empty()) {
+                return IrcEvent::Other;
+            }
+            let to = tags
+                .get("msg-param-recipient-display-name")
+                .or_else(|| tags.get("msg-param-recipient-user-name"))
+                .cloned()
+                .unwrap_or_default();
+            Kind::SubGift { to }
+        }
+        "submysterygift" | "anonsubmysterygift" => Kind::MassGift { count: num(tags, "msg-param-mass-gift-count").max(1) },
+        "raid" => Kind::Raid(num(tags, "msg-param-viewerCount")),
+        "announcement" => Kind::Chat,
+        _ => return IrcEvent::Other,
+    };
+    let mut msg = ChatMessage::chat(Source::Twitch, tags.get("id").cloned(), login.to_lowercase(), name, text.to_string());
+    msg.kind = kind;
+    IrcEvent::Message(msg)
 }
 
 pub fn clean_channel(s: &str) -> String {
@@ -215,5 +263,39 @@ mod tests {
     fn channel_cleaning() {
         assert_eq!(clean_channel(" https://www.twitch.tv/NyrexFur "), "nyrexfur");
         assert_eq!(clean_channel("#NyrexFur"), "nyrexfur");
+    }
+
+    fn ev(line: &str) -> ChatMessage {
+        match parse_line(line) {
+            IrcEvent::Message(m) => m,
+            o => panic!("{o:?}"),
+        }
+    }
+
+    #[test]
+    fn subs_gifts_raids_bits() {
+        let m = ev("@display-name=Kev;login=kev;msg-id=resub;msg-param-cumulative-months=5;msg-param-sub-plan=1000;id=a :tmi.twitch.tv USERNOTICE #x :hype!");
+        assert_eq!(m.kind, Kind::Sub { months: 5, tier: "1000".into() });
+        assert_eq!(m.text, "hype!");
+        assert_eq!(m.name, "Kev");
+        let m = ev("@display-name=Mira;login=mira;msg-id=sub;msg-param-sub-plan=Prime :tmi.twitch.tv USERNOTICE #x");
+        assert_eq!(m.kind, Kind::Sub { months: 0, tier: "Prime".into() });
+        assert_eq!(m.text, "");
+        let m = ev("@display-name=Zoe;login=zoe;msg-id=subgift;msg-param-recipient-display-name=Lukas :tmi.twitch.tv USERNOTICE #x");
+        assert_eq!(m.kind, Kind::SubGift { to: "Lukas".into() });
+        assert_eq!(
+            parse_line(
+                "@login=zoe;msg-id=subgift;msg-param-community-gift-id=123;msg-param-recipient-display-name=A :tmi.twitch.tv USERNOTICE #x"
+            ),
+            IrcEvent::Other
+        );
+        let m = ev("@display-name=Zoe;login=zoe;msg-id=submysterygift;msg-param-mass-gift-count=10 :tmi.twitch.tv USERNOTICE #x");
+        assert_eq!(m.kind, Kind::MassGift { count: 10 });
+        let m = ev("@display-name=Big;login=big;msg-id=raid;msg-param-viewerCount=42 :tmi.twitch.tv USERNOTICE #x");
+        assert_eq!(m.kind, Kind::Raid(42));
+        let m = ev("@bits=100;display-name=Kev;id=b :kev!kev@kev.tmi.twitch.tv PRIVMSG #x :Cheer100 nice set");
+        assert_eq!(m.kind, Kind::Bits(100));
+        assert_eq!(m.text, "nice set");
+        assert_eq!(parse_line("@msg-id=ritual;login=a :tmi.twitch.tv USERNOTICE #x"), IrcEvent::Other);
     }
 }

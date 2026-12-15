@@ -6,7 +6,7 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio_tungstenite::tungstenite::Message;
 
 use crate::hub::{ConnState, Detail, Event};
-use crate::layout::{ChatMessage, Source};
+use crate::layout::{ChatMessage, Kind, Source};
 
 pub fn clean_user(s: &str) -> String {
     let s = s.trim().trim_end_matches('/');
@@ -42,22 +42,86 @@ fn str_of(v: &Value) -> Option<String> {
     }
 }
 
-fn chat_from(d: &Value) -> Option<ChatMessage> {
-    let text = str_of(&d["comment"]).or_else(|| str_of(&d["content"]))?;
+fn user_of(d: &Value) -> (String, String) {
     let user = if d["user"].is_object() { &d["user"] } else { d };
     let login = str_of(&user["uniqueId"]).or_else(|| str_of(&user["displayId"])).unwrap_or_default();
     let name = str_of(&user["nickname"]).or_else(|| str_of(&user["nickName"])).unwrap_or_else(|| login.clone());
-    let id = str_of(&d["common"]["msgId"]).or_else(|| str_of(&d["msgId"])).or_else(|| str_of(&d["common"]["msg_id"]));
-    Some(ChatMessage { source: Source::TikTok, id, login: login.to_lowercase(), name, text })
+    (login.to_lowercase(), name)
 }
 
-fn is_chat_type(t: &str) -> bool {
-    let t = t.to_ascii_lowercase();
-    t == "chat" || t.ends_with("chatmessage")
+fn id_of(d: &Value) -> Option<String> {
+    str_of(&d["common"]["msgId"]).or_else(|| str_of(&d["msgId"])).or_else(|| str_of(&d["common"]["msg_id"]))
+}
+
+fn truthy(v: &Value) -> bool {
+    match v {
+        Value::Bool(b) => *b,
+        Value::Number(n) => n.as_i64().unwrap_or(0) != 0,
+        Value::String(s) => s == "true" || s == "1",
+        _ => false,
+    }
+}
+
+fn gift_kind(d: &Value) -> Option<Kind> {
+    let name = str_of(&d["giftName"])
+        .or_else(|| str_of(&d["giftDetails"]["giftName"]))
+        .or_else(|| str_of(&d["gift"]["name"]))
+        .or_else(|| str_of(&d["gift"]["giftName"]))
+        .or_else(|| str_of(&d["extendedGiftInfo"]["name"]))?;
+    let gift_type =
+        d["giftType"].as_i64().or_else(|| d["giftDetails"]["giftType"].as_i64()).or_else(|| d["gift"]["type"].as_i64()).unwrap_or(0);
+    let streak_end = truthy(&d["repeatEnd"]) || truthy(&d["repeat_end"]);
+    if gift_type == 1 && !streak_end {
+        return None;
+    }
+    let count = d["repeatCount"].as_u64().or_else(|| d["comboCount"].as_u64()).unwrap_or(1).max(1) as u32;
+    Some(Kind::Gift { name, count })
+}
+
+fn social_kind(d: &Value) -> Option<Kind> {
+    let label = [&d["displayType"], &d["common"]["displayText"]["key"], &d["common"]["displayText"]["displayType"], &d["label"]]
+        .iter()
+        .filter_map(|v| v.as_str())
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_ascii_lowercase();
+    if label.contains("follow") {
+        Some(Kind::Follow)
+    } else if label.contains("share") {
+        Some(Kind::Share)
+    } else {
+        None
+    }
+}
+
+fn message_from(kind_name: &str, d: &Value) -> Option<ChatMessage> {
+    let t = kind_name.to_ascii_lowercase();
+    let (login, name) = user_of(d);
+    let id = id_of(d);
+    let (kind, text) = if t == "chat" || t.ends_with("chatmessage") {
+        (Kind::Chat, str_of(&d["comment"]).or_else(|| str_of(&d["content"]))?)
+    } else if t == "gift" || t.ends_with("giftmessage") {
+        (gift_kind(d)?, String::new())
+    } else if t == "follow" {
+        (Kind::Follow, String::new())
+    } else if t == "share" {
+        (Kind::Share, String::new())
+    } else if t.ends_with("socialmessage") || t == "social" {
+        (social_kind(d)?, String::new())
+    } else if t == "subscribe" || t.ends_with("subnotifymessage") {
+        (Kind::Sub { months: d["subMonth"].as_u64().unwrap_or(0) as u32, tier: String::new() }, String::new())
+    } else {
+        return None;
+    };
+    if name.is_empty() {
+        return None;
+    }
+    let mut msg = ChatMessage::chat(Source::TikTok, id, login, name, text);
+    msg.kind = kind;
+    Some(msg)
 }
 
 pub fn parse_payload(v: &Value) -> Vec<ChatMessage> {
-    let mut out = Vec::new();
     let items: Vec<&Value> = if let Some(arr) = v["messages"].as_array() {
         arr.iter().collect()
     } else if let Some(arr) = v.as_array() {
@@ -65,17 +129,14 @@ pub fn parse_payload(v: &Value) -> Vec<ChatMessage> {
     } else {
         vec![v]
     };
-    for m in items {
-        let t = m["type"].as_str().or_else(|| m["method"].as_str()).or_else(|| m["event"].as_str()).unwrap_or("");
-        if !is_chat_type(t) {
-            continue;
-        }
-        let d = if m["data"].is_object() { &m["data"] } else { m };
-        if let Some(c) = chat_from(d) {
-            out.push(c);
-        }
-    }
-    out
+    items
+        .into_iter()
+        .filter_map(|m| {
+            let t = m["type"].as_str().or_else(|| m["method"].as_str()).or_else(|| m["event"].as_str()).unwrap_or("");
+            let d = if m["data"].is_object() { &m["data"] } else { m };
+            message_from(t, d)
+        })
+        .collect()
 }
 
 pub async fn run(user: String, api_key: String, tx: UnboundedSender<Event>) {
@@ -168,5 +229,25 @@ mod tests {
         assert_eq!(clean_user("https://www.tiktok.com/@nyrexfur/live"), "nyrexfur");
         assert_eq!(ws_url("@nyrexfur", ""), "wss://ws.eulerstream.com?uniqueId=nyrexfur");
         assert_eq!(ws_url("nyrexfur", "ab c"), "wss://ws.eulerstream.com?uniqueId=nyrexfur&apiKey=ab%20c");
+    }
+
+    #[test]
+    fn gifts_follows_shares() {
+        let v = json!({"messages":[
+            {"type":"WebcastGiftMessage","data":{"giftType":1,"repeatCount":3,"repeatEnd":0,"giftDetails":{"giftName":"Rose"},"user":{"uniqueId":"zoe","nickname":"Zoe"}}},
+            {"type":"WebcastGiftMessage","data":{"giftType":1,"repeatCount":5,"repeatEnd":1,"giftDetails":{"giftName":"Rose"},"user":{"uniqueId":"zoe","nickname":"Zoe"}}},
+            {"type":"WebcastGiftMessage","data":{"giftType":2,"repeatCount":1,"gift":{"name":"Galaxy"},"user":{"uniqueId":"kev","nickname":"Kev"}}},
+            {"type":"WebcastSocialMessage","data":{"displayType":"pm_mt_msg_viewer_follow","user":{"uniqueId":"a","nickname":"A"}}},
+            {"type":"WebcastSocialMessage","data":{"common":{"displayText":{"key":"pm_mt_guidance_share"}},"user":{"uniqueId":"b","nickname":"B"}}},
+            {"type":"WebcastLikeMessage","data":{"user":{"uniqueId":"c","nickname":"C"}}}
+        ]});
+        let m = parse_payload(&v);
+        assert_eq!(m.len(), 4);
+        assert_eq!(m[0].kind, Kind::Gift { name: "Rose".into(), count: 5 });
+        assert_eq!(m[1].kind, Kind::Gift { name: "Galaxy".into(), count: 1 });
+        assert_eq!(m[2].kind, Kind::Follow);
+        assert_eq!(m[3].kind, Kind::Share);
+        let c = parse_payload(&json!({"event":"follow","data":{"uniqueId":"x","nickname":"X"}}));
+        assert_eq!(c[0].kind, Kind::Follow);
     }
 }

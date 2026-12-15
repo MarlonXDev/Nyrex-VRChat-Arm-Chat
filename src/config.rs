@@ -18,6 +18,13 @@ pub struct Settings {
     pub ignore: String,
     pub auto_connect: bool,
     pub lang: Lang,
+    pub ev_subs: bool,
+    pub ev_gifted: bool,
+    pub ev_bits: bool,
+    pub ev_raids: bool,
+    pub ev_gifts: bool,
+    pub ev_follows: bool,
+    pub ev_shares: bool,
 }
 
 impl Default for Settings {
@@ -36,6 +43,13 @@ impl Default for Settings {
             ignore: "nightbot, streamelements, streamlabs, moobot, fossabot, wizebot".into(),
             auto_connect: false,
             lang: Lang::En,
+            ev_subs: true,
+            ev_gifted: true,
+            ev_bits: true,
+            ev_raids: true,
+            ev_gifts: true,
+            ev_follows: true,
+            ev_shares: false,
         }
     }
 }
