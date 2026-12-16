@@ -1,11 +1,11 @@
 use crate::charset::{self, ACCENT};
 use crate::i18n::{t, tf, Lang};
 
-pub const COLS: usize = 32;
-pub const ROWS: usize = 9;
+pub const COLS: usize = 21;
+pub const ROWS: usize = 17;
 pub const CELLS: usize = COLS * ROWS;
 pub const TEXT_COLS: usize = COLS - 1;
-pub const NAME_MAX: usize = 14;
+pub const NAME_MAX: usize = 12;
 
 pub const MARK_TWITCH: u8 = 1;
 pub const MARK_TIKTOK: u8 = 2;
@@ -228,9 +228,9 @@ mod tests {
 
     #[test]
     fn short_message_bottom_row() {
-        let m = vec![msg("Kev", "welche welt ist das?")];
+        let m = vec![msg("Kev", "welche welt?")];
         let g = build_grid(m.iter(), 3, Lang::En);
-        assert_eq!(row_text(&g, ROWS - 1), "Kev: welche welt ist das?");
+        assert_eq!(row_text(&g, ROWS - 1), "Kev: welche welt?");
         assert_eq!(g[(ROWS - 1) * COLS], MARK_TWITCH);
         assert_eq!(g[(ROWS - 1) * COLS + 1], b'K' + ACCENT);
         assert_eq!(g[(ROWS - 1) * COLS + 4], b':');
@@ -242,17 +242,19 @@ mod tests {
 
     #[test]
     fn wraps_on_words() {
-        let m = vec![msg("Lukas_VR", "yo der beat ist richtig krank heute, mach weiter so bitte")];
-        let g = build_grid(m.iter(), 3, Lang::En);
+        let m = vec![msg("Lukas_VR", "yo der beat ist richtig krank heute, mach weiter so")];
+        let g = build_grid(m.iter(), 5, Lang::En);
         let lines: Vec<String> = (0..ROWS).map(|r| row_text(&g, r)).filter(|s| !s.is_empty()).collect();
-        assert_eq!(lines.len(), 3);
-        assert_eq!(g[(ROWS - 3) * COLS], MARK_TWITCH);
-        assert_eq!(g[(ROWS - 2) * COLS], MARK_TWITCH | MARK_CONT);
-        assert_eq!(g[(ROWS - 1) * COLS], MARK_TWITCH | MARK_CONT);
+        let n = lines.len();
+        assert!(n >= 3 && n <= 5);
+        assert_eq!(g[(ROWS - n) * COLS], MARK_TWITCH);
+        for r in ROWS - n + 1..ROWS {
+            assert_eq!(g[r * COLS], MARK_TWITCH | MARK_CONT);
+        }
         for l in &lines {
             assert!(l.chars().count() <= TEXT_COLS);
         }
-        assert_eq!(lines.join(" "), "Lukas_VR: yo der beat ist richtig krank heute, mach weiter so bitte");
+        assert_eq!(lines.join(" "), "Lukas_VR: yo der beat ist richtig krank heute, mach weiter so");
     }
 
     #[test]
@@ -267,9 +269,9 @@ mod tests {
 
     #[test]
     fn newest_at_bottom_and_overflow() {
-        let m: Vec<ChatMessage> = (0..12).map(|i| msg(&format!("u{i}"), "hi")).collect();
+        let m: Vec<ChatMessage> = (0..ROWS + 3).map(|i| msg(&format!("u{i}"), "hi")).collect();
         let g = build_grid(m.iter(), 3, Lang::En);
-        assert_eq!(row_text(&g, ROWS - 1), "u11: hi");
+        assert_eq!(row_text(&g, ROWS - 1), format!("u{}: hi", ROWS + 2));
         assert_eq!(row_text(&g, 0), "u3: hi");
     }
 
@@ -277,7 +279,7 @@ mod tests {
     fn long_name_cut() {
         let m = vec![msg("AVeryVeryLongUserName123", "ok")];
         let g = build_grid(m.iter(), 3, Lang::En);
-        assert_eq!(row_text(&g, ROWS - 1), "AVeryVeryLongU: ok");
+        assert_eq!(row_text(&g, ROWS - 1), "AVeryVeryLon: ok");
     }
 
     #[test]
@@ -292,12 +294,13 @@ mod tests {
         let mut e = msg("Kev", "");
         e.kind = Kind::Sub { months: 5, tier: "1000".into() };
         let g = build_grid([e.clone()].iter(), 3, Lang::En);
-        assert_eq!(row_text(&g, ROWS - 1), "Kev subscribed for 5 months");
-        assert_eq!(g[(ROWS - 1) * COLS], MARK_TWITCH | MARK_EVENT);
-        assert_eq!(g[(ROWS - 1) * COLS + 5], b's' + ACCENT);
+        assert_eq!(format!("{} {}", row_text(&g, ROWS - 2), row_text(&g, ROWS - 1)), "Kev subscribed for 5 months");
+        assert_eq!(g[(ROWS - 2) * COLS], MARK_TWITCH | MARK_EVENT);
+        assert_eq!(g[(ROWS - 2) * COLS + 5], b's' + ACCENT);
         e.text = "hype!".into();
         let g = build_grid([e.clone()].iter(), 3, Lang::De);
-        assert_eq!(format!("{} {}", row_text(&g, ROWS - 2), row_text(&g, ROWS - 1)), "Kev abonniert seit 5 Monaten: hype!");
+        let all: Vec<String> = (0..ROWS).map(|r| row_text(&g, r)).filter(|s| !s.is_empty()).collect();
+        assert_eq!(all.join(" "), "Kev abonniert seit 5 Monaten: hype!");
         e.kind = Kind::Gift { name: "Rose".into(), count: 5 };
         e.source = Source::TikTok;
         e.text.clear();

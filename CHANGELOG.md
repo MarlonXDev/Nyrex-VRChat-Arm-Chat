@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.8] - 2026-12-16
+- Changed: The window is upright and narrow with 17 lines of 20 characters and smaller text (120 parameters)
+- Changed: The shader takes the width and height from the size of the window, so the text keeps its shape after scaling
+- New: Install saves the placement of the window to `Placement.default.json` in the ArmChat folder and uses it for the first install on other avatars; width and height are both kept
+- Changed: Default for "Lines per message" is 5
+
 ## [0.1.7] - 2026-12-16
 - Fix: The chat text stayed on "waiting for chat" on avatars with d4rk Avatar Optimizer; install adds the window to its exclusions and Remove takes it out again
 - Changed: The shader reads the chat from plain material properties, so it also works when a tool rewrites the shader

@@ -24,8 +24,8 @@ namespace NyrexFur.ArmChat
         public const string FontName = "NyrexArmChat_Font";
         public const string GeneratedRoot = "Assets/NyrexFur/ArmChat/Generated";
         public const string PlacementPath = "Assets/NyrexFur/ArmChat/Placement.json";
-        public const int Cols = 32;
-        public const int Rows = 9;
+        public const int Cols = 21;
+        public const int Rows = 17;
         public const int Cells = Cols * Rows;
         public const int Params = Cells / 3;
         public const float PackScale = 16777216f;
@@ -98,33 +98,39 @@ namespace NyrexFur.ArmChat
             }
 
             ArmFrame(d, lower, hand, left, out Vector3 origin, out Quaternion frame, out float len);
-            var file = LoadPlacements();
+            var file = LoadPlacements(PlacementPath);
             var saved = left ? file.left : file.right;
+            var defaults = LoadPlacements(DefaultPlacementPath());
+            var fallback = left ? defaults.left : defaults.right;
             var existing = d.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == ObjectName && t != d.transform);
             Placement placement = null;
             if (existing != null)
             {
                 placement = Capture(existing, origin, frame, len);
-                if (!saved.valid)
+                if (left)
                 {
-                    placement.height *= 1.2f;
+                    file.left = placement;
+                    defaults.left = placement;
+                }
+                else
+                {
+                    file.right = placement;
+                    defaults.right = placement;
+                }
+                SavePlacements(file, PlacementPath);
+                string defaultPath = DefaultPlacementPath();
+                if (defaultPath != null)
+                {
+                    SavePlacements(defaults, defaultPath);
                 }
             }
             else if (saved.valid)
             {
                 placement = saved;
             }
-            if (placement != null)
+            else if (fallback.valid)
             {
-                if (left)
-                {
-                    file.left = placement;
-                }
-                else
-                {
-                    file.right = placement;
-                }
-                SavePlacements(file);
+                placement = fallback;
             }
 
             Remove(d, false);
@@ -386,6 +392,7 @@ namespace NyrexFur.ArmChat
             public Vector3 position;
             public Quaternion rotation = Quaternion.identity;
             public float height;
+            public float width;
         }
 
         [Serializable]
@@ -395,13 +402,27 @@ namespace NyrexFur.ArmChat
             public Placement right = new Placement();
         }
 
-        private static PlacementFile LoadPlacements()
+        private static string DefaultPlacementPath()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("ArmChatInstaller t:MonoScript"))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!path.EndsWith("/Editor/ArmChatInstaller.cs"))
+                {
+                    continue;
+                }
+                return path.Substring(0, path.Length - "/Editor/ArmChatInstaller.cs".Length) + "/Placement.default.json";
+            }
+            return null;
+        }
+
+        private static PlacementFile LoadPlacements(string path)
         {
             try
             {
-                if (File.Exists(PlacementPath))
+                if (path != null && File.Exists(path))
                 {
-                    var file = JsonUtility.FromJson<PlacementFile>(File.ReadAllText(PlacementPath));
+                    var file = JsonUtility.FromJson<PlacementFile>(File.ReadAllText(path));
                     if (file != null)
                     {
                         file.left = file.left ?? new Placement();
@@ -417,11 +438,11 @@ namespace NyrexFur.ArmChat
             return new PlacementFile();
         }
 
-        private static void SavePlacements(PlacementFile file)
+        private static void SavePlacements(PlacementFile file, string path)
         {
-            EnsureFolder(Path.GetDirectoryName(PlacementPath).Replace('\\', '/'));
-            File.WriteAllText(PlacementPath, JsonUtility.ToJson(file, true));
-            AssetDatabase.ImportAsset(PlacementPath);
+            EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
+            File.WriteAllText(path, JsonUtility.ToJson(file, true));
+            AssetDatabase.ImportAsset(path);
         }
 
         private static void ArmFrame(VRCAvatarDescriptor d, Transform lower, Transform hand, bool left, out Vector3 origin, out Quaternion frame, out float len)
@@ -450,7 +471,8 @@ namespace NyrexFur.ArmChat
                 valid = true,
                 position = inv * (panel.position - origin) / len,
                 rotation = inv * panel.rotation,
-                height = panel.lossyScale.y / len
+                height = panel.lossyScale.y / len,
+                width = panel.lossyScale.x / len
             };
         }
 
@@ -467,27 +489,29 @@ namespace NyrexFur.ArmChat
             float areaH = 1f - 2f * Padding;
             float aspect = areaH * (Cols * 0.5f / Rows) / LineSpacing + 2f * Padding;
             float height;
+            float width;
 
             if (placement != null && placement.valid)
             {
                 height = placement.height * len;
+                width = placement.width > 0f ? placement.width * len : height * aspect;
                 go.transform.position = origin + frame * (placement.position * len);
                 go.transform.rotation = frame * placement.rotation;
             }
             else
             {
                 height = len * 0.6f;
+                width = height * aspect;
                 go.transform.position = Vector3.Lerp(lower.position, hand.position, 0.55f) + up * (len * 0.12f + height * 0.5f);
                 go.transform.rotation = Quaternion.LookRotation(-facing, up);
             }
             go.transform.SetParent(lower, true);
             float s = Mathf.Max(1e-6f, lower.lossyScale.x);
-            go.transform.localScale = new Vector3(height * aspect / s, height / s, 1f);
+            go.transform.localScale = new Vector3(width / s, height / s, 1f);
 
             var mat = new Material(shader);
             mat.name = "ArmChat";
             mat.SetTexture("_FontTex", font);
-            mat.SetFloat("_Aspect", aspect);
             mat.SetFloat("_Padding", Padding);
             mat.SetFloat("_LineSpacing", LineSpacing);
             SetPlaceholder(mat);
@@ -509,20 +533,24 @@ namespace NyrexFur.ArmChat
         private static int[] Placeholder()
         {
             var codes = new int[Cells];
-            int start = (Rows - 1) * Cols;
-            var line = new List<int> { 3 };
+            var first = new List<int> { 3 };
             foreach (char c in "Arm Chat")
             {
-                line.Add(c == ' ' ? 128 : c + 128);
+                first.Add(c == ' ' ? 128 : c + 128);
             }
-            line.Add(':');
-            foreach (char c in " waiting for chat...")
+            first.Add(':');
+            var second = new List<int> { 3 | 4 };
+            foreach (char c in "waiting for chat...")
             {
-                line.Add(c == ' ' ? 0 : c);
+                second.Add(c == ' ' ? 0 : c);
             }
-            for (int i = 0; i < line.Count && i < Cols; i++)
+            for (int i = 0; i < first.Count && i < Cols; i++)
             {
-                codes[start + i] = line[i];
+                codes[(Rows - 2) * Cols + i] = first[i];
+            }
+            for (int i = 0; i < second.Count && i < Cols; i++)
+            {
+                codes[(Rows - 1) * Cols + i] = second[i];
             }
             var packed = new int[Params];
             for (int j = 0; j < Params; j++)

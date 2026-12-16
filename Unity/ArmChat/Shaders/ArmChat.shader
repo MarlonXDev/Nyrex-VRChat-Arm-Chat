@@ -9,7 +9,6 @@ Shader "NyrexFur/ArmChat"
         _TikTokColor ("TikTok", Color) = (1, 0.17, 0.33, 1)
         _SystemColor ("System", Color) = (0.6, 0.6, 0.65, 1)
         _EventColor ("Events", Color) = (1, 0.78, 0.3, 1)
-        _Aspect ("Aspect (width / height)", Float) = 1.7
         _Padding ("Padding", Range(0, 0.25)) = 0.06
         _Corner ("Corner", Range(0, 0.5)) = 0.08
         _LineSpacing ("Line Spacing", Range(1, 2)) = 1.25
@@ -110,6 +109,29 @@ Shader "NyrexFur/ArmChat"
         [HideInInspector] _P93 ("Packed 93", Float) = 0
         [HideInInspector] _P94 ("Packed 94", Float) = 0
         [HideInInspector] _P95 ("Packed 95", Float) = 0
+        [HideInInspector] _P96 ("Packed 96", Float) = 0
+        [HideInInspector] _P97 ("Packed 97", Float) = 0
+        [HideInInspector] _P98 ("Packed 98", Float) = 0
+        [HideInInspector] _P99 ("Packed 99", Float) = 0
+        [HideInInspector] _P100 ("Packed 100", Float) = 0
+        [HideInInspector] _P101 ("Packed 101", Float) = 0
+        [HideInInspector] _P102 ("Packed 102", Float) = 0
+        [HideInInspector] _P103 ("Packed 103", Float) = 0
+        [HideInInspector] _P104 ("Packed 104", Float) = 0
+        [HideInInspector] _P105 ("Packed 105", Float) = 0
+        [HideInInspector] _P106 ("Packed 106", Float) = 0
+        [HideInInspector] _P107 ("Packed 107", Float) = 0
+        [HideInInspector] _P108 ("Packed 108", Float) = 0
+        [HideInInspector] _P109 ("Packed 109", Float) = 0
+        [HideInInspector] _P110 ("Packed 110", Float) = 0
+        [HideInInspector] _P111 ("Packed 111", Float) = 0
+        [HideInInspector] _P112 ("Packed 112", Float) = 0
+        [HideInInspector] _P113 ("Packed 113", Float) = 0
+        [HideInInspector] _P114 ("Packed 114", Float) = 0
+        [HideInInspector] _P115 ("Packed 115", Float) = 0
+        [HideInInspector] _P116 ("Packed 116", Float) = 0
+        [HideInInspector] _P117 ("Packed 117", Float) = 0
+        [HideInInspector] _P118 ("Packed 118", Float) = 0
     }
 
     SubShader
@@ -144,7 +166,6 @@ Shader "NyrexFur/ArmChat"
             float4 _TikTokColor;
             float4 _SystemColor;
             float4 _EventColor;
-            float _Aspect;
             float _Padding;
             float _Corner;
             float _LineSpacing;
@@ -246,7 +267,30 @@ Shader "NyrexFur/ArmChat"
             float _P93;
             float _P94;
             float _P95;
-            static float gPacked[96];
+            float _P96;
+            float _P97;
+            float _P98;
+            float _P99;
+            float _P100;
+            float _P101;
+            float _P102;
+            float _P103;
+            float _P104;
+            float _P105;
+            float _P106;
+            float _P107;
+            float _P108;
+            float _P109;
+            float _P110;
+            float _P111;
+            float _P112;
+            float _P113;
+            float _P114;
+            float _P115;
+            float _P116;
+            float _P117;
+            float _P118;
+            static float gPacked[119];
 
             struct appdata
             {
@@ -259,6 +303,7 @@ Shader "NyrexFur/ArmChat"
             {
                 float4 pos : SV_POSITION;
                 float2 uv : TEXCOORD0;
+                float aspect : TEXCOORD1;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -270,6 +315,9 @@ Shader "NyrexFur/ArmChat"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.uv = v.uv;
+                float sx = length(float3(unity_ObjectToWorld._m00, unity_ObjectToWorld._m10, unity_ObjectToWorld._m20));
+                float sy = length(float3(unity_ObjectToWorld._m01, unity_ObjectToWorld._m11, unity_ObjectToWorld._m21));
+                o.aspect = sx / max(sy, 1e-6);
                 return o;
             }
 
@@ -387,23 +435,48 @@ Shader "NyrexFur/ArmChat"
                 gPacked[93] = _P93;
                 gPacked[94] = _P94;
                 gPacked[95] = _P95;
+                gPacked[96] = _P96;
+                gPacked[97] = _P97;
+                gPacked[98] = _P98;
+                gPacked[99] = _P99;
+                gPacked[100] = _P100;
+                gPacked[101] = _P101;
+                gPacked[102] = _P102;
+                gPacked[103] = _P103;
+                gPacked[104] = _P104;
+                gPacked[105] = _P105;
+                gPacked[106] = _P106;
+                gPacked[107] = _P107;
+                gPacked[108] = _P108;
+                gPacked[109] = _P109;
+                gPacked[110] = _P110;
+                gPacked[111] = _P111;
+                gPacked[112] = _P112;
+                gPacked[113] = _P113;
+                gPacked[114] = _P114;
+                gPacked[115] = _P115;
+                gPacked[116] = _P116;
+                gPacked[117] = _P117;
+                gPacked[118] = _P118;
                 float2 uv = i.uv;
                 if (facing < 0) uv.x = 1.0 - uv.x;
+                float aspect = i.aspect;
 
-                float2 halfSize = float2(_Aspect, 1.0) * 0.5;
-                float2 q = (uv - 0.5) * float2(_Aspect, 1.0);
+                float2 halfSize = float2(aspect, 1.0) * 0.5;
+                float2 q = (uv - 0.5) * float2(aspect, 1.0);
                 float radius = min(_Corner, 0.5) * 0.5;
                 float2 d = abs(q) - (halfSize - radius);
                 float sd = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - radius;
                 float aa = max(fwidth(sd), 1e-5);
                 float shape = 1.0 - smoothstep(-aa, aa, sd);
 
-                float areaH = 1.0 - 2.0 * _Padding;
-                float areaW = min(areaH * 1.7777777777777777 / _LineSpacing, _Aspect - 2.0 * _Padding);
+                float gridAspect = 0.6176470588235294 / _LineSpacing;
+                float areaH = min(1.0 - 2.0 * _Padding, max(aspect - 2.0 * _Padding, 0.01) / gridAspect);
+                float areaW = areaH * gridAspect;
                 float2 areaMin = float2(-areaW * 0.5, -areaH * 0.5);
                 float2 p = (q - areaMin) / float2(areaW, areaH);
 
-                float2 cellF = float2(p.x, 1.0 - p.y) * float2(32.0, 9.0);
+                float2 cellF = float2(p.x, 1.0 - p.y) * float2(21.0, 17.0);
                 float2 k = float2(1.0 / 16.0, -_LineSpacing / 8.0);
                 float2 gradX = ddx(cellF) * k;
                 float2 gradY = ddy(cellF) * k;
@@ -414,18 +487,18 @@ Shader "NyrexFur/ArmChat"
 
                 if (p.x >= 0.0 && p.x < 1.0 && p.y >= 0.0 && p.y < 1.0)
                 {
-                    int col = min((int)floor(cellF.x), 31);
-                    int row = min((int)floor(cellF.y), 8);
+                    int col = min((int)floor(cellF.x), 20);
+                    int row = min((int)floor(cellF.y), 16);
                     float2 cuv = frac(cellF);
 
-                    int marker = cellCode(row * 32);
+                    int marker = cellCode(row * 21);
                     float3 accent = rowColor(marker);
 
                     if (col == 0)
                     {
                         if ((marker & 3) != 0)
                         {
-                            int nextMarker = row < 8 ? cellCode((row + 1) * 32) : 0;
+                            int nextMarker = row < 16 ? cellCode((row + 1) * 21) : 0;
                             float top = (marker & 4) != 0 ? -1.0 : 0.12;
                             float bottom = (nextMarker & 4) != 0 ? 2.0 : 0.88;
                             float bx = smoothstep(0.22 - w.x, 0.22 + w.x, cuv.x) * (1.0 - smoothstep(0.52 - w.x, 0.52 + w.x, cuv.x));
@@ -436,7 +509,7 @@ Shader "NyrexFur/ArmChat"
                     }
                     else
                     {
-                        int code = cellCode(row * 32 + col);
+                        int code = cellCode(row * 21 + col);
                         bool isAccent = code >= 128;
                         int g = isAccent ? code - 128 : code;
                         if (g > 3 && g != 32 && g < 127)

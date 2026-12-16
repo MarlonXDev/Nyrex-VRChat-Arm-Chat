@@ -36,7 +36,7 @@ impl Default for Settings {
             use_tiktok: true,
             osc_host: "127.0.0.1".into(),
             osc_port: 9000,
-            max_rows: 3,
+            max_rows: 5,
             hide_commands: true,
             ignore: "nightbot, streamelements, streamlabs, moobot, fossabot, wizebot".into(),
             auto_connect: false,

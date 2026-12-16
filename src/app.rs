@@ -250,11 +250,13 @@ fn heart(p: &egui::Painter, pos: Pos2, size: f32, color: Color32) {
 }
 
 fn preview(ui: &mut egui::Ui, grid: &layout::Grid) {
-    let width = ui.available_width();
-    let cell_w = (width - 24.0) / COLS as f32;
-    let cell_h = cell_w * 2.0 * 1.25;
+    let full = ui.available_width();
+    let cell_h = ((full - 24.0) / COLS as f32 * 2.5).min(22.0);
+    let cell_w = cell_h / 2.5;
+    let width = cell_w * COLS as f32 + 24.0;
     let height = cell_h * ROWS as f32 + 20.0;
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(width, height), egui::Sense::hover());
+    let (outer, _) = ui.allocate_exact_size(Vec2::new(full, height), egui::Sense::hover());
+    let rect = Rect::from_center_size(outer.center(), Vec2::new(width, height));
     let p = ui.painter_at(rect);
     p.rect_filled(rect, CornerRadius::same(8), BG);
     let font = FontId::monospace(cell_w * 1.4);
