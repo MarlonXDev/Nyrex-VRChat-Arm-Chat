@@ -28,7 +28,7 @@ fn encode_query(s: &str) -> String {
 }
 
 pub fn ws_url(user: &str, api_key: &str) -> String {
-    let mut url = format!("wss://ws.eulerstream.com?uniqueId={}", encode_query(&clean_user(user)));
+    let mut url = format!("wss://ws.eulerstream.com/?uniqueId={}", encode_query(&clean_user(user)));
     if !api_key.trim().is_empty() {
         url.push_str(&format!("&apiKey={}", encode_query(api_key.trim())));
     }
@@ -394,6 +394,22 @@ mod tests {
         assert_eq!(m.rank, 1);
     }
 
+    #[tokio::test]
+    async fn handshake_request_has_path() {
+        use tokio::io::AsyncReadExt;
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = l.local_addr().unwrap().port();
+        let server = tokio::spawn(async move {
+            let (mut s, _) = l.accept().await.unwrap();
+            let mut b = vec![0u8; 512];
+            let n = s.read(&mut b).await.unwrap();
+            String::from_utf8_lossy(&b[..n]).lines().next().unwrap_or_default().to_string()
+        });
+        let url = ws_url("@wildeswolfi", "k").replace("wss://ws.eulerstream.com", &format!("ws://127.0.0.1:{port}"));
+        let _ = tokio::time::timeout(Duration::from_secs(2), tokio_tungstenite::connect_async(url)).await;
+        assert_eq!(server.await.unwrap(), "GET /?uniqueId=wildeswolfi&apiKey=k HTTP/1.1");
+    }
+
     #[test]
     fn refusal_reasons() {
         assert_eq!(refusal_text(br#"{"message":"The requested streamer is not live."}"#), "The requested streamer is not live.");
@@ -435,8 +451,8 @@ mod tests {
     #[test]
     fn url_building() {
         assert_eq!(clean_user("https://www.tiktok.com/@nyrexfur/live"), "nyrexfur");
-        assert_eq!(ws_url("@nyrexfur", ""), "wss://ws.eulerstream.com?uniqueId=nyrexfur");
-        assert_eq!(ws_url("nyrexfur", "ab c"), "wss://ws.eulerstream.com?uniqueId=nyrexfur&apiKey=ab%20c");
+        assert_eq!(ws_url("@nyrexfur", ""), "wss://ws.eulerstream.com/?uniqueId=nyrexfur");
+        assert_eq!(ws_url("nyrexfur", "ab c"), "wss://ws.eulerstream.com/?uniqueId=nyrexfur&apiKey=ab%20c");
     }
 
     #[test]

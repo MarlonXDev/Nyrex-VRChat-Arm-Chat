@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.2.3] - 2026-12-16
+- Fix: TikTok always got "400 Bad Request" because the connection request to Euler Stream had no path
+
 ## [0.2.2] - 2026-12-16
 - Fix: HTTP 400 from Euler Stream was shown as a wrong key; it now shows the reason Euler sends and tries again every minute
 - Changed: Only HTTP 401 and 403 count as a refused key
