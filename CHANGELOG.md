@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.4] - 2026-12-16
+- Fix: The chat shows in VRChat on avatars with Write Defaults on and with VRCFury; the Arm Chat layers are placed at the top of the FX controller and layer indices of the avatar are moved along
+- Removed: The 400 helper parameters from 0.1.3, the avatar uses 18 local parameters again
+
 ## [0.1.3] - 2026-12-16
 - Fix: The chat stayed empty in VRChat on avatars with Write Defaults on, for example with VRCFury
 - New: The program turns the window on the arm on when it connects

@@ -19,7 +19,7 @@ The program looks for a new version on start and every 30 minutes. A bar at the 
 
 The installer backs up your FX controller, parameters and menu to `Assets/NyrexFur/ArmChat/Generated/<Avatar>/Backup_...` first. **Remove** takes everything out again.
 
-All 18 parameters (`ArmChat_On`, `ArmChat_Ptr`, `ArmChat_C0` to `ArmChat_C15`) are local only and cost no synced bits. It works with Write Defaults on and off. Only you and your own view or stream camera see the window, other players don't.
+All 18 parameters (`ArmChat_On`, `ArmChat_Ptr`, `ArmChat_C0` to `ArmChat_C15`) are local only and cost no synced bits. It works with Write Defaults on and off: the Arm Chat layers go to the top of the FX controller. Only you and your own view or stream camera see the window, other players don't.
 
 ## VRChat
 
