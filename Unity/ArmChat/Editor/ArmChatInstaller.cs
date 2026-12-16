@@ -30,7 +30,7 @@ namespace NyrexFur.ArmChat
         public const int Params = Cells / 3;
         public const float PackScale = 16777216f;
         public const float LineSpacing = 1.25f;
-        public const float Padding = 0.06f;
+        public const float Padding = 0.015f;
 
 #if VRC_SDK_VRCSDK3
         private VRCAvatarDescriptor avatar;

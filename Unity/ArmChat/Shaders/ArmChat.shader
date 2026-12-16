@@ -9,8 +9,8 @@ Shader "NyrexFur/ArmChat"
         _TikTokColor ("TikTok", Color) = (1, 0.17, 0.33, 1)
         _SystemColor ("System", Color) = (0.6, 0.6, 0.65, 1)
         _EventColor ("Events", Color) = (1, 0.78, 0.3, 1)
-        _Padding ("Padding", Range(0, 0.25)) = 0.06
-        _Corner ("Corner", Range(0, 0.5)) = 0.08
+        _Padding ("Padding", Range(0, 0.25)) = 0.015
+        _Corner ("Corner", Range(0, 0.5)) = 0.03
         _LineSpacing ("Line Spacing", Range(1, 2)) = 1.25
         _Brightness ("Brightness", Range(0.2, 2)) = 1
         [HideInInspector] _P0 ("Packed 0", Float) = 0

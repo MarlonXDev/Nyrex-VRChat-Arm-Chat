@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.10] - 2026-12-16
+- Changed: Messages fill every line up to the end and continue on the next line, also in the middle of a word
+- Changed: The text goes almost to the edge of the window, smaller margin and corners
+
 ## [0.1.9] - 2026-12-16
 - Changed: The window is a bit wider with 15 lines of 23 characters (121 parameters)
 - Changed: Install sets the width of the window from its height, so the text always fills it

@@ -120,33 +120,28 @@ fn wrap(name: &[u8], phrase: &[u8], text: &[u8], max_rows: usize) -> Vec<Vec<u8>
         words.push(w.to_vec());
     }
 
-    let mut rows: Vec<Vec<u8>> = Vec::new();
-    let mut cur: Vec<u8> = Vec::new();
-    for mut w in words {
-        loop {
-            let sep = usize::from(!cur.is_empty());
-            if cur.len() + sep + w.len() <= TEXT_COLS {
-                if sep == 1 {
-                    cur.push(0);
-                }
-                cur.extend_from_slice(&w);
-                break;
-            }
-            if w.len() > TEXT_COLS {
-                let room = TEXT_COLS.saturating_sub(cur.len() + sep);
-                if cur.is_empty() || room >= 3 {
-                    if sep == 1 {
-                        cur.push(0);
-                    }
-                    cur.extend_from_slice(&w[..room]);
-                    w = w[room..].to_vec();
-                }
-            }
-            rows.push(std::mem::take(&mut cur));
+    let mut flat: Vec<u8> = Vec::new();
+    for w in words {
+        if !flat.is_empty() {
+            flat.push(0);
         }
+        flat.extend_from_slice(&w);
     }
-    if !cur.is_empty() {
-        rows.push(cur);
+
+    let mut rows: Vec<Vec<u8>> = Vec::new();
+    let mut i = 0;
+    while i < flat.len() {
+        if !rows.is_empty() && flat[i] == 0 {
+            i += 1;
+            continue;
+        }
+        let end = (i + TEXT_COLS).min(flat.len());
+        let mut row = flat[i..end].to_vec();
+        while row.last() == Some(&0) {
+            row.pop();
+        }
+        rows.push(row);
+        i = end;
     }
     if rows.len() > max_rows {
         rows.truncate(max_rows);
@@ -240,8 +235,12 @@ mod tests {
         }
     }
 
+    fn squash(s: &str) -> String {
+        s.chars().filter(|c| *c != ' ').collect()
+    }
+
     #[test]
-    fn wraps_on_words() {
+    fn fills_lines() {
         let m = vec![msg("Lukas_VR", "yo der beat ist richtig krank heute, mach weiter so")];
         let g = build_grid(m.iter(), 5, Lang::En);
         let lines: Vec<String> = (0..ROWS).map(|r| row_text(&g, r)).filter(|s| !s.is_empty()).collect();
@@ -251,10 +250,10 @@ mod tests {
         for r in ROWS - n + 1..ROWS {
             assert_eq!(g[r * COLS], MARK_TWITCH | MARK_CONT);
         }
-        for l in &lines {
-            assert!(l.chars().count() <= TEXT_COLS);
+        for l in &lines[..n - 1] {
+            assert!(l.chars().count() >= TEXT_COLS - 1 && l.chars().count() <= TEXT_COLS);
         }
-        assert_eq!(lines.join(" "), "Lukas_VR: yo der beat ist richtig krank heute, mach weiter so");
+        assert_eq!(squash(&lines.concat()), squash("Lukas_VR: yo der beat ist richtig krank heute, mach weiter so"));
     }
 
     #[test]
@@ -294,13 +293,13 @@ mod tests {
         let mut e = msg("Kev", "");
         e.kind = Kind::Sub { months: 5, tier: "1000".into() };
         let g = build_grid([e.clone()].iter(), 3, Lang::En);
-        assert_eq!(format!("{} {}", row_text(&g, ROWS - 2), row_text(&g, ROWS - 1)), "Kev subscribed for 5 months");
+        assert_eq!(squash(&format!("{}{}", row_text(&g, ROWS - 2), row_text(&g, ROWS - 1))), squash("Kev subscribed for 5 months"));
         assert_eq!(g[(ROWS - 2) * COLS], MARK_TWITCH | MARK_EVENT);
         assert_eq!(g[(ROWS - 2) * COLS + 5], b's' + ACCENT);
         e.text = "hype!".into();
         let g = build_grid([e.clone()].iter(), 3, Lang::De);
         let all: Vec<String> = (0..ROWS).map(|r| row_text(&g, r)).filter(|s| !s.is_empty()).collect();
-        assert_eq!(all.join(" "), "Kev abonniert seit 5 Monaten: hype!");
+        assert_eq!(squash(&all.concat()), squash("Kev abonniert seit 5 Monaten: hype!"));
         e.kind = Kind::Gift { name: "Rose".into(), count: 5 };
         e.source = Source::TikTok;
         e.text.clear();
