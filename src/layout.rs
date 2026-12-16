@@ -1,8 +1,8 @@
 use crate::charset::{self, ACCENT};
 use crate::i18n::{t, tf, Lang};
 
-pub const COLS: usize = 21;
-pub const ROWS: usize = 17;
+pub const COLS: usize = 24;
+pub const ROWS: usize = 15;
 pub const CELLS: usize = COLS * ROWS;
 pub const TEXT_COLS: usize = COLS - 1;
 pub const NAME_MAX: usize = 12;

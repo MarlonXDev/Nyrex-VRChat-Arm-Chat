@@ -24,8 +24,8 @@ namespace NyrexFur.ArmChat
         public const string FontName = "NyrexArmChat_Font";
         public const string GeneratedRoot = "Assets/NyrexFur/ArmChat/Generated";
         public const string PlacementPath = "Assets/NyrexFur/ArmChat/Placement.json";
-        public const int Cols = 21;
-        public const int Rows = 17;
+        public const int Cols = 24;
+        public const int Rows = 15;
         public const int Cells = Cols * Rows;
         public const int Params = Cells / 3;
         public const float PackScale = 16777216f;
@@ -392,7 +392,6 @@ namespace NyrexFur.ArmChat
             public Vector3 position;
             public Quaternion rotation = Quaternion.identity;
             public float height;
-            public float width;
         }
 
         [Serializable]
@@ -471,8 +470,7 @@ namespace NyrexFur.ArmChat
                 valid = true,
                 position = inv * (panel.position - origin) / len,
                 rotation = inv * panel.rotation,
-                height = panel.lossyScale.y / len,
-                width = panel.lossyScale.x / len
+                height = panel.lossyScale.y / len
             };
         }
 
@@ -489,25 +487,22 @@ namespace NyrexFur.ArmChat
             float areaH = 1f - 2f * Padding;
             float aspect = areaH * (Cols * 0.5f / Rows) / LineSpacing + 2f * Padding;
             float height;
-            float width;
 
             if (placement != null && placement.valid)
             {
                 height = placement.height * len;
-                width = placement.width > 0f ? placement.width * len : height * aspect;
                 go.transform.position = origin + frame * (placement.position * len);
                 go.transform.rotation = frame * placement.rotation;
             }
             else
             {
                 height = len * 0.6f;
-                width = height * aspect;
                 go.transform.position = Vector3.Lerp(lower.position, hand.position, 0.55f) + up * (len * 0.12f + height * 0.5f);
                 go.transform.rotation = Quaternion.LookRotation(-facing, up);
             }
             go.transform.SetParent(lower, true);
             float s = Mathf.Max(1e-6f, lower.lossyScale.x);
-            go.transform.localScale = new Vector3(width / s, height / s, 1f);
+            go.transform.localScale = new Vector3(height * aspect / s, height / s, 1f);
 
             var mat = new Material(shader);
             mat.name = "ArmChat";

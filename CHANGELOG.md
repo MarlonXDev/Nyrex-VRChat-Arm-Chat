@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.9] - 2026-12-16
+- Changed: The window is a bit wider with 15 lines of 23 characters (121 parameters)
+- Changed: Install sets the width of the window from its height, so the text always fills it
+
 ## [0.1.8] - 2026-12-16
 - Changed: The window is upright and narrow with 17 lines of 20 characters and smaller text (120 parameters)
 - Changed: The shader takes the width and height from the size of the window, so the text keeps its shape after scaling

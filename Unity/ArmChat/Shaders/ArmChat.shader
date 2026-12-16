@@ -132,6 +132,7 @@ Shader "NyrexFur/ArmChat"
         [HideInInspector] _P116 ("Packed 116", Float) = 0
         [HideInInspector] _P117 ("Packed 117", Float) = 0
         [HideInInspector] _P118 ("Packed 118", Float) = 0
+        [HideInInspector] _P119 ("Packed 119", Float) = 0
     }
 
     SubShader
@@ -290,7 +291,8 @@ Shader "NyrexFur/ArmChat"
             float _P116;
             float _P117;
             float _P118;
-            static float gPacked[119];
+            float _P119;
+            static float gPacked[120];
 
             struct appdata
             {
@@ -458,6 +460,7 @@ Shader "NyrexFur/ArmChat"
                 gPacked[116] = _P116;
                 gPacked[117] = _P117;
                 gPacked[118] = _P118;
+                gPacked[119] = _P119;
                 float2 uv = i.uv;
                 if (facing < 0) uv.x = 1.0 - uv.x;
                 float aspect = i.aspect;
@@ -470,13 +473,13 @@ Shader "NyrexFur/ArmChat"
                 float aa = max(fwidth(sd), 1e-5);
                 float shape = 1.0 - smoothstep(-aa, aa, sd);
 
-                float gridAspect = 0.6176470588235294 / _LineSpacing;
+                float gridAspect = 0.8 / _LineSpacing;
                 float areaH = min(1.0 - 2.0 * _Padding, max(aspect - 2.0 * _Padding, 0.01) / gridAspect);
                 float areaW = areaH * gridAspect;
                 float2 areaMin = float2(-areaW * 0.5, -areaH * 0.5);
                 float2 p = (q - areaMin) / float2(areaW, areaH);
 
-                float2 cellF = float2(p.x, 1.0 - p.y) * float2(21.0, 17.0);
+                float2 cellF = float2(p.x, 1.0 - p.y) * float2(24.0, 15.0);
                 float2 k = float2(1.0 / 16.0, -_LineSpacing / 8.0);
                 float2 gradX = ddx(cellF) * k;
                 float2 gradY = ddy(cellF) * k;
@@ -487,18 +490,18 @@ Shader "NyrexFur/ArmChat"
 
                 if (p.x >= 0.0 && p.x < 1.0 && p.y >= 0.0 && p.y < 1.0)
                 {
-                    int col = min((int)floor(cellF.x), 20);
-                    int row = min((int)floor(cellF.y), 16);
+                    int col = min((int)floor(cellF.x), 23);
+                    int row = min((int)floor(cellF.y), 14);
                     float2 cuv = frac(cellF);
 
-                    int marker = cellCode(row * 21);
+                    int marker = cellCode(row * 24);
                     float3 accent = rowColor(marker);
 
                     if (col == 0)
                     {
                         if ((marker & 3) != 0)
                         {
-                            int nextMarker = row < 16 ? cellCode((row + 1) * 21) : 0;
+                            int nextMarker = row < 14 ? cellCode((row + 1) * 24) : 0;
                             float top = (marker & 4) != 0 ? -1.0 : 0.12;
                             float bottom = (nextMarker & 4) != 0 ? 2.0 : 0.88;
                             float bx = smoothstep(0.22 - w.x, 0.22 + w.x, cuv.x) * (1.0 - smoothstep(0.52 - w.x, 0.52 + w.x, cuv.x));
@@ -509,7 +512,7 @@ Shader "NyrexFur/ArmChat"
                     }
                     else
                     {
-                        int code = cellCode(row * 21 + col);
+                        int code = cellCode(row * 24 + col);
                         bool isAccent = code >= 128;
                         int g = isAccent ? code - 128 : code;
                         if (g > 3 && g != 32 && g < 127)

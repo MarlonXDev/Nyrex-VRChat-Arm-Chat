@@ -14,12 +14,12 @@ The program looks for a new version on start and every 30 minutes. A bar at the 
 
 1. Unpack `NyrexArmChat-Unity-x.y.z.zip` and copy the `ArmChat` folder anywhere under `Assets` in your avatar project. The setup also puts a copy next to the program.
 2. Open `Tools > NyrexFur > Arm Chat`, drop in your avatar, pick an arm and press **Install**.
-3. The `ArmChat` object now stands upright on the forearm and faces you when you hold your arm like a watch. Move, rotate and scale it as you like, the text adapts to the size. When you press **Install** again, it keeps your placement and saves it to `Placement.default.json` in the `ArmChat` folder, which is used for the first install on other avatars.
+3. The `ArmChat` object now stands upright on the forearm and faces you when you hold your arm like a watch. Move, rotate and scale it as you like. The width always follows the height so the text fits. When you press **Install** again, it keeps your placement and saves it to `Placement.default.json` in the `ArmChat` folder, which is used for the first install on other avatars.
 4. Upload the avatar.
 
 The installer backs up your FX controller, parameters and menu to `Assets/NyrexFur/ArmChat/Generated/<Avatar>/Backup_...` first. **Remove** takes everything out again.
 
-The window shows 17 lines with 20 characters. All 120 parameters (`ArmChat_On` and `ArmChat_P0` to `ArmChat_P118`, three characters each) are local only and cost no synced bits. It works with Write Defaults on and off. VRChat allows 256 parameters in total, so the avatar needs room for 120 more. Only you and your own view or stream camera see the window, other players don't.
+The window shows 15 lines with 23 characters. All 121 parameters (`ArmChat_On` and `ArmChat_P0` to `ArmChat_P119`, three characters each) are local only and cost no synced bits. It works with Write Defaults on and off. VRChat allows 256 parameters in total, so the avatar needs room for 121 more. Only you and your own view or stream camera see the window, other players don't.
 
 If the avatar uses d4rk Avatar Optimizer, the installer puts the window on its exclusion list. Without that, the optimizer rewrites the window shader on upload and the text never changes.
 
