@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0] - 2026-12-16
+- New: Badge icons in front of the name for Twitch (broadcaster, moderator, VIP, subscriber, founder, sub gifter, bits, Prime, Turbo, verified, staff, artist) and TikTok (moderator, top gifter, subscriber, friend), at most two per message
+- New: Icons in front of events (sub, gift, bits, raid, follow, share)
+- New: The about 220 most common emojis are shown in color, skin tones use the default color
+- New: Settings to turn icons and emojis off
+- New: Icon texture `NyrexArmChat_Icons.png` in the Unity folder
+
 ## [0.1.10] - 2026-12-16
 - Changed: Messages fill every line up to the end and continue on the next line, also in the middle of a word
 - Changed: The text goes almost to the edge of the window, smaller margin and corners

@@ -5,6 +5,7 @@ mod charset;
 mod config;
 mod hub;
 mod i18n;
+mod icons;
 mod layout;
 mod tiktok;
 mod twitch;

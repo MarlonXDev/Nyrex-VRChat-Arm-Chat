@@ -3,6 +3,7 @@ Shader "NyrexFur/ArmChat"
     Properties
     {
         [NoScaleOffset] _FontTex ("Font", 2D) = "black" {}
+        [NoScaleOffset] _IconTex ("Icons", 2D) = "black" {}
         _BgColor ("Background", Color) = (0.055, 0.055, 0.07, 0.86)
         _TextColor ("Text", Color) = (0.93, 0.93, 0.95, 1)
         _TwitchColor ("Twitch", Color) = (0.66, 0.44, 1, 1)
@@ -161,6 +162,7 @@ Shader "NyrexFur/ArmChat"
             #include "UnityCG.cginc"
 
             sampler2D _FontTex;
+            sampler2D _IconTex;
             float4 _BgColor;
             float4 _TextColor;
             float4 _TwitchColor;
@@ -483,6 +485,9 @@ Shader "NyrexFur/ArmChat"
                 float2 k = float2(1.0 / 16.0, -_LineSpacing / 8.0);
                 float2 gradX = ddx(cellF) * k;
                 float2 gradY = ddy(cellF) * k;
+                float2 ki = float2(0.5 / (0.92 * 16.0), -_LineSpacing / (0.92 * 16.0));
+                float2 gradXi = ddx(cellF) * ki;
+                float2 gradYi = ddy(cellF) * ki;
                 float2 w = fwidth(cellF);
 
                 float textA = 0.0;
@@ -513,9 +518,33 @@ Shader "NyrexFur/ArmChat"
                     else
                     {
                         int code = cellCode(row * 24 + col);
+                        int prev = cellCode(row * 24 + col - 1);
+                        int icon = -1;
+                        float half = 0.0;
+                        if (code == 127 && col < 23)
+                        {
+                            icon = cellCode(row * 24 + col + 1);
+                        }
+                        else if (prev == 127 && col > 1)
+                        {
+                            icon = code;
+                            half = 1.0;
+                        }
                         bool isAccent = code >= 128;
                         int g = isAccent ? code - 128 : code;
-                        if (g > 3 && g != 32 && g < 127)
+                        if (icon >= 0)
+                        {
+                            float2 iuv = float2((half + cuv.x) * 0.5, (cuv.y - 0.5) * _LineSpacing + 0.5);
+                            iuv = (iuv - 0.5) / 0.92 + 0.5;
+                            if (iuv.x >= 0.0 && iuv.x <= 1.0 && iuv.y >= 0.0 && iuv.y <= 1.0)
+                            {
+                                float2 a = float2(((icon % 16) + iuv.x) / 16.0, 1.0 - ((icon / 16) + iuv.y) / 16.0);
+                                float4 t = tex2Dgrad(_IconTex, a, gradXi, gradYi);
+                                textA = t.a;
+                                textC = t.rgb;
+                            }
+                        }
+                        else if (g > 3 && g != 32 && g < 127)
                         {
                             float gy = (cuv.y - 0.5) * _LineSpacing + 0.5;
                             if (gy >= 0.0 && gy <= 1.0)

@@ -3,10 +3,11 @@ use std::time::Instant;
 
 use eframe::egui::{self, Align2, Color32, CornerRadius, FontId, Pos2, Rect, RichText, Vec2};
 
-use crate::charset::{self, ACCENT};
+use crate::charset::{self, ACCENT, ICON};
 use crate::config::{self, Settings};
 use crate::hub::{ConnState, Detail, Event, Hub};
 use crate::i18n::{t, tf, Lang};
+use crate::icons;
 use crate::layout::{self, ChatMessage, Kind, Source, COLS, ROWS};
 use crate::update::{self, Updater};
 
@@ -57,6 +58,7 @@ struct ArmChatApp {
     bar_hidden: bool,
     install_started: bool,
     tab: Tab,
+    icon_tex: Option<egui::TextureHandle>,
 }
 
 impl ArmChatApp {
@@ -78,6 +80,7 @@ impl ArmChatApp {
             bar_hidden: false,
             install_started: false,
             tab: Tab::Chat,
+            icon_tex: None,
         }
     }
 
@@ -249,7 +252,13 @@ fn heart(p: &egui::Painter, pos: Pos2, size: f32, color: Color32) {
     ));
 }
 
-fn preview(ui: &mut egui::Ui, grid: &layout::Grid) {
+fn icon_texture(ctx: &egui::Context) -> Option<egui::TextureHandle> {
+    let data = eframe::icon_data::from_png_bytes(include_bytes!("../Unity/ArmChat/Textures/NyrexArmChat_Icons.png")).ok()?;
+    let image = egui::ColorImage::from_rgba_unmultiplied([data.width as usize, data.height as usize], &data.rgba);
+    Some(ctx.load_texture("icons", image, egui::TextureOptions::LINEAR))
+}
+
+fn preview(ui: &mut egui::Ui, grid: &layout::Grid, tex: Option<&egui::TextureHandle>) {
     let full = ui.available_width();
     let cell_h = ((full - 24.0) / COLS as f32 * 2.5).min(22.0);
     let cell_w = cell_h / 2.5;
@@ -275,14 +284,28 @@ fn preview(ui: &mut egui::Ui, grid: &layout::Grid) {
             );
             p.rect_filled(bar, CornerRadius::ZERO, accent);
         }
-        for c in 1..COLS {
+        let mut c = 1;
+        while c < COLS {
             let code = grid[r * COLS + c];
+            c += 1;
+            if code == ICON && c < COLS {
+                let index = grid[r * COLS + c] as f32;
+                c += 1;
+                if let Some(tex) = tex {
+                    let side = cell_w * 2.0 * 0.92;
+                    let center = Pos2::new(origin.x + (c as f32 - 1.0) * cell_w, y + cell_h * 0.5);
+                    let n = 16.0;
+                    let uv = Rect::from_min_size(Pos2::new((index % n) / n, (index / n).floor() / n), Vec2::splat(1.0 / n));
+                    p.image(tex.id(), Rect::from_center_size(center, Vec2::splat(side)), uv, Color32::WHITE);
+                }
+                continue;
+            }
             let (g, acc) = if code >= ACCENT { (code - ACCENT, true) } else { (code, false) };
             let ch = charset::decode_glyph(g);
             if ch == ' ' {
                 continue;
             }
-            let pos = Pos2::new(origin.x + (c as f32 + 0.5) * cell_w, y + cell_h * 0.5);
+            let pos = Pos2::new(origin.x + (c as f32 - 0.5) * cell_w, y + cell_h * 0.5);
             let color = if acc { accent } else { TEXT };
             if ch == '♥' {
                 heart(&p, pos, cell_w * 0.32, color);
@@ -387,13 +410,10 @@ impl eframe::App for ArmChatApp {
                         }
                         if ui.button(t(lang, "test")).on_hover_text(t(lang, "test_tip")).clicked() {
                             let n = self.started.elapsed().as_secs().to_string();
-                            let _ = self.hub.sender().send(Event::Message(ChatMessage::chat(
-                                Source::System,
-                                None,
-                                "test".into(),
-                                "Test".into(),
-                                tf(lang, "test_text", &[("n", n)]),
-                            )));
+                            let mut m =
+                                ChatMessage::chat(Source::System, None, "test".into(), "Test".into(), tf(lang, "test_text", &[("n", n)]));
+                            m.badges = vec![icons::BROADCASTER];
+                            let _ = self.hub.sender().send(Event::Message(m));
                         }
                         if ui.button(t(lang, "clear")).on_hover_text(t(lang, "clear_tip")).clicked() {
                             self.hub.clear();
@@ -408,7 +428,10 @@ impl eframe::App for ArmChatApp {
                         }
                     });
 
-                    preview(ui, &grid);
+                    if self.icon_tex.is_none() {
+                        self.icon_tex = icon_texture(ui.ctx());
+                    }
+                    preview(ui, &grid, self.icon_tex.as_ref());
 
                     let mut line = tf(lang, "osc_to", &[("a", format!("{}:{}", self.edit.osc_host, self.edit.osc_port))]);
                     let mut color = Color32::from_gray(150);
@@ -446,6 +469,12 @@ impl eframe::App for ArmChatApp {
                     section(ui, t(lang, "sec_display"));
                     setting(ui, t(lang, "max_rows"), tf(lang, "max_rows_hint", &[("n", ROWS.to_string())]), |ui| {
                         ui.add(egui::Slider::new(&mut self.edit.max_rows, 1..=ROWS));
+                    });
+                    setting(ui, t(lang, "icons"), t(lang, "icons_hint"), |ui| {
+                        ui.checkbox(&mut self.edit.show_icons, t(lang, "show"));
+                    });
+                    setting(ui, t(lang, "emojis"), t(lang, "emojis_hint"), |ui| {
+                        ui.checkbox(&mut self.edit.show_emojis, t(lang, "show"));
                     });
                     setting(ui, t(lang, "commands"), t(lang, "commands_hint"), |ui| {
                         ui.checkbox(&mut self.edit.hide_commands, t(lang, "hide"));

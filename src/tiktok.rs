@@ -6,6 +6,7 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio_tungstenite::tungstenite::Message;
 
 use crate::hub::{ConnState, Detail, Event};
+use crate::icons;
 use crate::layout::{ChatMessage, Kind, Source};
 
 pub fn clean_user(s: &str) -> String {
@@ -47,6 +48,42 @@ fn user_of(d: &Value) -> (String, String) {
     let login = str_of(&user["uniqueId"]).or_else(|| str_of(&user["displayId"])).unwrap_or_default();
     let name = str_of(&user["nickname"]).or_else(|| str_of(&user["nickName"])).unwrap_or_else(|| login.clone());
     (login.to_lowercase(), name)
+}
+
+fn badges_of(d: &Value) -> Vec<u8> {
+    let user = if d["user"].is_object() { &d["user"] } else { d };
+    let identity = &d["userIdentity"];
+    let scenes: String = ["badges", "badgeList", "userBadges"]
+        .iter()
+        .filter_map(|k| user[*k].as_array().or_else(|| d[*k].as_array()))
+        .flatten()
+        .map(|b| b.to_string().to_ascii_uppercase())
+        .collect();
+    let host = truthy(&identity["isAnchor"]);
+    let moderator = truthy(&d["isModerator"])
+        || truthy(&user["isModerator"])
+        || truthy(&identity["isModeratorOfAnchor"])
+        || scenes.contains("ADMIN")
+        || scenes.contains("MODERATOR");
+    let top = d["topGifterRank"].as_u64().unwrap_or(0) > 0 || scenes.contains("RANK_LIST") || scenes.contains("RANKLIST");
+    let subscriber = truthy(&d["isSubscriber"])
+        || truthy(&user["isSubscriber"])
+        || truthy(&identity["isSubscriberOfAnchor"])
+        || scenes.contains("SUBSCRIBER");
+    let friend = truthy(&identity["isMutualFollowingWithAnchor"]) || d["followRole"].as_u64() == Some(2);
+    let mut out = Vec::new();
+    for (on, icon) in [
+        (host, icons::BROADCASTER),
+        (moderator, icons::TT_MODERATOR),
+        (top, icons::TT_TOP_GIFTER),
+        (subscriber, icons::TT_SUBSCRIBER),
+        (friend, icons::TT_FRIEND),
+    ] {
+        if on {
+            out.push(icon);
+        }
+    }
+    out
 }
 
 fn id_of(d: &Value) -> Option<String> {
@@ -118,6 +155,7 @@ fn message_from(kind_name: &str, d: &Value) -> Option<ChatMessage> {
     }
     let mut msg = ChatMessage::chat(Source::TikTok, id, login, name, text);
     msg.kind = kind;
+    msg.badges = badges_of(d);
     Some(msg)
 }
 
@@ -214,6 +252,15 @@ mod tests {
         assert_eq!(m[0].text, "hii nyrex");
         assert_eq!(m[0].id.as_deref(), Some("7392094459690748497"));
         assert_eq!(m[1].name, "nightowl");
+        assert!(m[0].badges.is_empty());
+    }
+
+    #[test]
+    fn tiktok_badges() {
+        let v = json!({"type":"WebcastChatMessage","data":{"comment":"hi","user":{"uniqueId":"a","badges":[{"badgeSceneType":"BADGE_SCENE_TYPE_ADMIN"}]},"userIdentity":{"isSubscriberOfAnchor":true}}});
+        assert_eq!(parse_payload(&v)[0].badges, vec![icons::TT_MODERATOR, icons::TT_SUBSCRIBER]);
+        let v = json!({"event":"chat","data":{"comment":"hi","uniqueId":"b","isModerator":false,"topGifterRank":1,"followRole":2}});
+        assert_eq!(parse_payload(&v)[0].badges, vec![icons::TT_TOP_GIFTER, icons::TT_FRIEND]);
     }
 
     #[test]

@@ -65,7 +65,13 @@ pub struct State {
 
 impl State {
     fn rebuild(&mut self) {
-        self.grid = layout::build_grid(self.messages.iter(), self.settings.max_rows, self.settings.lang);
+        let opts = layout::Opts {
+            max_rows: self.settings.max_rows,
+            lang: self.settings.lang,
+            icons: self.settings.show_icons,
+            emojis: self.settings.show_emojis,
+        };
+        self.grid = layout::build_grid(self.messages.iter(), &opts);
     }
 
     pub fn apply(&mut self, ev: Event) -> bool {
@@ -76,7 +82,9 @@ impl State {
                     return false;
                 }
                 let allowed = match &m.kind {
-                    Kind::Chat => !(s.hide_commands && m.text.trim_start().starts_with('!')) && !charset::encode(&m.text).is_empty(),
+                    Kind::Chat => {
+                        !(s.hide_commands && m.text.trim_start().starts_with('!')) && !charset::encode(&m.text, s.show_emojis).is_empty()
+                    }
                     Kind::Sub { .. } => s.ev_subs,
                     Kind::SubGift { .. } | Kind::MassGift { .. } => s.ev_gifted,
                     Kind::Bits(_) => s.ev_bits,
@@ -330,9 +338,13 @@ mod tests {
         assert!(s.apply(Event::Message(m(Source::Twitch, "1", "kev", "hallo"))));
         assert!(!s.apply(Event::Message(m(Source::Twitch, "2", "kev", "!song"))));
         assert!(!s.apply(Event::Message(m(Source::Twitch, "3", "nightbot", "Folgt mir"))));
-        assert!(!s.apply(Event::Message(m(Source::TikTok, "4", "zoe", "🔥🔥"))));
+        assert!(!s.apply(Event::Message(m(Source::TikTok, "4", "zoe", "👨‍💻"))));
         assert!(s.apply(Event::Message(m(Source::TikTok, "5", "zoe", "nice"))));
-        assert_eq!(s.messages.len(), 2);
+        assert!(s.apply(Event::Message(m(Source::TikTok, "7", "zoe", "🔥🔥"))));
+        s.settings.show_emojis = false;
+        assert!(!s.apply(Event::Message(m(Source::TikTok, "8", "zoe", "🔥🔥"))));
+        s.settings.show_emojis = true;
+        assert_eq!(s.messages.len(), 3);
         let mut ev = m(Source::Twitch, "6", "raider", "");
         ev.kind = Kind::Raid(12);
         assert!(s.apply(Event::Message(ev.clone())));
@@ -344,7 +356,7 @@ mod tests {
         s.messages.retain(|x| x.kind == Kind::Chat);
         s.rebuild();
         assert!(s.apply(Event::Delete(Source::Twitch, "1".into())));
-        assert_eq!(s.messages.len(), 1);
+        assert_eq!(s.messages.len(), 2);
         assert!(s.apply(Event::ClearUser(Source::TikTok, "zoe".into())));
         assert!(s.messages.is_empty());
         assert_eq!(s.grid, [0; CELLS]);

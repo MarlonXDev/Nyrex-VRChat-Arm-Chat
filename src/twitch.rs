@@ -6,6 +6,7 @@ use tokio::net::TcpStream;
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::hub::{ConnState, Detail, Event};
+use crate::icons;
 use crate::layout::{ChatMessage, Kind, Source};
 
 #[derive(Debug, PartialEq)]
@@ -78,6 +79,7 @@ pub fn parse_line(line: &str) -> IrcEvent {
             }
             let name = tags.get("display-name").filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| login.clone());
             let mut msg = ChatMessage::chat(Source::Twitch, tags.get("id").cloned(), login, name, text);
+            msg.badges = badges_of(tags.get("badges").map(String::as_str).unwrap_or(""));
             if let Some(bits) = tags.get("bits").and_then(|b| b.parse::<u32>().ok()).filter(|b| *b > 0) {
                 msg.kind = Kind::Bits(bits);
                 msg.text = strip_cheermotes(&msg.text);
@@ -137,6 +139,35 @@ fn usernotice(tags: &HashMap<&str, String>, text: &str) -> IrcEvent {
     let mut msg = ChatMessage::chat(Source::Twitch, tags.get("id").cloned(), login.to_lowercase(), name, text.to_string());
     msg.kind = kind;
     IrcEvent::Message(msg)
+}
+
+pub fn badges_of(tag: &str) -> Vec<u8> {
+    const ORDER: &[(&str, u8)] = &[
+        ("broadcaster", icons::BROADCASTER),
+        ("moderator", icons::MODERATOR),
+        ("vip", icons::VIP),
+        ("staff", icons::STAFF),
+        ("admin", icons::STAFF),
+        ("global_mod", icons::STAFF),
+        ("partner", icons::VERIFIED),
+        ("founder", icons::FOUNDER),
+        ("subscriber", icons::SUBSCRIBER),
+        ("artist-badge", icons::ARTIST),
+        ("sub-gift-leader", icons::SUB_GIFTER),
+        ("sub-gifter", icons::SUB_GIFTER),
+        ("bits-leader", icons::BITS),
+        ("bits", icons::BITS),
+        ("premium", icons::PRIME),
+        ("turbo", icons::TURBO),
+    ];
+    let names: Vec<&str> = tag.split(',').filter_map(|b| b.split('/').next()).filter(|b| !b.is_empty()).collect();
+    let mut out: Vec<u8> = Vec::new();
+    for (name, icon) in ORDER {
+        if names.contains(name) && !out.contains(icon) {
+            out.push(*icon);
+        }
+    }
+    out
 }
 
 pub fn clean_channel(s: &str) -> String {
@@ -221,9 +252,25 @@ mod tests {
                 assert_eq!(m.login, "lukas_vr");
                 assert_eq!(m.text, "yo der beat ist krank");
                 assert_eq!(m.id.as_deref(), Some("abc-123"));
+                assert!(m.badges.is_empty());
             }
             o => panic!("{o:?}"),
         }
+    }
+
+    #[test]
+    fn badges_in_order() {
+        let l = "@badges=subscriber/12,moderator/1,premium/1;display-name=Kev;id=x :kev!kev@kev.tmi.twitch.tv PRIVMSG #x :hi";
+        match parse_line(l) {
+            IrcEvent::Message(m) => assert_eq!(m.badges, vec![icons::MODERATOR, icons::SUBSCRIBER, icons::PRIME]),
+            o => panic!("{o:?}"),
+        }
+        assert_eq!(
+            badges_of("broadcaster/1,subscriber/3000,sub-gifter/50"),
+            vec![icons::BROADCASTER, icons::SUBSCRIBER, icons::SUB_GIFTER]
+        );
+        assert_eq!(badges_of("vip/1,bits/1000"), vec![icons::VIP, icons::BITS]);
+        assert!(badges_of("").is_empty());
     }
 
     #[test]

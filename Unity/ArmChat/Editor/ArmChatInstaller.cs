@@ -22,6 +22,7 @@ namespace NyrexFur.ArmChat
         public const string ObjectName = "ArmChat";
         public const string ShaderName = "NyrexFur/ArmChat";
         public const string FontName = "NyrexArmChat_Font";
+        public const string IconsName = "NyrexArmChat_Icons";
         public const string GeneratedRoot = "Assets/NyrexFur/ArmChat/Generated";
         public const string PlacementPath = "Assets/NyrexFur/ArmChat/Placement.json";
         public const int Cols = 24;
@@ -90,10 +91,11 @@ namespace NyrexFur.ArmChat
                 return;
             }
             var shader = Shader.Find(ShaderName);
-            var font = FindFont();
-            if (shader == null || font == null)
+            var font = FindTexture(FontName);
+            var icons = FindTexture(IconsName);
+            if (shader == null || font == null || icons == null)
             {
-                EditorUtility.DisplayDialog("Arm Chat", "Shader or font is missing. Please copy the whole ArmChat folder.", "OK");
+                EditorUtility.DisplayDialog("Arm Chat", "Shader, font or icons are missing. Please copy the whole ArmChat folder.", "OK");
                 return;
             }
 
@@ -143,7 +145,7 @@ namespace NyrexFur.ArmChat
             var parameters = EnsureParameters(d, folder);
             var menu = EnsureMenu(d, folder);
 
-            var panel = CreatePanel(d, lower, hand, left, shader, font, folder, placement);
+            var panel = CreatePanel(d, lower, hand, left, shader, font, icons, folder, placement);
             string path = AnimationUtility.CalculateTransformPath(panel.transform, d.transform);
 
             bool excluded = ExcludeFromOptimizers(d, panel.transform);
@@ -354,12 +356,12 @@ namespace NyrexFur.ArmChat
             }
         }
 
-        private static Texture2D FindFont()
+        private static Texture2D FindTexture(string name)
         {
-            foreach (var guid in AssetDatabase.FindAssets(FontName + " t:Texture2D"))
+            foreach (var guid in AssetDatabase.FindAssets(name + " t:Texture2D"))
             {
                 string p = AssetDatabase.GUIDToAssetPath(guid);
-                if (Path.GetFileNameWithoutExtension(p) != FontName)
+                if (Path.GetFileNameWithoutExtension(p) != name)
                 {
                     continue;
                 }
@@ -474,7 +476,7 @@ namespace NyrexFur.ArmChat
             };
         }
 
-        private static GameObject CreatePanel(VRCAvatarDescriptor d, Transform lower, Transform hand, bool left, Shader shader, Texture2D font, string folder, Placement placement)
+        private static GameObject CreatePanel(VRCAvatarDescriptor d, Transform lower, Transform hand, bool left, Shader shader, Texture2D font, Texture2D icons, string folder, Placement placement)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
             DestroyImmediate(go.GetComponent<Collider>());
@@ -507,6 +509,7 @@ namespace NyrexFur.ArmChat
             var mat = new Material(shader);
             mat.name = "ArmChat";
             mat.SetTexture("_FontTex", font);
+            mat.SetTexture("_IconTex", icons);
             mat.SetFloat("_Padding", Padding);
             mat.SetFloat("_LineSpacing", LineSpacing);
             SetPlaceholder(mat);

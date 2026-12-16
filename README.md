@@ -35,6 +35,8 @@ Enter your Twitch channel and/or TikTok username and press **Connect**. Twitch d
 
 The **Events** tab picks which events show up besides normal messages: Twitch subs, gifted subs, bits and raids, TikTok gifts, follows and shares. Events get a gold bar. Twitch follows are not available without logging in, so they are not shown.
 
+Badges show up as small icons in front of the name: broadcaster, moderator, VIP, subscriber, founder, sub gifter, bits, Prime, Turbo, verified, staff and artist on Twitch, and moderator, top gifter, subscriber and friend on TikTok. At most two per message. Channel specific sub badges use the general subscriber icon. Events get an icon too. The about 220 most common emojis are shown in color, emotes like Kappa stay as text. Both can be turned off in **Settings**.
+
 **Test message** shows whether anything arrives on your arm.
 
 Settings are stored in `%APPDATA%\NyrexArmChat\settings.json`.
@@ -50,3 +52,5 @@ The setup is built with [Inno Setup](https://jrsoftware.org/isinfo.php): `ISCC.e
 ## License
 
 MIT
+
+Emoji graphics from [Twemoji](https://github.com/jdecked/twemoji), licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).

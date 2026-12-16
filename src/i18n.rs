@@ -30,7 +30,7 @@ const STRINGS: &[(&str, &str, &str)] = &[
     ("disconnect", "Disconnect", "Trennen"),
     ("test", "Test message", "Testnachricht"),
     ("test_tip", "Sends a test message to the window so you can see if everything arrives.", "Schickt eine Probe-Nachricht aufs Fenster, um zu sehen, ob alles ankommt."),
-    ("test_text", "Hello from the arm! ♥ ({n}s)", "Hallo vom Arm! äöü ß ♥ ({n}s)"),
+    ("test_text", "Hello from the arm! 👋🔥 ({n}s)", "Hallo vom Arm! äöü ß 👋🔥 ({n}s)"),
     ("clear", "Clear", "Leeren"),
     ("clear_tip", "Removes all messages from the window.", "Löscht alle Nachrichten im Fenster."),
     ("resend", "Resend", "Neu senden"),
@@ -63,6 +63,19 @@ const STRINGS: &[(&str, &str, &str)] = &[
     ),
     ("commands", "Bot commands", "Bot-Befehle"),
     ("hide", "hide", "ausblenden"),
+    ("show", "show", "anzeigen"),
+    ("icons", "Icons", "Icons"),
+    (
+        "icons_hint",
+        "Badges in front of the name (broadcaster, mod, VIP, sub and more) and a symbol in front of events.",
+        "Abzeichen vor dem Namen (Streamer, Mod, VIP, Abo und mehr) und ein Symbol vor Events.",
+    ),
+    ("emojis", "Emojis", "Emojis"),
+    (
+        "emojis_hint",
+        "The most common emojis are shown in color. Twitch and 7TV emotes like Kappa stay as text.",
+        "Die häufigsten Emojis werden farbig angezeigt. Twitch- und 7TV-Emotes wie Kappa bleiben als Text.",
+    ),
     (
         "commands_hint",
         "Messages starting with ! (for example !song or !discord) are not shown.",
