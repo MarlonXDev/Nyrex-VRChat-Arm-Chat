@@ -331,6 +331,30 @@ Shader "NyrexFur/ArmChat"
                 return (int)((n >> (8u * (uint)(index % 3))) & 255u);
             }
 
+            bool isPillStart(int c)
+            {
+                return c == 1 || c == 2 || c == 3 || c == 129 || c == 130 || c == 131;
+            }
+
+            bool isPlain(int c)
+            {
+                return c >= 4 && c < 127;
+            }
+
+            float3 pillColor(int kind, int number)
+            {
+                if (kind == 2) return float3(0.9047, 0.0497, 0.1559);
+                if (kind == 3) return float3(0.2705, 0.2705, 0.3050);
+                if (kind == 129) return float3(1.0000, 0.4508, 0.0630);
+                if (kind == 130) return float3(1.0000, 0.2831, 0.0176);
+                if (kind == 131) return float3(1.0000, 0.1441, 0.0000);
+                if (number >= 40) return float3(0.8632, 0.0578, 0.0578);
+                if (number >= 30) return float3(0.9131, 0.3419, 0.0033);
+                if (number >= 20) return float3(0.3278, 0.1070, 0.9216);
+                if (number >= 10) return float3(0.0284, 0.4851, 0.2664);
+                return float3(0.1070, 0.2016, 0.9560);
+            }
+
             float3 rowColor(int marker)
             {
                 if ((marker & 8) != 0) return _EventColor.rgb;
@@ -492,6 +516,8 @@ Shader "NyrexFur/ArmChat"
 
                 float textA = 0.0;
                 float3 textC = _TextColor.rgb;
+                float pillA = 0.0;
+                float3 pillC = float3(0.0, 0.0, 0.0);
 
                 if (p.x >= 0.0 && p.x < 1.0 && p.y >= 0.0 && p.y < 1.0)
                 {
@@ -517,8 +543,30 @@ Shader "NyrexFur/ArmChat"
                     }
                     else
                     {
-                        int code = cellCode(row * 24 + col);
-                        int prev = cellCode(row * 24 + col - 1);
+                        int rowBase = row * 24;
+                        int code = cellCode(rowBase + col);
+                        int prev = cellCode(rowBase + col - 1);
+                        int pillStart = -1;
+                        if (isPillStart(code) && prev != 127)
+                        {
+                            pillStart = col;
+                        }
+                        else if (isPlain(code))
+                        {
+                            [loop] for (int k = 1; k <= 4; k++)
+                            {
+                                int cc = col - k;
+                                if (cc < 1) break;
+                                int ck = cellCode(rowBase + cc);
+                                int pk = cc > 1 ? cellCode(rowBase + cc - 1) : 0;
+                                if (isPillStart(ck) && pk != 127)
+                                {
+                                    pillStart = cc;
+                                    break;
+                                }
+                                if (!isPlain(ck)) break;
+                            }
+                        }
                         int icon = -1;
                         float half = 0.0;
                         if (code == 127 && col < 23)
@@ -532,7 +580,63 @@ Shader "NyrexFur/ArmChat"
                         }
                         bool isAccent = code >= 128;
                         int g = isAccent ? code - 128 : code;
-                        if (icon >= 0)
+                        if (pillStart >= 0)
+                        {
+                            int kind = cellCode(rowBase + pillStart);
+                            int len = 0;
+                            [loop] for (int k2 = 1; k2 <= 4; k2++)
+                            {
+                                if (pillStart + k2 > 23) break;
+                                if (!isPlain(cellCode(rowBase + pillStart + k2))) break;
+                                len = k2;
+                            }
+                            int number = 0;
+                            if (kind == 1 && len >= 1)
+                            {
+                                number = cellCode(rowBase + pillStart + 1) - 48;
+                                if (len >= 2) number = number * 10 + cellCode(rowBase + pillStart + 2) - 48;
+                            }
+                            float gy = (cuv.y - 0.5) * _LineSpacing + 0.5;
+                            float px = (col - pillStart + cuv.x) * 0.5;
+                            float pw = (len + 1) * 0.5;
+                            float aaP = max(max(w.x * 0.5, w.y * _LineSpacing), 1e-4);
+                            float2 pd = abs(float2(px, gy) - float2(pw * 0.5, 0.5)) - (float2(pw * 0.5 - 0.035, 0.34) - 0.16);
+                            float psd = length(max(pd, 0.0)) + min(max(pd.x, pd.y), 0.0) - 0.16;
+                            pillA = 1.0 - smoothstep(-aaP, aaP, psd);
+                            pillC = pillColor(kind, number);
+                            textC = float3(1.0, 1.0, 1.0);
+                            if (col == pillStart)
+                            {
+                                float sx = px - 0.27;
+                                if (kind == 1)
+                                {
+                                    float e = min((gy - 0.33) * 0.55 - abs(sx), min(gy - 0.33, 0.66 - gy));
+                                    textA = smoothstep(-aaP, aaP, e);
+                                }
+                                else if (kind == 2)
+                                {
+                                    float e = 0.15 - length(float2(sx, gy - 0.47));
+                                    textA = smoothstep(-aaP, aaP, e);
+                                }
+                                else
+                                {
+                                    float2 hp = float2(sx, 0.47 - gy) / 0.17;
+                                    float q = dot(hp, hp) - 1.0;
+                                    float f = q * q * q - hp.x * hp.x * hp.y * hp.y * hp.y;
+                                    textA = smoothstep(0.04, -0.04, f);
+                                }
+                            }
+                            else
+                            {
+                                float2 tc = (float2(cuv.x, gy) - 0.5) / 0.8 + 0.5;
+                                if (tc.x >= 0.0 && tc.x <= 1.0 && tc.y >= 0.0 && tc.y <= 1.0)
+                                {
+                                    float2 a = float2(((g % 16) + tc.x) / 16.0, 1.0 - ((g / 16) + tc.y) / 8.0);
+                                    textA = tex2Dgrad(_FontTex, a, gradX / 0.8, gradY / 0.8).a;
+                                }
+                            }
+                        }
+                        else if (icon >= 0)
                         {
                             float2 iuv = float2((half + cuv.x) * 0.5, (cuv.y - 0.5) * _LineSpacing + 0.5);
                             iuv = (iuv - 0.5) / 0.92 + 0.5;
@@ -559,6 +663,8 @@ Shader "NyrexFur/ArmChat"
                 }
 
                 float4 c = _BgColor;
+                c.rgb = lerp(c.rgb, pillC * _Brightness, pillA);
+                c.a = lerp(c.a, 1.0, pillA);
                 c.rgb = lerp(c.rgb, textC * _Brightness, textA);
                 c.a = lerp(c.a, 1.0, textA) * shape;
                 return c;

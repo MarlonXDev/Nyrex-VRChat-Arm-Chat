@@ -6,11 +6,16 @@ pub const EXTRA: &str = include_str!("../assets/charset.txt");
 pub const EXTRA_START: u8 = 4;
 pub const ACCENT: u8 = 128;
 pub const ICON: u8 = 127;
+pub const PILL_LEVEL: u8 = 1;
+pub const PILL_RANK: u8 = 2;
+pub const PILL_TEAM_OFF: u8 = 3;
+pub const PILL_TEAM: [u8; 3] = [129, 130, 131];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tok {
     G(u8),
     Icon(u8),
+    Break,
 }
 
 impl Tok {
@@ -18,13 +23,14 @@ impl Tok {
         match self {
             Tok::G(_) => 1,
             Tok::Icon(_) => 2,
+            Tok::Break => 0,
         }
     }
 
     pub fn accent(self) -> Tok {
         match self {
             Tok::G(g) => Tok::G(g + ACCENT),
-            icon => icon,
+            other => other,
         }
     }
 }
@@ -119,6 +125,7 @@ pub fn decode(toks: &[Tok]) -> String {
         .map(|t| match t {
             Tok::G(g) => decode_glyph(if *g >= ACCENT { g - ACCENT } else { *g }).to_string(),
             Tok::Icon(i) => format!("[{i}]"),
+            Tok::Break => "|".to_string(),
         })
         .collect()
 }

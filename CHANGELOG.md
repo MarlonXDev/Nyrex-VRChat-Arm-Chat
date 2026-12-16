@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1] - 2026-12-16
+- Fix: TikTok did not connect without a key; Euler Stream needs a free key, the program now says so and links to eulerstream.com
+- New: Clear messages when Euler Stream rejects the key or the TikTok user is not live
+- New: Paste with Ctrl+V in all text fields
+- New: TikTok messages show name, gifter level, team badge and rank (No. 1 to 3) in the first line and the message below, like on TikTok
+- Changed: Test message switches between a normal and a TikTok message
+
 ## [0.2.0] - 2026-12-16
 - New: Badge icons in front of the name for Twitch (broadcaster, moderator, VIP, subscriber, founder, sub gifter, bits, Prime, Turbo, verified, staff, artist) and TikTok (moderator, top gifter, subscriber, friend), at most two per message
 - New: Icons in front of events (sub, gift, bits, raid, follow, share)

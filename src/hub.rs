@@ -38,6 +38,9 @@ pub enum Detail {
     UnknownFormat,
     Closed(u16, String),
     Ended,
+    NeedKey,
+    BadKey(u16),
+    NotLive,
     Io(String),
 }
 

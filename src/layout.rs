@@ -1,4 +1,4 @@
-use crate::charset::{self, Tok, ICON, SPACE};
+use crate::charset::{self, Tok, ICON, PILL_LEVEL, PILL_RANK, PILL_TEAM, PILL_TEAM_OFF, SPACE};
 use crate::i18n::{t, tf, Lang};
 use crate::icons;
 
@@ -8,6 +8,7 @@ pub const CELLS: usize = COLS * ROWS;
 pub const TEXT_COLS: usize = COLS - 1;
 pub const NAME_MAX: usize = 12;
 pub const BADGES_MAX: usize = 2;
+pub const PILL_TEXT_MAX: usize = 4;
 
 pub const MARK_TWITCH: u8 = 1;
 pub const MARK_TIKTOK: u8 = 2;
@@ -68,11 +69,21 @@ pub struct ChatMessage {
     pub name: String,
     pub text: String,
     pub badges: Vec<u8>,
+    pub rank: u8,
+    pub level: u8,
+    pub team: Option<Team>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Team {
+    pub name: String,
+    pub level: u8,
+    pub active: bool,
 }
 
 impl ChatMessage {
     pub fn chat(source: Source, id: Option<String>, login: String, name: String, text: String) -> Self {
-        Self { source, kind: Kind::Chat, id, login, name, text, badges: Vec::new() }
+        Self { source, kind: Kind::Chat, id, login, name, text, badges: Vec::new(), rank: 0, level: 0, team: None }
     }
 }
 
@@ -144,6 +155,10 @@ fn tokens(msg: &ChatMessage, opts: &Opts) -> Vec<Tok> {
         }
     }
 
+    if msg.source == Source::TikTok && msg.kind == Kind::Chat {
+        return tiktok_tokens(msg, opts);
+    }
+    let mut out: Vec<Tok> = out;
     let mut name: Vec<Tok> = Vec::new();
     for tok in charset::encode(&msg.name, opts.emojis) {
         if width(&name) + tok.width() > NAME_MAX {
@@ -174,10 +189,95 @@ fn tokens(msg: &ChatMessage, opts: &Opts) -> Vec<Tok> {
     out
 }
 
+fn pill(code: u8, text: &str) -> Vec<Tok> {
+    let mut v = vec![Tok::G(code)];
+    v.extend(charset::encode(text, false).into_iter().filter(|t| matches!(t, Tok::G(g) if *g >= 4 && *g < ICON)).take(PILL_TEXT_MAX));
+    v
+}
+
+fn name_tokens(msg: &ChatMessage, opts: &Opts, max: usize) -> Vec<Tok> {
+    let mut name: Vec<Tok> = Vec::new();
+    for tok in charset::encode(&msg.name, opts.emojis) {
+        if width(&name) + tok.width() > max {
+            break;
+        }
+        name.push(tok);
+    }
+    while name.last() == Some(&SPACE) {
+        name.pop();
+    }
+    name.iter().map(|t| t.accent()).collect()
+}
+
+fn tiktok_tokens(msg: &ChatMessage, opts: &Opts) -> Vec<Tok> {
+    let mut icons_part: Vec<Tok> = Vec::new();
+    let mut level: Vec<Tok> = Vec::new();
+    let mut team: Vec<Tok> = Vec::new();
+    let mut rank: Vec<Tok> = Vec::new();
+    if opts.icons {
+        icons_part = msg.badges.iter().take(BADGES_MAX).map(|b| Tok::Icon(*b)).collect();
+        if msg.level > 0 {
+            level = pill(PILL_LEVEL, &msg.level.to_string());
+        }
+        if let Some(t) = &msg.team {
+            let code = if t.active { PILL_TEAM[(t.level.clamp(1, 3) - 1) as usize] } else { PILL_TEAM_OFF };
+            team = pill(code, &t.name);
+        }
+        if (1..=3).contains(&msg.rank) {
+            rank = pill(PILL_RANK, &msg.rank.to_string());
+        }
+    }
+    let mut name = name_tokens(msg, opts, NAME_MAX);
+    let build = |icons_part: &[Tok], level: &[Tok], team: &[Tok], name: &[Tok]| -> Vec<Tok> {
+        let mut out: Vec<Tok> = Vec::new();
+        out.extend_from_slice(icons_part);
+        out.extend_from_slice(level);
+        out.extend_from_slice(team);
+        if !out.is_empty() {
+            out.push(SPACE);
+        }
+        out.extend_from_slice(name);
+        if !rank.is_empty() {
+            out.push(SPACE);
+            out.extend_from_slice(&rank);
+        }
+        out
+    };
+    let mut header = build(&icons_part, &level, &team, &name);
+    for step in 0..4 {
+        if width(&header) <= TEXT_COLS {
+            break;
+        }
+        match step {
+            0 => team.clear(),
+            1 => icons_part.clear(),
+            2 => level.clear(),
+            _ => {
+                let room = TEXT_COLS - (width(&header) - width(&name));
+                name = name_tokens(msg, opts, room);
+            }
+        }
+        header = build(&icons_part, &level, &team, &name);
+    }
+    let text = charset::encode(&msg.text, opts.emojis);
+    if !text.is_empty() {
+        header.push(Tok::Break);
+        header.extend(text);
+    }
+    header
+}
+
 fn wrap(flat: &[Tok], max_rows: usize) -> Vec<Vec<Tok>> {
     let mut rows: Vec<Vec<Tok>> = Vec::new();
     let mut cur: Vec<Tok> = Vec::new();
     for &tok in flat {
+        if tok == Tok::Break {
+            while cur.last() == Some(&SPACE) {
+                cur.pop();
+            }
+            rows.push(std::mem::take(&mut cur));
+            continue;
+        }
         if width(&cur) + tok.width() > TEXT_COLS {
             while cur.last() == Some(&SPACE) {
                 cur.pop();
@@ -211,7 +311,9 @@ fn wrap(flat: &[Tok], max_rows: usize) -> Vec<Vec<Tok>> {
 
 pub fn message_rows(msg: &ChatMessage, opts: &Opts) -> Vec<[u8; COLS]> {
     let marker = msg.source.marker() | if msg.kind == Kind::Chat { 0 } else { MARK_EVENT };
-    wrap(&tokens(msg, opts), opts.max_rows.max(1))
+    let flat = tokens(msg, opts);
+    let extra = usize::from(flat.contains(&Tok::Break));
+    wrap(&flat, opts.max_rows.max(1) + extra)
         .into_iter()
         .enumerate()
         .map(|(i, r)| {
@@ -229,6 +331,7 @@ pub fn message_rows(msg: &ChatMessage, opts: &Opts) -> Vec<[u8; COLS]> {
                         row[c + 1] = i;
                         c += 2;
                     }
+                    Tok::Break => {}
                 }
             }
             row
@@ -386,6 +489,36 @@ mod tests {
         let g = build_grid([m].iter(), &o);
         let first = (0..ROWS).find(|r| g[r * COLS] != 0).unwrap();
         assert_eq!(g[first * COLS + 1], b'K' + ACCENT);
+    }
+
+    #[test]
+    fn tiktok_name_row_then_message() {
+        let mut m = ChatMessage::chat(Source::TikTok, None, "p".into(), "PlotGoneWild".into(), "War tbh n versehen".into());
+        m.level = 5;
+        m.rank = 1;
+        m.team = Some(Team { name: "Wild".into(), level: 2, active: true });
+        let g = build_grid([m.clone()].iter(), &Opts::new(3, Lang::De));
+        let r0 = ROWS - 2;
+        assert_eq!(g[r0 * COLS], MARK_TIKTOK);
+        let row = &g[r0 * COLS + 1..r0 * COLS + 24];
+        assert_eq!(&row[..8], &[PILL_LEVEL, b'5', PILL_TEAM[1], b'W', b'i', b'l', b'd', 0]);
+        assert_eq!(row[8], b'P' + ACCENT);
+        assert_eq!(&row[20..23], &[0, PILL_RANK, b'1']);
+        assert_eq!(row_text(&g, ROWS - 1), "War tbh n versehen");
+        assert_eq!(g[(ROWS - 1) * COLS], MARK_TIKTOK | MARK_CONT);
+
+        m.name = "AVeryVeryLongUser".into();
+        m.badges = vec![icons::TT_MODERATOR];
+        let g = build_grid([m.clone()].iter(), &Opts::new(3, Lang::De));
+        let row = &g[r0 * COLS + 1..(r0 + 1) * COLS];
+        assert_eq!(&row[..5], &[ICON, icons::TT_MODERATOR, PILL_LEVEL, b'5', 0]);
+        assert!(!row.contains(&PILL_TEAM[1]));
+
+        m.team.as_mut().unwrap().active = false;
+        m.badges.clear();
+        m.name = "Mia".into();
+        let g = build_grid([m].iter(), &Opts::new(3, Lang::De));
+        assert_eq!(g[r0 * COLS + 3], PILL_TEAM_OFF);
     }
 
     #[test]

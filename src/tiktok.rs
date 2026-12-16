@@ -7,7 +7,7 @@ use tokio_tungstenite::tungstenite::Message;
 
 use crate::hub::{ConnState, Detail, Event};
 use crate::icons;
-use crate::layout::{ChatMessage, Kind, Source};
+use crate::layout::{ChatMessage, Kind, Source, Team};
 
 pub fn clean_user(s: &str) -> String {
     let s = s.trim().trim_end_matches('/');
@@ -65,7 +65,7 @@ fn badges_of(d: &Value) -> Vec<u8> {
         || truthy(&identity["isModeratorOfAnchor"])
         || scenes.contains("ADMIN")
         || scenes.contains("MODERATOR");
-    let top = d["topGifterRank"].as_u64().unwrap_or(0) > 0 || scenes.contains("RANK_LIST") || scenes.contains("RANKLIST");
+    let top = rank_of(d) == 0 && (d["topGifterRank"].as_u64().unwrap_or(0) > 0 || scenes.contains("RANK_LIST"));
     let subscriber = truthy(&d["isSubscriber"])
         || truthy(&user["isSubscriber"])
         || truthy(&identity["isSubscriberOfAnchor"])
@@ -84,6 +84,88 @@ fn badges_of(d: &Value) -> Vec<u8> {
         }
     }
     out
+}
+
+fn first_number(s: &str) -> Option<u64> {
+    let digits: String = s.chars().skip_while(|c| !c.is_ascii_digit()).take_while(|c| c.is_ascii_digit()).collect();
+    digits.parse().ok()
+}
+
+pub fn rank_of(d: &Value) -> u8 {
+    let pick = |n: u64| if (1..=3).contains(&n) { n as u8 } else { 0 };
+    if let Some(n) = d["topGifterRank"].as_u64() {
+        return pick(n);
+    }
+    let user = if d["user"].is_object() { &d["user"] } else { d };
+    for b in ["badges", "badgeList"].iter().filter_map(|k| user[*k].as_array()).flatten() {
+        let scene = &b["badgeScene"];
+        let rank_badge = scene.as_u64() == Some(6)
+            || scene.as_str().is_some_and(|s| s.contains("RANK_LIST"))
+            || b["badgePriorityType"].as_u64() == Some(50)
+            || b["badgePriorityType"].as_str().is_some_and(|s| s.contains("RANK_LIST"));
+        if !rank_badge {
+            continue;
+        }
+        let mut texts: Vec<String> = Vec::new();
+        for v in [&b["combine"]["str"], &b["str"]["str"], &b["text"]["defaultPattern"], &b["logExtra"]["level"]] {
+            if let Some(s) = str_of(v) {
+                texts.push(s);
+            }
+        }
+        if let Some(p) = b["text"]["pieces"].as_array() {
+            texts.extend(p.iter().filter_map(str_of));
+        }
+        if let Some(n) = texts.iter().find_map(|t| first_number(t)) {
+            return pick(n);
+        }
+    }
+    0
+}
+
+fn badge_list(d: &Value) -> Vec<&Value> {
+    let user = if d["user"].is_object() { &d["user"] } else { d };
+    ["badges", "badgeList"].iter().filter_map(|k| user[*k].as_array()).flatten().collect()
+}
+
+fn scene_is(b: &Value, id: u64, name: &str) -> bool {
+    let s = &b["badgeScene"];
+    s.as_u64() == Some(id) || s.as_str().is_some_and(|v| v.contains(name)) || b["badgeSceneType"].as_str().is_some_and(|v| v.contains(name))
+}
+
+fn badge_number(b: &Value) -> Option<u64> {
+    [&b["logExtra"]["level"], &b["combine"]["str"], &b["str"]["str"], &b["text"]["defaultPattern"]]
+        .into_iter()
+        .filter_map(str_of)
+        .find_map(|t| first_number(&t))
+}
+
+fn num(v: &Value) -> Option<u64> {
+    v.as_u64().or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
+}
+
+pub fn level_of(d: &Value) -> u8 {
+    let user = if d["user"].is_object() { &d["user"] } else { d };
+    let n = num(&user["payGrade"]["level"])
+        .or_else(|| num(&d["gifterLevel"]))
+        .or_else(|| badge_list(d).into_iter().filter(|b| scene_is(b, 8, "USER_GRADE")).find_map(badge_number))
+        .unwrap_or(0);
+    n.min(99) as u8
+}
+
+pub fn team_of(d: &Value) -> Option<Team> {
+    let user = if d["user"].is_object() { &d["user"] } else { d };
+    let club = &user["fansClub"]["data"];
+    let info = &user["fansClubInfo"];
+    let badge = badge_list(d).into_iter().find(|b| scene_is(b, 10, "FANS"));
+    let name = str_of(&club["clubName"])
+        .or_else(|| str_of(&info["fansClubName"]))
+        .or_else(|| badge.and_then(|b| str_of(&b["combine"]["str"]).or_else(|| str_of(&b["str"]["str"]))))?;
+    if name.chars().all(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    let level = num(&club["level"]).or_else(|| num(&info["fansLevel"])).or_else(|| badge.and_then(badge_number)).unwrap_or(1);
+    let active = !truthy(&info["isSleeping"]) && num(&club["userFansClubStatus"]) != Some(2);
+    Some(Team { name, level: level.clamp(1, 255) as u8, active })
 }
 
 fn id_of(d: &Value) -> Option<String> {
@@ -156,6 +238,9 @@ fn message_from(kind_name: &str, d: &Value) -> Option<ChatMessage> {
     let mut msg = ChatMessage::chat(Source::TikTok, id, login, name, text);
     msg.kind = kind;
     msg.badges = badges_of(d);
+    msg.rank = rank_of(d);
+    msg.level = level_of(d);
+    msg.team = team_of(d);
     Some(msg)
 }
 
@@ -179,19 +264,38 @@ pub fn parse_payload(v: &Value) -> Vec<ChatMessage> {
 
 pub async fn run(user: String, api_key: String, tx: UnboundedSender<Event>) {
     let mut backoff = 5u64;
+    if api_key.trim().is_empty() {
+        let _ = tx.send(Event::Status(Source::TikTok, ConnState::Error, Detail::NeedKey));
+        return;
+    }
     loop {
         let _ = tx.send(Event::Status(Source::TikTok, ConnState::Connecting, Detail::None));
-        match session(&user, &api_key, &tx).await {
-            Ok(reason) => {
-                let _ = tx.send(Event::Status(Source::TikTok, ConnState::Error, reason));
+        let result = session(&user, api_key.trim(), &tx).await;
+        let detail = match result {
+            Ok(d) => {
                 backoff = 15;
+                d
             }
-            Err(e) => {
-                let _ = tx.send(Event::Status(Source::TikTok, ConnState::Error, e));
-            }
+            Err(d) => d,
+        };
+        let stop = matches!(detail, Detail::BadKey(_));
+        if matches!(detail, Detail::NotLive) {
+            backoff = 60;
+        }
+        let _ = tx.send(Event::Status(Source::TikTok, ConnState::Error, detail));
+        if stop {
+            return;
         }
         tokio::time::sleep(Duration::from_secs(backoff)).await;
         backoff = (backoff * 2).min(90);
+    }
+}
+
+pub fn close_detail(code: u16, reason: String) -> Detail {
+    match code {
+        4404 | 4005 => Detail::NotLive,
+        4401 | 4403 => Detail::BadKey(code),
+        _ => Detail::Closed(code, reason),
     }
 }
 
@@ -200,7 +304,12 @@ async fn session(user: &str, api_key: &str, tx: &UnboundedSender<Event>) -> Resu
     let (mut ws, _) = tokio::time::timeout(Duration::from_secs(15), tokio_tungstenite::connect_async(url))
         .await
         .map_err(|_| Detail::Timeout)?
-        .map_err(|e| Detail::ConnectFailed(e.to_string()))?;
+        .map_err(|e| match &e {
+            tokio_tungstenite::tungstenite::Error::Http(r) if matches!(r.status().as_u16(), 400 | 401 | 403) => {
+                Detail::BadKey(r.status().as_u16())
+            }
+            _ => Detail::ConnectFailed(e.to_string()),
+        })?;
     let _ = tx.send(Event::Status(Source::TikTok, ConnState::Connected, Detail::Joined(format!("@{}", clean_user(user)))));
     let mut unknown_binary = false;
     while let Some(msg) = ws.next().await {
@@ -219,7 +328,7 @@ async fn session(user: &str, api_key: &str, tx: &UnboundedSender<Event>) -> Resu
             },
             Message::Close(c) => {
                 return Ok(match c {
-                    Some(f) => Detail::Closed(u16::from(f.code), f.reason.to_string()),
+                    Some(f) => close_detail(u16::from(f.code), f.reason.to_string()),
                     None => Detail::Closed(0, String::new()),
                 });
             }
@@ -260,7 +369,29 @@ mod tests {
         let v = json!({"type":"WebcastChatMessage","data":{"comment":"hi","user":{"uniqueId":"a","badges":[{"badgeSceneType":"BADGE_SCENE_TYPE_ADMIN"}]},"userIdentity":{"isSubscriberOfAnchor":true}}});
         assert_eq!(parse_payload(&v)[0].badges, vec![icons::TT_MODERATOR, icons::TT_SUBSCRIBER]);
         let v = json!({"event":"chat","data":{"comment":"hi","uniqueId":"b","isModerator":false,"topGifterRank":1,"followRole":2}});
-        assert_eq!(parse_payload(&v)[0].badges, vec![icons::TT_TOP_GIFTER, icons::TT_FRIEND]);
+        let m = &parse_payload(&v)[0];
+        assert_eq!(m.badges, vec![icons::TT_FRIEND]);
+        assert_eq!(m.rank, 1);
+    }
+
+    #[test]
+    fn tiktok_level_team_rank() {
+        let v = json!({"type":"WebcastChatMessage","data":{"comment":"War tbh n versehen","user":{
+            "uniqueId":"plotgonewild","nickname":"PlotGoneWild",
+            "payGrade":{"level":"5"},
+            "fansClub":{"data":{"clubName":"Wild","level":2,"userFansClubStatus":1}},
+            "badges":[{"badgeScene":6,"combine":{"str":"Nr. 1"}}]}}});
+        let m = &parse_payload(&v)[0];
+        assert_eq!(m.level, 5);
+        assert_eq!(m.team, Some(Team { name: "Wild".into(), level: 2, active: true }));
+        assert_eq!(m.rank, 1);
+        let v = json!({"type":"WebcastChatMessage","data":{"comment":"x","user":{"uniqueId":"a",
+            "fansClubInfo":{"fansClubName":"Wild","fansLevel":"7","isSleeping":true},
+            "badges":[{"badgeScene":8,"logExtra":{"level":"23"}}]}}});
+        let m = &parse_payload(&v)[0];
+        assert_eq!(m.level, 23);
+        assert_eq!(m.team, Some(Team { name: "Wild".into(), level: 7, active: false }));
+        assert_eq!(m.rank, 0);
     }
 
     #[test]

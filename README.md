@@ -31,11 +31,11 @@ If the avatar uses d4rk Avatar Optimizer, the installer puts the window on its e
 
 ## Program
 
-Enter your Twitch channel and/or TikTok username and press **Connect**. Twitch doesn't need to be open in a browser. TikTok only works while you are live. Without a key the free tier of [Euler Stream](https://www.eulerstream.com) is used; if you hit its limits, get a free key there and enter it as **TikTok key**.
+Enter your Twitch channel and/or TikTok username and press **Connect**. Twitch doesn't need to be open in a browser. TikTok goes through [Euler Stream](https://www.eulerstream.com) and needs a free key from there, enter it as **TikTok key**. TikTok only works while you are live.
 
 The **Events** tab picks which events show up besides normal messages: Twitch subs, gifted subs, bits and raids, TikTok gifts, follows and shares. Events get a gold bar. Twitch follows are not available without logging in, so they are not shown.
 
-Badges show up as small icons in front of the name: broadcaster, moderator, VIP, subscriber, founder, sub gifter, bits, Prime, Turbo, verified, staff and artist on Twitch, and moderator, top gifter, subscriber and friend on TikTok. At most two per message. Channel specific sub badges use the general subscriber icon. Events get an icon too. The about 220 most common emojis are shown in color, emotes like Kappa stay as text. Both can be turned off in **Settings**.
+Badges show up as small icons in front of the name: broadcaster, moderator, VIP, subscriber, founder, sub gifter, bits, Prime, Turbo, verified, staff and artist on Twitch, and moderator, top gifter, subscriber and friend on TikTok. At most two per message. Channel specific sub badges use the general subscriber icon. Events get an icon too. The about 220 most common emojis are shown in color, emotes like Kappa stay as text. TikTok messages look like on TikTok: the first line shows the gifter level, the team badge (orange while active, grey while paused), the name and the No. 1 to 3 rank, the message follows below. Both can be turned off in **Settings**.
 
 **Test message** shows whether anything arrives on your arm.
 

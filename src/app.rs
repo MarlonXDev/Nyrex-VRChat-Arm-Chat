@@ -3,7 +3,7 @@ use std::time::Instant;
 
 use eframe::egui::{self, Align2, Color32, CornerRadius, FontId, Pos2, Rect, RichText, Vec2};
 
-use crate::charset::{self, ACCENT, ICON};
+use crate::charset::{self, ACCENT, ICON, PILL_LEVEL, PILL_RANK, PILL_TEAM, PILL_TEAM_OFF};
 use crate::config::{self, Settings};
 use crate::hub::{ConnState, Detail, Event, Hub};
 use crate::i18n::{t, tf, Lang};
@@ -59,6 +59,7 @@ struct ArmChatApp {
     install_started: bool,
     tab: Tab,
     icon_tex: Option<egui::TextureHandle>,
+    test_count: u32,
 }
 
 impl ArmChatApp {
@@ -81,6 +82,7 @@ impl ArmChatApp {
             install_started: false,
             tab: Tab::Chat,
             icon_tex: None,
+            test_count: 0,
         }
     }
 
@@ -213,6 +215,9 @@ fn detail_text(lang: Lang, d: &Detail) -> Option<String> {
         Detail::Closed(c, r) if r.is_empty() => tf(lang, "d_closed", &[("c", c.to_string())]),
         Detail::Closed(c, r) => tf(lang, "d_closed_reason", &[("c", c.to_string()), ("r", r.clone())]),
         Detail::Ended => t(lang, "d_ended"),
+        Detail::NeedKey => t(lang, "d_need_key"),
+        Detail::BadKey(c) => tf(lang, "d_bad_key", &[("c", c.to_string())]),
+        Detail::NotLive => t(lang, "d_not_live"),
     })
 }
 
@@ -252,6 +257,26 @@ fn heart(p: &egui::Painter, pos: Pos2, size: f32, color: Color32) {
     ));
 }
 
+fn pill_color(kind: u8, number: u32) -> Color32 {
+    let hex = match kind {
+        PILL_RANK => 0xF43F6E,
+        PILL_TEAM_OFF => 0x8E8E96,
+        k if k == PILL_TEAM[0] => 0xFFB347,
+        k if k == PILL_TEAM[1] => 0xFF9124,
+        k if k == PILL_TEAM[2] => 0xFF6A00,
+        _ if number >= 40 => 0xEF4444,
+        _ if number >= 30 => 0xF59E0B,
+        _ if number >= 20 => 0x9B5CF6,
+        _ if number >= 10 => 0x2FB98D,
+        _ => 0x5C7CFA,
+    };
+    Color32::from_rgb((hex >> 16) as u8, (hex >> 8) as u8, hex as u8)
+}
+
+fn is_pill(code: u8) -> bool {
+    code == PILL_LEVEL || code == PILL_RANK || code == PILL_TEAM_OFF || PILL_TEAM.contains(&code)
+}
+
 fn icon_texture(ctx: &egui::Context) -> Option<egui::TextureHandle> {
     let data = eframe::icon_data::from_png_bytes(include_bytes!("../Unity/ArmChat/Textures/NyrexArmChat_Icons.png")).ok()?;
     let image = egui::ColorImage::from_rgba_unmultiplied([data.width as usize, data.height as usize], &data.rgba);
@@ -288,6 +313,39 @@ fn preview(ui: &mut egui::Ui, grid: &layout::Grid, tex: Option<&egui::TextureHan
         while c < COLS {
             let code = grid[r * COLS + c];
             c += 1;
+            if is_pill(code) {
+                let start = c - 1;
+                let mut text = String::new();
+                while c < COLS && (4..ICON).contains(&grid[r * COLS + c]) && text.chars().count() < layout::PILL_TEXT_MAX {
+                    text.push(charset::decode_glyph(grid[r * COLS + c]));
+                    c += 1;
+                }
+                let number: u32 = if code == PILL_LEVEL { text.parse().unwrap_or(0) } else { 0 };
+                let x0 = origin.x + start as f32 * cell_w;
+                let x1 = origin.x + c as f32 * cell_w;
+                let rect =
+                    Rect::from_min_max(Pos2::new(x0 + cell_w * 0.07, y + cell_h * 0.17), Pos2::new(x1 - cell_w * 0.07, y + cell_h * 0.83));
+                p.rect_filled(rect, CornerRadius::same((cell_h * 0.2) as u8), pill_color(code, number));
+                let sc = Pos2::new(x0 + cell_w * 0.55, y + cell_h * 0.5);
+                let s = cell_w * 0.3;
+                if code == PILL_LEVEL {
+                    p.add(egui::Shape::convex_polygon(
+                        vec![sc + Vec2::new(0.0, -s), sc + Vec2::new(s * 0.9, s * 0.7), sc + Vec2::new(-s * 0.9, s * 0.7)],
+                        Color32::WHITE,
+                        egui::Stroke::NONE,
+                    ));
+                } else if code == PILL_RANK {
+                    p.circle_filled(sc, s * 0.9, Color32::WHITE);
+                } else {
+                    heart(&p, sc, s * 0.8, Color32::WHITE);
+                }
+                let small = FontId::monospace(cell_w * 1.15);
+                for (i, ch) in text.chars().enumerate() {
+                    let pos = Pos2::new(origin.x + (start + 1 + i) as f32 * cell_w + cell_w * 0.5, y + cell_h * 0.5);
+                    p.text(pos, Align2::CENTER_CENTER, ch, small.clone(), Color32::WHITE);
+                }
+                continue;
+            }
             if code == ICON && c < COLS {
                 let index = grid[r * COLS + c] as f32;
                 c += 1;
@@ -391,10 +449,10 @@ impl eframe::App for ArmChatApp {
                         ui.add_enabled_ui(!connected, |ui| {
                             ui.add_sized(
                                 [180.0, 22.0],
-                                egui::TextEdit::singleline(&mut self.edit.euler_key).password(true).hint_text(t(lang, "optional")),
+                                egui::TextEdit::singleline(&mut self.edit.euler_key).password(true).hint_text(t(lang, "required")),
                             );
                         });
-                        ui.label(RichText::new(t(lang, "key_note")).color(Color32::from_gray(140)));
+                        ui.hyperlink_to(RichText::new(t(lang, "key_note")).color(Color32::from_gray(170)), "https://www.eulerstream.com");
                         ui.end_row();
                     });
 
@@ -410,9 +468,30 @@ impl eframe::App for ArmChatApp {
                         }
                         if ui.button(t(lang, "test")).on_hover_text(t(lang, "test_tip")).clicked() {
                             let n = self.started.elapsed().as_secs().to_string();
-                            let mut m =
-                                ChatMessage::chat(Source::System, None, "test".into(), "Test".into(), tf(lang, "test_text", &[("n", n)]));
-                            m.badges = vec![icons::BROADCASTER];
+                            self.test_count += 1;
+                            let m = if self.test_count % 2 == 0 {
+                                let mut m = ChatMessage::chat(
+                                    Source::TikTok,
+                                    None,
+                                    "test".into(),
+                                    "Test".into(),
+                                    tf(lang, "test_text", &[("n", n)]),
+                                );
+                                m.level = 12;
+                                m.rank = 1;
+                                m.team = Some(layout::Team { name: "Team".into(), level: 2, active: true });
+                                m
+                            } else {
+                                let mut m = ChatMessage::chat(
+                                    Source::System,
+                                    None,
+                                    "test".into(),
+                                    "Test".into(),
+                                    tf(lang, "test_text", &[("n", n)]),
+                                );
+                                m.badges = vec![icons::BROADCASTER];
+                                m
+                            };
                             let _ = self.hub.sender().send(Event::Message(m));
                         }
                         if ui.button(t(lang, "clear")).on_hover_text(t(lang, "clear_tip")).clicked() {
