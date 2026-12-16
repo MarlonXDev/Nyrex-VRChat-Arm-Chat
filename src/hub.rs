@@ -17,6 +17,9 @@ pub const PER_PARAM: usize = 3;
 pub const PARAMS: usize = CELLS / PER_PARAM;
 pub const MAX_MESSAGES: usize = 40;
 pub const FULL_REFRESH: Duration = Duration::from_secs(20);
+pub const SETTLE: Duration = Duration::from_millis(80);
+pub const MAX_BATCH: Duration = Duration::from_millis(300);
+pub const MIN_GAP: Duration = Duration::from_millis(250);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConnState {
@@ -261,10 +264,23 @@ fn writer(state: Arc<Mutex<State>>, notify: Arc<Notify>, repaint: Arc<dyn Fn() +
     let sock = UdpSocket::bind("0.0.0.0:0").expect("udp");
     let mut sent: Option<[u32; PARAMS]> = None;
     let mut last_full = Instant::now();
+    let mut last_send = Instant::now() - MIN_GAP;
     loop {
-        rt.block_on(async {
-            let _ = tokio::time::timeout(Duration::from_millis(1000), notify.notified()).await;
-        });
+        let woke = rt.block_on(async { tokio::time::timeout(Duration::from_millis(1000), notify.notified()).await.is_ok() });
+        if woke {
+            let first = Instant::now();
+            rt.block_on(async {
+                while first.elapsed() < MAX_BATCH {
+                    if tokio::time::timeout(SETTLE, notify.notified()).await.is_err() {
+                        break;
+                    }
+                }
+            });
+            let since = last_send.elapsed();
+            if since < MIN_GAP {
+                std::thread::sleep(MIN_GAP - since);
+            }
+        }
         let (grid, addr, full, visible) = {
             let mut st = state.lock().unwrap();
             let full = st.resend || last_full.elapsed() >= FULL_REFRESH;
@@ -282,6 +298,9 @@ fn writer(state: Arc<Mutex<State>>, notify: Arc<Notify>, repaint: Arc<dyn Fn() +
             result = send(&sock, &addr, &visible_packet(v));
         }
         let changes = changed_params(&grid, sent.as_ref());
+        if visible.is_some() || !changes.is_empty() {
+            last_send = Instant::now();
+        }
         for (n, (j, value)) in changes.iter().enumerate() {
             if result.is_err() {
                 break;

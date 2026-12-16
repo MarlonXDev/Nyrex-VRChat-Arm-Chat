@@ -294,7 +294,844 @@ Shader "NyrexFur/ArmChat"
             float _P117;
             float _P118;
             float _P119;
-            static float gPacked[120];
+
+            float packedAt(int j)
+            {
+                if (j < 60)
+                {
+                    if (j < 30)
+                    {
+                        if (j < 15)
+                        {
+                            if (j < 7)
+                            {
+                                if (j < 3)
+                                {
+                                    if (j < 1)
+                                    {
+                                        return _P0;
+                                    }
+                                    else
+                                    {
+                                        if (j < 2)
+                                        {
+                                            return _P1;
+                                        }
+                                        else
+                                        {
+                                            return _P2;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 5)
+                                    {
+                                        if (j < 4)
+                                        {
+                                            return _P3;
+                                        }
+                                        else
+                                        {
+                                            return _P4;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 6)
+                                        {
+                                            return _P5;
+                                        }
+                                        else
+                                        {
+                                            return _P6;
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (j < 11)
+                                {
+                                    if (j < 9)
+                                    {
+                                        if (j < 8)
+                                        {
+                                            return _P7;
+                                        }
+                                        else
+                                        {
+                                            return _P8;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 10)
+                                        {
+                                            return _P9;
+                                        }
+                                        else
+                                        {
+                                            return _P10;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 13)
+                                    {
+                                        if (j < 12)
+                                        {
+                                            return _P11;
+                                        }
+                                        else
+                                        {
+                                            return _P12;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 14)
+                                        {
+                                            return _P13;
+                                        }
+                                        else
+                                        {
+                                            return _P14;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            if (j < 22)
+                            {
+                                if (j < 18)
+                                {
+                                    if (j < 16)
+                                    {
+                                        return _P15;
+                                    }
+                                    else
+                                    {
+                                        if (j < 17)
+                                        {
+                                            return _P16;
+                                        }
+                                        else
+                                        {
+                                            return _P17;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 20)
+                                    {
+                                        if (j < 19)
+                                        {
+                                            return _P18;
+                                        }
+                                        else
+                                        {
+                                            return _P19;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 21)
+                                        {
+                                            return _P20;
+                                        }
+                                        else
+                                        {
+                                            return _P21;
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (j < 26)
+                                {
+                                    if (j < 24)
+                                    {
+                                        if (j < 23)
+                                        {
+                                            return _P22;
+                                        }
+                                        else
+                                        {
+                                            return _P23;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 25)
+                                        {
+                                            return _P24;
+                                        }
+                                        else
+                                        {
+                                            return _P25;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 28)
+                                    {
+                                        if (j < 27)
+                                        {
+                                            return _P26;
+                                        }
+                                        else
+                                        {
+                                            return _P27;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 29)
+                                        {
+                                            return _P28;
+                                        }
+                                        else
+                                        {
+                                            return _P29;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (j < 45)
+                        {
+                            if (j < 37)
+                            {
+                                if (j < 33)
+                                {
+                                    if (j < 31)
+                                    {
+                                        return _P30;
+                                    }
+                                    else
+                                    {
+                                        if (j < 32)
+                                        {
+                                            return _P31;
+                                        }
+                                        else
+                                        {
+                                            return _P32;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 35)
+                                    {
+                                        if (j < 34)
+                                        {
+                                            return _P33;
+                                        }
+                                        else
+                                        {
+                                            return _P34;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 36)
+                                        {
+                                            return _P35;
+                                        }
+                                        else
+                                        {
+                                            return _P36;
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (j < 41)
+                                {
+                                    if (j < 39)
+                                    {
+                                        if (j < 38)
+                                        {
+                                            return _P37;
+                                        }
+                                        else
+                                        {
+                                            return _P38;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 40)
+                                        {
+                                            return _P39;
+                                        }
+                                        else
+                                        {
+                                            return _P40;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 43)
+                                    {
+                                        if (j < 42)
+                                        {
+                                            return _P41;
+                                        }
+                                        else
+                                        {
+                                            return _P42;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 44)
+                                        {
+                                            return _P43;
+                                        }
+                                        else
+                                        {
+                                            return _P44;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            if (j < 52)
+                            {
+                                if (j < 48)
+                                {
+                                    if (j < 46)
+                                    {
+                                        return _P45;
+                                    }
+                                    else
+                                    {
+                                        if (j < 47)
+                                        {
+                                            return _P46;
+                                        }
+                                        else
+                                        {
+                                            return _P47;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 50)
+                                    {
+                                        if (j < 49)
+                                        {
+                                            return _P48;
+                                        }
+                                        else
+                                        {
+                                            return _P49;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 51)
+                                        {
+                                            return _P50;
+                                        }
+                                        else
+                                        {
+                                            return _P51;
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (j < 56)
+                                {
+                                    if (j < 54)
+                                    {
+                                        if (j < 53)
+                                        {
+                                            return _P52;
+                                        }
+                                        else
+                                        {
+                                            return _P53;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 55)
+                                        {
+                                            return _P54;
+                                        }
+                                        else
+                                        {
+                                            return _P55;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 58)
+                                    {
+                                        if (j < 57)
+                                        {
+                                            return _P56;
+                                        }
+                                        else
+                                        {
+                                            return _P57;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 59)
+                                        {
+                                            return _P58;
+                                        }
+                                        else
+                                        {
+                                            return _P59;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    if (j < 90)
+                    {
+                        if (j < 75)
+                        {
+                            if (j < 67)
+                            {
+                                if (j < 63)
+                                {
+                                    if (j < 61)
+                                    {
+                                        return _P60;
+                                    }
+                                    else
+                                    {
+                                        if (j < 62)
+                                        {
+                                            return _P61;
+                                        }
+                                        else
+                                        {
+                                            return _P62;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 65)
+                                    {
+                                        if (j < 64)
+                                        {
+                                            return _P63;
+                                        }
+                                        else
+                                        {
+                                            return _P64;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 66)
+                                        {
+                                            return _P65;
+                                        }
+                                        else
+                                        {
+                                            return _P66;
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (j < 71)
+                                {
+                                    if (j < 69)
+                                    {
+                                        if (j < 68)
+                                        {
+                                            return _P67;
+                                        }
+                                        else
+                                        {
+                                            return _P68;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 70)
+                                        {
+                                            return _P69;
+                                        }
+                                        else
+                                        {
+                                            return _P70;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 73)
+                                    {
+                                        if (j < 72)
+                                        {
+                                            return _P71;
+                                        }
+                                        else
+                                        {
+                                            return _P72;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 74)
+                                        {
+                                            return _P73;
+                                        }
+                                        else
+                                        {
+                                            return _P74;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            if (j < 82)
+                            {
+                                if (j < 78)
+                                {
+                                    if (j < 76)
+                                    {
+                                        return _P75;
+                                    }
+                                    else
+                                    {
+                                        if (j < 77)
+                                        {
+                                            return _P76;
+                                        }
+                                        else
+                                        {
+                                            return _P77;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 80)
+                                    {
+                                        if (j < 79)
+                                        {
+                                            return _P78;
+                                        }
+                                        else
+                                        {
+                                            return _P79;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 81)
+                                        {
+                                            return _P80;
+                                        }
+                                        else
+                                        {
+                                            return _P81;
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (j < 86)
+                                {
+                                    if (j < 84)
+                                    {
+                                        if (j < 83)
+                                        {
+                                            return _P82;
+                                        }
+                                        else
+                                        {
+                                            return _P83;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 85)
+                                        {
+                                            return _P84;
+                                        }
+                                        else
+                                        {
+                                            return _P85;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 88)
+                                    {
+                                        if (j < 87)
+                                        {
+                                            return _P86;
+                                        }
+                                        else
+                                        {
+                                            return _P87;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 89)
+                                        {
+                                            return _P88;
+                                        }
+                                        else
+                                        {
+                                            return _P89;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (j < 105)
+                        {
+                            if (j < 97)
+                            {
+                                if (j < 93)
+                                {
+                                    if (j < 91)
+                                    {
+                                        return _P90;
+                                    }
+                                    else
+                                    {
+                                        if (j < 92)
+                                        {
+                                            return _P91;
+                                        }
+                                        else
+                                        {
+                                            return _P92;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 95)
+                                    {
+                                        if (j < 94)
+                                        {
+                                            return _P93;
+                                        }
+                                        else
+                                        {
+                                            return _P94;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 96)
+                                        {
+                                            return _P95;
+                                        }
+                                        else
+                                        {
+                                            return _P96;
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (j < 101)
+                                {
+                                    if (j < 99)
+                                    {
+                                        if (j < 98)
+                                        {
+                                            return _P97;
+                                        }
+                                        else
+                                        {
+                                            return _P98;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 100)
+                                        {
+                                            return _P99;
+                                        }
+                                        else
+                                        {
+                                            return _P100;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 103)
+                                    {
+                                        if (j < 102)
+                                        {
+                                            return _P101;
+                                        }
+                                        else
+                                        {
+                                            return _P102;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 104)
+                                        {
+                                            return _P103;
+                                        }
+                                        else
+                                        {
+                                            return _P104;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            if (j < 112)
+                            {
+                                if (j < 108)
+                                {
+                                    if (j < 106)
+                                    {
+                                        return _P105;
+                                    }
+                                    else
+                                    {
+                                        if (j < 107)
+                                        {
+                                            return _P106;
+                                        }
+                                        else
+                                        {
+                                            return _P107;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 110)
+                                    {
+                                        if (j < 109)
+                                        {
+                                            return _P108;
+                                        }
+                                        else
+                                        {
+                                            return _P109;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 111)
+                                        {
+                                            return _P110;
+                                        }
+                                        else
+                                        {
+                                            return _P111;
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (j < 116)
+                                {
+                                    if (j < 114)
+                                    {
+                                        if (j < 113)
+                                        {
+                                            return _P112;
+                                        }
+                                        else
+                                        {
+                                            return _P113;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 115)
+                                        {
+                                            return _P114;
+                                        }
+                                        else
+                                        {
+                                            return _P115;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    if (j < 118)
+                                    {
+                                        if (j < 117)
+                                        {
+                                            return _P116;
+                                        }
+                                        else
+                                        {
+                                            return _P117;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 119)
+                                        {
+                                            return _P118;
+                                        }
+                                        else
+                                        {
+                                            return _P119;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
             struct appdata
             {
@@ -327,7 +1164,7 @@ Shader "NyrexFur/ArmChat"
 
             int cellCode(int index)
             {
-                uint n = (uint)round(gPacked[index / 3]);
+                uint n = (uint)round(packedAt(index / 3));
                 return (int)((n >> (8u * (uint)(index % 3))) & 255u);
             }
 
@@ -343,16 +1180,30 @@ Shader "NyrexFur/ArmChat"
 
             float3 pillColor(int kind, int number)
             {
-                if (kind == 2) return float3(0.9047, 0.0497, 0.1559);
-                if (kind == 3) return float3(0.2705, 0.2705, 0.3050);
-                if (kind == 129) return float3(1.0000, 0.4508, 0.0630);
-                if (kind == 130) return float3(1.0000, 0.2831, 0.0176);
-                if (kind == 131) return float3(1.0000, 0.1441, 0.0000);
-                if (number >= 40) return float3(0.8632, 0.0578, 0.0578);
-                if (number >= 30) return float3(0.9131, 0.3419, 0.0033);
-                if (number >= 20) return float3(0.3278, 0.1070, 0.9216);
-                if (number >= 10) return float3(0.0284, 0.4851, 0.2664);
-                return float3(0.1070, 0.2016, 0.9560);
+                if (kind == 2) return float3(0.1878, 0.0176, 0.0343);
+                if (kind == 3) return float3(0.2232, 0.2232, 0.2232);
+                if (kind == 129) return float3(0.3663, 0.1195, 0.0252);
+                if (kind == 130) return float3(0.4793, 0.1329, 0.0232);
+                if (kind == 131) return float3(0.6038, 0.1441, 0.0137);
+                if (number >= 40) return float3(0.3278, 0.0319, 0.0513);
+                if (number >= 30) return float3(0.3231, 0.1221, 0.0212);
+                if (number >= 20) return float3(0.1248, 0.0648, 0.3419);
+                if (number >= 10) return float3(0.0284, 0.1946, 0.1274);
+                return float3(0.0595, 0.1221, 0.3278);
+            }
+
+            float3 pillIconColor(int kind, int number)
+            {
+                if (kind == 2) return float3(0.8714, 0.1301, 0.2122);
+                if (kind == 3) return float3(0.5841, 0.5841, 0.5841);
+                if (kind == 129) return float3(1.0000, 0.5972, 0.3050);
+                if (kind == 130) return float3(1.0000, 0.5395, 0.2346);
+                if (kind == 131) return float3(1.0000, 0.4621, 0.1620);
+                if (number >= 40) return float3(0.9131, 0.2542, 0.3231);
+                if (number >= 30) return float3(0.9131, 0.5271, 0.1946);
+                if (number >= 20) return float3(0.4851, 0.3515, 0.9131);
+                if (number >= 10) return float3(0.2122, 0.7454, 0.5271);
+                return float3(0.2831, 0.3916, 0.8879);
             }
 
             float3 rowColor(int marker)
@@ -367,126 +1218,6 @@ Shader "NyrexFur/ArmChat"
 
             float4 frag(v2f i, fixed facing : VFACE) : SV_Target
             {
-                gPacked[0] = _P0;
-                gPacked[1] = _P1;
-                gPacked[2] = _P2;
-                gPacked[3] = _P3;
-                gPacked[4] = _P4;
-                gPacked[5] = _P5;
-                gPacked[6] = _P6;
-                gPacked[7] = _P7;
-                gPacked[8] = _P8;
-                gPacked[9] = _P9;
-                gPacked[10] = _P10;
-                gPacked[11] = _P11;
-                gPacked[12] = _P12;
-                gPacked[13] = _P13;
-                gPacked[14] = _P14;
-                gPacked[15] = _P15;
-                gPacked[16] = _P16;
-                gPacked[17] = _P17;
-                gPacked[18] = _P18;
-                gPacked[19] = _P19;
-                gPacked[20] = _P20;
-                gPacked[21] = _P21;
-                gPacked[22] = _P22;
-                gPacked[23] = _P23;
-                gPacked[24] = _P24;
-                gPacked[25] = _P25;
-                gPacked[26] = _P26;
-                gPacked[27] = _P27;
-                gPacked[28] = _P28;
-                gPacked[29] = _P29;
-                gPacked[30] = _P30;
-                gPacked[31] = _P31;
-                gPacked[32] = _P32;
-                gPacked[33] = _P33;
-                gPacked[34] = _P34;
-                gPacked[35] = _P35;
-                gPacked[36] = _P36;
-                gPacked[37] = _P37;
-                gPacked[38] = _P38;
-                gPacked[39] = _P39;
-                gPacked[40] = _P40;
-                gPacked[41] = _P41;
-                gPacked[42] = _P42;
-                gPacked[43] = _P43;
-                gPacked[44] = _P44;
-                gPacked[45] = _P45;
-                gPacked[46] = _P46;
-                gPacked[47] = _P47;
-                gPacked[48] = _P48;
-                gPacked[49] = _P49;
-                gPacked[50] = _P50;
-                gPacked[51] = _P51;
-                gPacked[52] = _P52;
-                gPacked[53] = _P53;
-                gPacked[54] = _P54;
-                gPacked[55] = _P55;
-                gPacked[56] = _P56;
-                gPacked[57] = _P57;
-                gPacked[58] = _P58;
-                gPacked[59] = _P59;
-                gPacked[60] = _P60;
-                gPacked[61] = _P61;
-                gPacked[62] = _P62;
-                gPacked[63] = _P63;
-                gPacked[64] = _P64;
-                gPacked[65] = _P65;
-                gPacked[66] = _P66;
-                gPacked[67] = _P67;
-                gPacked[68] = _P68;
-                gPacked[69] = _P69;
-                gPacked[70] = _P70;
-                gPacked[71] = _P71;
-                gPacked[72] = _P72;
-                gPacked[73] = _P73;
-                gPacked[74] = _P74;
-                gPacked[75] = _P75;
-                gPacked[76] = _P76;
-                gPacked[77] = _P77;
-                gPacked[78] = _P78;
-                gPacked[79] = _P79;
-                gPacked[80] = _P80;
-                gPacked[81] = _P81;
-                gPacked[82] = _P82;
-                gPacked[83] = _P83;
-                gPacked[84] = _P84;
-                gPacked[85] = _P85;
-                gPacked[86] = _P86;
-                gPacked[87] = _P87;
-                gPacked[88] = _P88;
-                gPacked[89] = _P89;
-                gPacked[90] = _P90;
-                gPacked[91] = _P91;
-                gPacked[92] = _P92;
-                gPacked[93] = _P93;
-                gPacked[94] = _P94;
-                gPacked[95] = _P95;
-                gPacked[96] = _P96;
-                gPacked[97] = _P97;
-                gPacked[98] = _P98;
-                gPacked[99] = _P99;
-                gPacked[100] = _P100;
-                gPacked[101] = _P101;
-                gPacked[102] = _P102;
-                gPacked[103] = _P103;
-                gPacked[104] = _P104;
-                gPacked[105] = _P105;
-                gPacked[106] = _P106;
-                gPacked[107] = _P107;
-                gPacked[108] = _P108;
-                gPacked[109] = _P109;
-                gPacked[110] = _P110;
-                gPacked[111] = _P111;
-                gPacked[112] = _P112;
-                gPacked[113] = _P113;
-                gPacked[114] = _P114;
-                gPacked[115] = _P115;
-                gPacked[116] = _P116;
-                gPacked[117] = _P117;
-                gPacked[118] = _P118;
-                gPacked[119] = _P119;
                 float2 uv = i.uv;
                 if (facing < 0) uv.x = 1.0 - uv.x;
                 float aspect = i.aspect;
@@ -507,8 +1238,10 @@ Shader "NyrexFur/ArmChat"
 
                 float2 cellF = float2(p.x, 1.0 - p.y) * float2(24.0, 15.0);
                 float2 k = float2(1.0 / 16.0, -_LineSpacing / 8.0);
-                float2 gradX = ddx(cellF) * k;
-                float2 gradY = ddy(cellF) * k;
+                float2 dCX = ddx(cellF);
+                float2 dCY = ddy(cellF);
+                float2 gradX = dCX * k;
+                float2 gradY = dCY * k;
                 float2 ki = float2(0.5 / (0.92 * 16.0), -_LineSpacing / (0.92 * 16.0));
                 float2 gradXi = ddx(cellF) * ki;
                 float2 gradYi = ddy(cellF) * ki;
@@ -596,45 +1329,63 @@ Shader "NyrexFur/ArmChat"
                                 number = cellCode(rowBase + pillStart + 1) - 48;
                                 if (len >= 2) number = number * 10 + cellCode(rowBase + pillStart + 2) - 48;
                             }
+                            float ts = 0.66;
+                            float cw = 0.5 * ts;
+                            float pad = 0.07;
+                            float iconW = 0.34;
                             float gy = (cuv.y - 0.5) * _LineSpacing + 0.5;
                             float px = (col - pillStart + cuv.x) * 0.5;
-                            float pw = (len + 1) * 0.5;
+                            float x0 = 0.03;
+                            float pw = pad + iconW + 0.04 + len * cw + pad;
                             float aaP = max(max(w.x * 0.5, w.y * _LineSpacing), 1e-4);
-                            float2 pd = abs(float2(px, gy) - float2(pw * 0.5, 0.5)) - (float2(pw * 0.5 - 0.035, 0.34) - 0.16);
-                            float psd = length(max(pd, 0.0)) + min(max(pd.x, pd.y), 0.0) - 0.16;
+                            float2 pd = abs(float2(px, gy) - float2(x0 + pw * 0.5, 0.5)) - (float2(pw * 0.5, 0.31) - 0.15);
+                            float psd = length(max(pd, 0.0)) + min(max(pd.x, pd.y), 0.0) - 0.15;
                             pillA = 1.0 - smoothstep(-aaP, aaP, psd);
                             pillC = pillColor(kind, number);
-                            textC = float3(1.0, 1.0, 1.0);
-                            if (col == pillStart)
+
+                            float2 ic = float2(x0 + pad + iconW * 0.5, 0.5);
+                            float2 q = float2(px, gy) - ic;
+                            float iconA = 0.0;
+                            if (kind == 1)
                             {
-                                float sx = px - 0.27;
-                                if (kind == 1)
-                                {
-                                    float e = min((gy - 0.33) * 0.55 - abs(sx), min(gy - 0.33, 0.66 - gy));
-                                    textA = smoothstep(-aaP, aaP, e);
-                                }
-                                else if (kind == 2)
-                                {
-                                    float e = 0.15 - length(float2(sx, gy - 0.47));
-                                    textA = smoothstep(-aaP, aaP, e);
-                                }
-                                else
-                                {
-                                    float2 hp = float2(sx, 0.47 - gy) / 0.17;
-                                    float q = dot(hp, hp) - 1.0;
-                                    float f = q * q * q - hp.x * hp.x * hp.y * hp.y * hp.y;
-                                    textA = smoothstep(0.04, -0.04, f);
-                                }
+                                float e = min((q.y + 0.15) * 0.62 - abs(q.x), min(q.y + 0.15, 0.13 - q.y));
+                                iconA = smoothstep(-aaP, aaP, e);
+                            }
+                            else if (kind == 2)
+                            {
+                                float ring = 0.13 - length(q - float2(0.0, 0.02));
+                                float ribbon = min(0.05 - abs(q.x), min(q.y + 0.17, -0.08 - q.y));
+                                iconA = smoothstep(-aaP, aaP, max(ring, ribbon));
                             }
                             else
                             {
-                                float2 tc = (float2(cuv.x, gy) - 0.5) / 0.8 + 0.5;
-                                if (tc.x >= 0.0 && tc.x <= 1.0 && tc.y >= 0.0 && tc.y <= 1.0)
+                                float2 hp = float2(q.x, -q.y + 0.02) / 0.15;
+                                float hq = dot(hp, hp) - 1.0;
+                                float f = hq * hq * hq - hp.x * hp.x * hp.y * hp.y * hp.y;
+                                iconA = smoothstep(0.05, -0.05, f);
+                            }
+
+                            float tx0 = x0 + pad + iconW + 0.04;
+                            int ci = (int)floor((px - tx0) / cw);
+                            float glyphA = 0.0;
+                            if (px >= tx0 && ci >= 0 && ci < len)
+                            {
+                                int gc = cellCode(rowBase + pillStart + 1 + ci);
+                                float lx = (px - tx0 - ci * cw) / cw;
+                                float ly = (gy - 0.5) / ts + 0.5;
+                                if (ly >= 0.0 && ly <= 1.0)
                                 {
-                                    float2 a = float2(((g % 16) + tc.x) / 16.0, 1.0 - ((g / 16) + tc.y) / 8.0);
-                                    textA = tex2Dgrad(_FontTex, a, gradX / 0.8, gradY / 0.8).a;
+                                    float2 gr = float2(1.0 / (cw * 2.0 * 16.0), -_LineSpacing / (ts * 8.0));
+                                    float2 gdx = dCX * gr;
+                                    float2 gdy = dCY * gr;
+                                    float2 a0 = float2(((gc % 16) + lx) / 16.0, 1.0 - ((gc / 16) + ly) / 8.0);
+                                    float bold = 0.045 / 16.0;
+                                    glyphA = max(tex2Dgrad(_FontTex, a0, gdx, gdy).a, tex2Dgrad(_FontTex, a0 - float2(bold, 0.0), gdx, gdy).a);
                                 }
                             }
+                            float3 txtColor = kind == 2 ? float3(1.0000, 0.7157, 0.7913) : float3(1.0, 1.0, 1.0);
+                            textA = max(iconA, glyphA) * pillA;
+                            textC = iconA > glyphA ? pillIconColor(kind, number) : txtColor;
                         }
                         else if (icon >= 0)
                         {

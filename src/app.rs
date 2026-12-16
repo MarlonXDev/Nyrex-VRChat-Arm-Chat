@@ -259,20 +259,24 @@ fn heart(p: &egui::Painter, pos: Pos2, size: f32, color: Color32) {
     ));
 }
 
-fn pill_color(kind: u8, number: u32) -> Color32 {
-    let hex = match kind {
-        PILL_RANK => 0xF43F6E,
-        PILL_TEAM_OFF => 0x8E8E96,
-        k if k == PILL_TEAM[0] => 0xFFB347,
-        k if k == PILL_TEAM[1] => 0xFF9124,
-        k if k == PILL_TEAM[2] => 0xFF6A00,
-        _ if number >= 40 => 0xEF4444,
-        _ if number >= 30 => 0xF59E0B,
-        _ if number >= 20 => 0x9B5CF6,
-        _ if number >= 10 => 0x2FB98D,
-        _ => 0x5C7CFA,
-    };
+fn rgb(hex: u32) -> Color32 {
     Color32::from_rgb((hex >> 16) as u8, (hex >> 8) as u8, hex as u8)
+}
+
+fn pill_colors(kind: u8, number: u32) -> (Color32, Color32) {
+    let (bg, icon) = match kind {
+        PILL_RANK => (0x782434, 0xF0657F),
+        PILL_TEAM_OFF => (0x828282, 0xC9C9C9),
+        k if k == PILL_TEAM[0] => (0xA3612C, 0xFFCB96),
+        k if k == PILL_TEAM[1] => (0xB8662A, 0xFFC285),
+        k if k == PILL_TEAM[2] => (0xCC6A1F, 0xFFB570),
+        _ if number >= 40 => (0x9B3240, 0xF58A9A),
+        _ if number >= 30 => (0x9A6228, 0xF5C07A),
+        _ if number >= 20 => (0x63489E, 0xB9A0F5),
+        _ if number >= 10 => (0x2F7A64, 0x7FE0C0),
+        _ => (0x45629B, 0x91A8F2),
+    };
+    (rgb(bg), rgb(icon))
 }
 
 fn is_pill(code: u8) -> bool {
@@ -323,29 +327,32 @@ fn preview(ui: &mut egui::Ui, grid: &layout::Grid, tex: Option<&egui::TextureHan
                     c += 1;
                 }
                 let number: u32 = if code == PILL_LEVEL { text.parse().unwrap_or(0) } else { 0 };
-                let x0 = origin.x + start as f32 * cell_w;
-                let x1 = origin.x + c as f32 * cell_w;
+                let (bg, icon_c) = pill_colors(code, number);
+                let unit = cell_w * 2.0;
+                let ts = 0.66;
+                let x0 = origin.x + start as f32 * cell_w + unit * 0.03;
+                let pw = unit * (0.07 + 0.34 + 0.04 + 0.07) + text.chars().count() as f32 * cell_w * ts;
                 let rect =
-                    Rect::from_min_max(Pos2::new(x0 + cell_w * 0.07, y + cell_h * 0.17), Pos2::new(x1 - cell_w * 0.07, y + cell_h * 0.83));
-                p.rect_filled(rect, CornerRadius::same((cell_h * 0.2) as u8), pill_color(code, number));
-                let sc = Pos2::new(x0 + cell_w * 0.55, y + cell_h * 0.5);
-                let s = cell_w * 0.3;
+                    Rect::from_min_max(Pos2::new(x0, y + cell_h * 0.5 - unit * 0.31), Pos2::new(x0 + pw, y + cell_h * 0.5 + unit * 0.31));
+                p.rect_filled(rect, CornerRadius::same((unit * 0.15) as u8), bg);
+                let sc = Pos2::new(x0 + unit * (0.07 + 0.17), y + cell_h * 0.5);
+                let s = unit * 0.15;
                 if code == PILL_LEVEL {
                     p.add(egui::Shape::convex_polygon(
-                        vec![sc + Vec2::new(0.0, -s), sc + Vec2::new(s * 0.9, s * 0.7), sc + Vec2::new(-s * 0.9, s * 0.7)],
-                        Color32::WHITE,
+                        vec![sc + Vec2::new(0.0, -s), sc + Vec2::new(s * 0.95, s * 0.85), sc + Vec2::new(-s * 0.95, s * 0.85)],
+                        icon_c,
                         egui::Stroke::NONE,
                     ));
                 } else if code == PILL_RANK {
-                    p.circle_filled(sc, s * 0.9, Color32::WHITE);
+                    p.circle_filled(sc + Vec2::new(0.0, s * 0.15), s * 0.85, icon_c);
                 } else {
-                    heart(&p, sc, s * 0.8, Color32::WHITE);
+                    heart(&p, sc, s * 0.95, icon_c);
                 }
-                let small = FontId::monospace(cell_w * 1.15);
-                for (i, ch) in text.chars().enumerate() {
-                    let pos = Pos2::new(origin.x + (start + 1 + i) as f32 * cell_w + cell_w * 0.5, y + cell_h * 0.5);
-                    p.text(pos, Align2::CENTER_CENTER, ch, small.clone(), Color32::WHITE);
-                }
+                let small = FontId::proportional(cell_w * 2.0 * ts * 0.72);
+                let tcolor = if code == PILL_RANK { rgb(0xFFDCE6) } else { Color32::WHITE };
+                let tx = x0 + unit * (0.07 + 0.34 + 0.04);
+                p.text(Pos2::new(tx, y + cell_h * 0.5), Align2::LEFT_CENTER, &text, small.clone(), tcolor);
+                p.text(Pos2::new(tx + 0.6, y + cell_h * 0.5), Align2::LEFT_CENTER, &text, small, tcolor);
                 continue;
             }
             if code == ICON && c < COLS {

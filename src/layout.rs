@@ -224,40 +224,53 @@ fn tiktok_tokens(msg: &ChatMessage, opts: &Opts) -> Vec<Tok> {
             team = pill(code, &t.name);
         }
         if (1..=3).contains(&msg.rank) {
-            rank = pill(PILL_RANK, &msg.rank.to_string());
+            let label = match opts.lang {
+                Lang::De => format!("Nr.{}", msg.rank),
+                _ => format!("No.{}", msg.rank),
+            };
+            rank = pill(PILL_RANK, &label);
         }
     }
     let mut name = name_tokens(msg, opts, NAME_MAX);
-    let build = |icons_part: &[Tok], level: &[Tok], team: &[Tok], name: &[Tok]| -> Vec<Tok> {
+    let build = |icons_part: &[Tok], level: &[Tok], team: &[Tok], name: &[Tok], rank: &[Tok]| -> Vec<Tok> {
         let mut out: Vec<Tok> = Vec::new();
         out.extend_from_slice(icons_part);
         out.extend_from_slice(level);
         out.extend_from_slice(team);
-        if !out.is_empty() {
+        let last_pill = if !team.is_empty() {
+            team.len() - 1
+        } else if !level.is_empty() {
+            level.len() - 1
+        } else {
+            0
+        };
+        if !out.is_empty() && (last_pill < 3 || name.is_empty()) {
             out.push(SPACE);
         }
         out.extend_from_slice(name);
         if !rank.is_empty() {
             out.push(SPACE);
-            out.extend_from_slice(&rank);
+            out.extend_from_slice(rank);
         }
         out
     };
-    let mut header = build(&icons_part, &level, &team, &name);
-    for step in 0..4 {
+    let mut header = build(&icons_part, &level, &team, &name, &rank);
+    for step in 0..5 {
         if width(&header) <= TEXT_COLS {
             break;
         }
         match step {
-            0 => team.clear(),
-            1 => icons_part.clear(),
-            2 => level.clear(),
+            0 if !rank.is_empty() => rank = pill(PILL_RANK, &msg.rank.to_string()),
+            0 => {}
+            1 => team.clear(),
+            2 => icons_part.clear(),
+            3 => level.clear(),
             _ => {
                 let room = TEXT_COLS - (width(&header) - width(&name));
                 name = name_tokens(msg, opts, room);
             }
         }
-        header = build(&icons_part, &level, &team, &name);
+        header = build(&icons_part, &level, &team, &name, &rank);
     }
     let text = charset::encode(&msg.text, opts.emojis);
     if !text.is_empty() {
@@ -501,9 +514,9 @@ mod tests {
         let r0 = ROWS - 2;
         assert_eq!(g[r0 * COLS], MARK_TIKTOK);
         let row = &g[r0 * COLS + 1..r0 * COLS + 24];
-        assert_eq!(&row[..8], &[PILL_LEVEL, b'5', PILL_TEAM[1], b'W', b'i', b'l', b'd', 0]);
-        assert_eq!(row[8], b'P' + ACCENT);
-        assert_eq!(&row[20..23], &[0, PILL_RANK, b'1']);
+        assert_eq!(&row[..7], &[PILL_LEVEL, b'5', PILL_TEAM[1], b'W', b'i', b'l', b'd']);
+        assert_eq!(row[7], b'P' + ACCENT);
+        assert_eq!(&row[19..23], &[0, PILL_RANK, b'1', 0]);
         assert_eq!(row_text(&g, ROWS - 1), "War tbh n versehen");
         assert_eq!(g[(ROWS - 1) * COLS], MARK_TIKTOK | MARK_CONT);
 
@@ -519,6 +532,8 @@ mod tests {
         m.name = "Mia".into();
         let g = build_grid([m].iter(), &Opts::new(3, Lang::De));
         assert_eq!(g[r0 * COLS + 3], PILL_TEAM_OFF);
+        let row = &g[r0 * COLS + 1..(r0 + 1) * COLS];
+        assert_eq!(&row[7..15], &[b'M' + ACCENT, b'i' + ACCENT, b'a' + ACCENT, 0, PILL_RANK, b'N', b'r', b'.']);
     }
 
     #[test]

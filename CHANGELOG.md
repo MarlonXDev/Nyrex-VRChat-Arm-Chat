@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.4] - 2026-12-16
+- Changed: Level, team and rank badges use the TikTok dark mode colors, a smaller bold text and a separate icon area
+- Changed: The rank badge says "Nr. 1" (German) or "No. 1" (English) when there is room
+- Changed: Changes are collected and sent to VRChat at most four times per second instead of after every message
+- Changed: The shader reads each character directly instead of copying all values for every pixel, which costs much less GPU time
+
 ## [0.2.3] - 2026-12-16
 - Fix: TikTok always got "400 Bad Request" because the connection request to Euler Stream had no path
 
