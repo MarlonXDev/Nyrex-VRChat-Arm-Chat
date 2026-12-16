@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.3] - 2026-12-16
+- Fix: The chat stayed empty in VRChat on avatars with Write Defaults on, for example with VRCFury
+- New: The program turns the window on the arm on when it connects
+- New: Button to show or hide the window on the arm
+- Changed: The placeholder line also shows in VRChat until the program sends the chat
+
 ## [0.1.2] - 2026-12-16
 - Changed: The chat window stands upright on the forearm and faces you when you hold your arm like a watch
 - New: The window shows "Arm Chat: waiting for the program..." until the program sends the chat, so it can be placed in Unity

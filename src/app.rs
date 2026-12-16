@@ -381,6 +381,7 @@ impl eframe::App for ArmChatApp {
                         } else if ui.button(t(lang, "connect")).clicked() {
                             self.push_settings();
                             self.hub.connect();
+                            self.hub.set_visible(true);
                         }
                         if ui.button(t(lang, "test")).on_hover_text(t(lang, "test_tip")).clicked() {
                             let n = self.started.elapsed().as_secs().to_string();
@@ -397,6 +398,11 @@ impl eframe::App for ArmChatApp {
                         }
                         if ui.button(t(lang, "resend")).on_hover_text(t(lang, "resend_tip")).clicked() {
                             self.hub.resend();
+                        }
+                        let visible = self.hub.state.lock().unwrap().visible;
+                        let (label, tip) = if visible { ("hide_arm", "hide_arm_tip") } else { ("show_arm", "show_arm_tip") };
+                        if ui.button(t(lang, label)).on_hover_text(t(lang, tip)).clicked() {
+                            self.hub.set_visible(!visible);
                         }
                     });
 

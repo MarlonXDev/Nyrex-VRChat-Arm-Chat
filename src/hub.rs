@@ -59,6 +59,8 @@ pub struct State {
     pub osc_error: Option<String>,
     pub last_sent: Option<Instant>,
     pub resend: bool,
+    pub visible: bool,
+    pub visible_dirty: bool,
 }
 
 impl State {
@@ -135,6 +137,8 @@ impl Hub {
             osc_error: None,
             last_sent: None,
             resend: true,
+            visible: true,
+            visible_dirty: true,
         }));
         let notify = Arc::new(Notify::new());
         let (tx, rx) = unbounded_channel();
@@ -183,6 +187,14 @@ impl Hub {
         self.notify.notify_one();
     }
 
+    pub fn set_visible(&self, v: bool) {
+        let mut st = self.state.lock().unwrap();
+        st.visible = v;
+        st.visible_dirty = true;
+        drop(st);
+        self.notify.notify_one();
+    }
+
     pub fn resend(&self) {
         self.state.lock().unwrap().resend = true;
         self.notify.notify_one();
@@ -218,6 +230,10 @@ pub fn chunk_packets(ptr: u8, chars: &[u8]) -> Vec<OscPacket> {
     v
 }
 
+pub fn visible_packet(v: bool) -> OscPacket {
+    OscPacket::Message(OscMessage { addr: "/avatar/parameters/ArmChat_On".into(), args: vec![OscType::Bool(v)] })
+}
+
 pub fn ptr_packet(ptr: u8) -> OscPacket {
     OscPacket::Message(OscMessage { addr: "/avatar/parameters/ArmChat_Ptr".into(), args: vec![OscType::Int(ptr as i32)] })
 }
@@ -249,18 +265,25 @@ fn writer(state: Arc<Mutex<State>>, notify: Arc<Notify>, repaint: Arc<dyn Fn() +
             let _ = tokio::time::timeout(Duration::from_millis(1000), notify.notified()).await;
         });
         loop {
-            let (target_grid, addr, step, resend) = {
+            let (target_grid, addr, step, resend, visible) = {
                 let mut st = state.lock().unwrap();
                 let r = st.resend;
                 st.resend = false;
+                let full = r || last_full.elapsed() >= FULL_REFRESH;
+                let v = (st.visible_dirty || full).then_some(st.visible);
+                st.visible_dirty = false;
                 (
                     st.grid,
                     format!("{}:{}", st.settings.osc_host, st.settings.osc_port),
                     Duration::from_millis(st.settings.step_ms.clamp(5, 200)),
-                    r,
+                    full,
+                    v,
                 )
             };
-            if resend || last_full.elapsed() >= FULL_REFRESH {
+            if let Some(v) = visible {
+                let _ = send(&sock, &addr, &visible_packet(v));
+            }
+            if resend {
                 sent = None;
                 last_full = Instant::now();
             }
@@ -312,6 +335,8 @@ mod tests {
             osc_error: None,
             last_sent: None,
             resend: false,
+            visible: true,
+            visible_dirty: false,
         }
     }
 

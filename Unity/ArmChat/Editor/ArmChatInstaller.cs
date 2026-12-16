@@ -9,6 +9,9 @@ using UnityEngine;
 #if VRC_SDK_VRCSDK3
 using VRC.SDK3.Avatars.Components;
 using VRC.SDK3.Avatars.ScriptableObjects;
+using Driver = VRC.SDK3.Avatars.Components.VRCAvatarParameterDriver;
+using DriverParameter = VRC.SDKBase.VRC_AvatarParameterDriver.Parameter;
+using DriverChange = VRC.SDKBase.VRC_AvatarParameterDriver.ChangeType;
 #endif
 
 namespace NyrexFur.ArmChat
@@ -19,11 +22,14 @@ namespace NyrexFur.ArmChat
         public const string ParamOn = "ArmChat_On";
         public const string ParamPtr = "ArmChat_Ptr";
         public const string ParamChar = "ArmChat_C";
+        public const string ParamCell = "ArmChat_S";
+        public const string ParamOne = "ArmChat_One";
         public const string ObjectName = "ArmChat";
         public const string ShaderName = "NyrexFur/ArmChat";
         public const string FontName = "NyrexArmChat_Font";
         public const string GeneratedRoot = "Assets/NyrexFur/ArmChat/Generated";
         public const int Cells = 400;
+        public const int Cols = 40;
         public const int CharParams = 16;
         public const int Pointers = Cells / CharParams;
         public const float LineSpacing = 1.25f;
@@ -66,7 +72,7 @@ namespace NyrexFur.ArmChat
             EditorGUILayout.Space(6);
             EditorGUILayout.HelpBox(
                 "Adds a chat window to the forearm, with animations, FX layers, parameters and an \"Arm Chat\" toggle in the menu. " +
-                "All parameters are local only and cost no synced bits. FX, parameters and menu are backed up to " +
+                "All 18 parameters are local only and cost no synced bits. Works with Write Defaults on and off. FX, parameters and menu are backed up to " +
                 "Assets/NyrexFur/ArmChat/Generated before anything changes.",
                 MessageType.None);
         }
@@ -149,9 +155,9 @@ namespace NyrexFur.ArmChat
                     }
                     foreach (var st in layer.stateMachine.states)
                     {
-                        if (st.state.motion is BlendTree bt && AssetDatabase.GetAssetPath(bt) == AssetDatabase.GetAssetPath(fx))
+                        if (st.state.motion is BlendTree bt)
                         {
-                            AssetDatabase.RemoveObjectFromAsset(bt);
+                            RemoveTree(bt, AssetDatabase.GetAssetPath(fx));
                         }
                     }
                     fx.RemoveLayer(i);
@@ -187,6 +193,21 @@ namespace NyrexFur.ArmChat
             if (save)
             {
                 AssetDatabase.SaveAssets();
+            }
+        }
+
+        private static void RemoveTree(BlendTree tree, string fxPath)
+        {
+            foreach (var child in tree.children)
+            {
+                if (child.motion is BlendTree sub)
+                {
+                    RemoveTree(sub, fxPath);
+                }
+            }
+            if (AssetDatabase.GetAssetPath(tree) == fxPath)
+            {
+                AssetDatabase.RemoveObjectFromAsset(tree);
             }
         }
 
@@ -272,32 +293,39 @@ namespace NyrexFur.ArmChat
             return go;
         }
 
-        private static void SetPlaceholder(Material mat)
+        private static float[] Placeholder()
         {
-            const int cols = 40;
+            var values = new float[Cells];
             const int row = 9;
-            string name = "Arm Chat";
-            string text = " waiting for the program...";
             var codes = new List<int> { 3 };
-            foreach (char c in name)
+            foreach (char c in "Arm Chat")
             {
                 codes.Add(c == ' ' ? 128 : c + 128);
             }
             codes.Add(':');
-            foreach (char c in text)
+            foreach (char c in " waiting for the program...")
             {
                 codes.Add(c == ' ' ? 0 : c);
             }
-            for (int i = 0; i < codes.Count && i < cols; i++)
+            for (int i = 0; i < codes.Count && i < Cols; i++)
             {
                 int code = codes[i];
-                mat.SetFloat("_Char" + (row * cols + i), code > 127 ? code - 255 : code);
+                values[row * Cols + i] = (code > 127 ? code - 255 : code) / 127f;
+            }
+            return values;
+        }
+
+        private static void SetPlaceholder(Material mat)
+        {
+            var values = Placeholder();
+            for (int i = 0; i < Cells; i++)
+            {
+                mat.SetFloat("_Char" + i, Mathf.Round(values[i] * 127f));
             }
         }
 
         private class Clips
         {
-            public AnimationClip nothing;
             public AnimationClip on;
             public AnimationClip off;
             public AnimationClip[] low = new AnimationClip[Cells];
@@ -314,12 +342,9 @@ namespace NyrexFur.ArmChat
             var c = new Clips();
             string assetPath = folder + "/ArmChat_Clips.anim";
 
-            c.nothing = Clip("ArmChat_Nothing");
-            AssetDatabase.CreateAsset(c.nothing, assetPath);
-
             c.on = Clip("ArmChat_On");
             c.on.SetCurve(path, typeof(GameObject), "m_IsActive", AnimationCurve.Constant(0f, 1f / 60f, 1f));
-            AssetDatabase.AddObjectToAsset(c.on, assetPath);
+            AssetDatabase.CreateAsset(c.on, assetPath);
 
             c.off = Clip("ArmChat_Off");
             c.off.SetCurve(path, typeof(GameObject), "m_IsActive", AnimationCurve.Constant(0f, 1f / 60f, 0f));
@@ -351,13 +376,44 @@ namespace NyrexFur.ArmChat
             return layer;
         }
 
-        private static AnimatorState NewState(AnimatorStateMachine sm, string name, Vector3 pos, Motion motion)
+        private static AnimatorState NewState(AnimatorStateMachine sm, string name, Vector3 pos, Motion motion, bool writeDefaults)
         {
             var st = sm.AddState(name, pos);
             st.motion = motion;
-            st.writeDefaultValues = false;
-            st.speed = 0f;
+            st.writeDefaultValues = writeDefaults;
             return st;
+        }
+
+        private static void CountWriteDefaults(AnimatorStateMachine sm, ref int on, ref int off)
+        {
+            foreach (var cs in sm.states)
+            {
+                if (cs.state.writeDefaultValues)
+                {
+                    on++;
+                }
+                else
+                {
+                    off++;
+                }
+            }
+            foreach (var child in sm.stateMachines)
+            {
+                CountWriteDefaults(child.stateMachine, ref on, ref off);
+            }
+        }
+
+        private static bool UsesWriteDefaults(AnimatorController fx)
+        {
+            int on = 0, off = 0;
+            foreach (var layer in fx.layers)
+            {
+                if (layer.stateMachine != null)
+                {
+                    CountWriteDefaults(layer.stateMachine, ref on, ref off);
+                }
+            }
+            return on > off;
         }
 
         private static AnimatorStateTransition AnyTo(AnimatorStateMachine sm, AnimatorState dst)
@@ -381,51 +437,80 @@ namespace NyrexFur.ArmChat
 
         private static void AddToFx(AnimatorController fx, Clips clips)
         {
+            bool wd = UsesWriteDefaults(fx);
+            var placeholder = Placeholder();
             fx.AddParameter(ParamOn, AnimatorControllerParameterType.Bool);
             fx.AddParameter(ParamPtr, AnimatorControllerParameterType.Int);
             for (int k = 0; k < CharParams; k++)
             {
                 fx.AddParameter(ParamChar + k, AnimatorControllerParameterType.Float);
             }
+            fx.AddParameter(new AnimatorControllerParameter { name = ParamOne, type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            for (int i = 0; i < Cells; i++)
+            {
+                fx.AddParameter(new AnimatorControllerParameter { name = ParamCell + i, type = AnimatorControllerParameterType.Float, defaultFloat = placeholder[i] });
+            }
 
             var toggle = NewLayer(fx, Prefix + "Toggle");
-            var off = NewState(toggle.stateMachine, "Aus", new Vector3(300, 100, 0), clips.off);
-            var on = NewState(toggle.stateMachine, "An", new Vector3(300, 200, 0), clips.on);
+            var off = NewState(toggle.stateMachine, "Off", new Vector3(300, 100, 0), clips.off, wd);
+            var on = NewState(toggle.stateMachine, "On", new Vector3(300, 200, 0), clips.on, wd);
             toggle.stateMachine.defaultState = off;
             To(off, on).AddCondition(AnimatorConditionMode.If, 0, ParamOn);
             To(on, off).AddCondition(AnimatorConditionMode.IfNot, 0, ParamOn);
             fx.AddLayer(toggle);
 
-            string fxPath = AssetDatabase.GetAssetPath(fx);
-            for (int k = 0; k < CharParams; k++)
+            var write = NewLayer(fx, Prefix + "Write");
+            var idle = NewState(write.stateMachine, "Idle", new Vector3(300, 100, 0), null, wd);
+            write.stateMachine.defaultState = idle;
+            AnyTo(write.stateMachine, idle).AddCondition(AnimatorConditionMode.Equals, 0, ParamPtr);
+            for (int p = 1; p <= Pointers; p++)
             {
-                string param = ParamChar + k;
-                var layer = NewLayer(fx, Prefix + "C" + k);
-                var sm = layer.stateMachine;
-                var idle = NewState(sm, "Idle", new Vector3(300, 100, 0), clips.nothing);
-                sm.defaultState = idle;
-                AnyTo(sm, idle).AddCondition(AnimatorConditionMode.Equals, 0, ParamPtr);
-
-                for (int p = 1; p <= Pointers; p++)
+                var st = NewState(write.stateMachine, "Block " + p, new Vector3(650, 40 * p, 0), null, wd);
+                AnyTo(write.stateMachine, st).AddCondition(AnimatorConditionMode.Equals, p, ParamPtr);
+                var driver = st.AddStateMachineBehaviour<Driver>();
+                driver.localOnly = true;
+                driver.parameters = new List<DriverParameter>();
+                for (int k = 0; k < CharParams; k++)
                 {
-                    int cell = (p - 1) * CharParams + k;
-                    var tree = new BlendTree
+                    driver.parameters.Add(new DriverParameter
                     {
-                        name = "ArmChat Char" + cell,
-                        blendType = BlendTreeType.Simple1D,
-                        blendParameter = param,
-                        useAutomaticThresholds = false,
-                        hideFlags = HideFlags.HideInHierarchy
-                    };
-                    AssetDatabase.AddObjectToAsset(tree, fxPath);
-                    tree.AddChild(clips.low[cell], -1f);
-                    tree.AddChild(clips.high[cell], 1f);
-
-                    var st = NewState(sm, "Ptr" + p + " Char" + cell, new Vector3(650, 50 * p, 0), tree);
-                    AnyTo(sm, st).AddCondition(AnimatorConditionMode.Equals, p, ParamPtr);
+                        type = DriverChange.Copy,
+                        source = ParamChar + k,
+                        name = ParamCell + ((p - 1) * CharParams + k)
+                    });
                 }
-                fx.AddLayer(layer);
             }
+            fx.AddLayer(write);
+
+            string fxPath = AssetDatabase.GetAssetPath(fx);
+            var root = new BlendTree { name = "ArmChat Text", blendType = BlendTreeType.Direct, hideFlags = HideFlags.HideInHierarchy };
+            AssetDatabase.AddObjectToAsset(root, fxPath);
+            for (int i = 0; i < Cells; i++)
+            {
+                var tree = new BlendTree
+                {
+                    name = "ArmChat Char" + i,
+                    blendType = BlendTreeType.Simple1D,
+                    blendParameter = ParamCell + i,
+                    useAutomaticThresholds = false,
+                    hideFlags = HideFlags.HideInHierarchy
+                };
+                AssetDatabase.AddObjectToAsset(tree, fxPath);
+                tree.AddChild(clips.low[i], -1f);
+                tree.AddChild(clips.high[i], 1f);
+                root.AddChild(tree);
+            }
+            var children = root.children;
+            for (int i = 0; i < children.Length; i++)
+            {
+                children[i].directBlendParameter = ParamOne;
+            }
+            root.children = children;
+
+            var text = NewLayer(fx, Prefix + "Text");
+            var textState = NewState(text.stateMachine, "Text", new Vector3(300, 100, 0), root, wd);
+            text.stateMachine.defaultState = textState;
+            fx.AddLayer(text);
             EditorUtility.SetDirty(fx);
         }
 

@@ -19,13 +19,13 @@ The program looks for a new version on start and every 30 minutes. A bar at the 
 
 The installer backs up your FX controller, parameters and menu to `Assets/NyrexFur/ArmChat/Generated/<Avatar>/Backup_...` first. **Remove** takes everything out again.
 
-All 18 parameters (`ArmChat_On`, `ArmChat_Ptr`, `ArmChat_C0` to `ArmChat_C15`) are local only and cost no synced bits. Only you and your own view or stream camera see the window, other players don't.
+All 18 parameters (`ArmChat_On`, `ArmChat_Ptr`, `ArmChat_C0` to `ArmChat_C15`) are local only and cost no synced bits. It works with Write Defaults on and off. Only you and your own view or stream camera see the window, other players don't.
 
 ## VRChat
 
 1. Turn on OSC: Action Menu > Options > OSC > Enabled.
 2. If you used the avatar with OSC before, press Action Menu > Options > OSC > **Reset Config** and reload the avatar, so VRChat knows the new parameters.
-3. Turn on **Arm Chat** in your menu.
+3. Press **Connect** in the program. It turns the window on by itself, the **Arm Chat** toggle in your menu works too.
 
 ## Program
 
