@@ -1,8 +1,8 @@
 use crate::charset::{self, ACCENT};
 use crate::i18n::{t, tf, Lang};
 
-pub const COLS: usize = 30;
-pub const ROWS: usize = 8;
+pub const COLS: usize = 32;
+pub const ROWS: usize = 9;
 pub const CELLS: usize = COLS * ROWS;
 pub const TEXT_COLS: usize = COLS - 1;
 pub const NAME_MAX: usize = 14;
@@ -270,7 +270,7 @@ mod tests {
         let m: Vec<ChatMessage> = (0..12).map(|i| msg(&format!("u{i}"), "hi")).collect();
         let g = build_grid(m.iter(), 3, Lang::En);
         assert_eq!(row_text(&g, ROWS - 1), "u11: hi");
-        assert_eq!(row_text(&g, 0), "u4: hi");
+        assert_eq!(row_text(&g, 0), "u3: hi");
     }
 
     #[test]

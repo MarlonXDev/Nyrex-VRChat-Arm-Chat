@@ -23,8 +23,9 @@ namespace NyrexFur.ArmChat
         public const string ShaderName = "NyrexFur/ArmChat";
         public const string FontName = "NyrexArmChat_Font";
         public const string GeneratedRoot = "Assets/NyrexFur/ArmChat/Generated";
-        public const int Cols = 30;
-        public const int Rows = 8;
+        public const string PlacementPath = "Assets/NyrexFur/ArmChat/Placement.json";
+        public const int Cols = 32;
+        public const int Rows = 9;
         public const int Cells = Cols * Rows;
         public const int Params = Cells / 3;
         public const float PackScale = 16777216f;
@@ -96,6 +97,36 @@ namespace NyrexFur.ArmChat
                 return;
             }
 
+            ArmFrame(d, lower, hand, left, out Vector3 origin, out Quaternion frame, out float len);
+            var file = LoadPlacements();
+            var saved = left ? file.left : file.right;
+            var existing = d.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == ObjectName && t != d.transform);
+            Placement placement = null;
+            if (existing != null)
+            {
+                placement = Capture(existing, origin, frame, len);
+                if (!saved.valid)
+                {
+                    placement.height *= 1.2f;
+                }
+            }
+            else if (saved.valid)
+            {
+                placement = saved;
+            }
+            if (placement != null)
+            {
+                if (left)
+                {
+                    file.left = placement;
+                }
+                else
+                {
+                    file.right = placement;
+                }
+                SavePlacements(file);
+            }
+
             Remove(d, false);
 
             string folder = GeneratedRoot + "/" + Safe(d.gameObject.name);
@@ -106,7 +137,7 @@ namespace NyrexFur.ArmChat
             var parameters = EnsureParameters(d, folder);
             var menu = EnsureMenu(d, folder);
 
-            var panel = CreatePanel(d, lower, hand, left, shader, font, folder);
+            var panel = CreatePanel(d, lower, hand, left, shader, font, folder, placement);
             string path = AnimationUtility.CalculateTransformPath(panel.transform, d.transform);
 
             var clips = CreateClips(path, folder);
@@ -269,13 +300,54 @@ namespace NyrexFur.ArmChat
             return null;
         }
 
-        private static GameObject CreatePanel(VRCAvatarDescriptor d, Transform lower, Transform hand, bool left, Shader shader, Texture2D font, string folder)
+        [Serializable]
+        private class Placement
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            DestroyImmediate(go.GetComponent<Collider>());
-            go.name = ObjectName;
+            public bool valid;
+            public Vector3 position;
+            public Quaternion rotation = Quaternion.identity;
+            public float height;
+        }
 
-            float len = Vector3.Distance(lower.position, hand.position);
+        [Serializable]
+        private class PlacementFile
+        {
+            public Placement left = new Placement();
+            public Placement right = new Placement();
+        }
+
+        private static PlacementFile LoadPlacements()
+        {
+            try
+            {
+                if (File.Exists(PlacementPath))
+                {
+                    var file = JsonUtility.FromJson<PlacementFile>(File.ReadAllText(PlacementPath));
+                    if (file != null)
+                    {
+                        file.left = file.left ?? new Placement();
+                        file.right = file.right ?? new Placement();
+                        return file;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Arm Chat: " + e.Message);
+            }
+            return new PlacementFile();
+        }
+
+        private static void SavePlacements(PlacementFile file)
+        {
+            EnsureFolder(Path.GetDirectoryName(PlacementPath).Replace('\\', '/'));
+            File.WriteAllText(PlacementPath, JsonUtility.ToJson(file, true));
+            AssetDatabase.ImportAsset(PlacementPath);
+        }
+
+        private static void ArmFrame(VRCAvatarDescriptor d, Transform lower, Transform hand, bool left, out Vector3 origin, out Quaternion frame, out float len)
+        {
+            len = Mathf.Max(1e-4f, Vector3.Distance(lower.position, hand.position));
             Vector3 along = (hand.position - lower.position).normalized;
             if (along.sqrMagnitude < 0.01f)
             {
@@ -287,13 +359,48 @@ namespace NyrexFur.ArmChat
             {
                 facing = Vector3.Cross(up, along).normalized * (left ? 1f : -1f);
             }
+            origin = lower.position;
+            frame = Quaternion.LookRotation(facing, up);
+        }
 
-            float height = len * 0.5f;
+        private static Placement Capture(Transform panel, Vector3 origin, Quaternion frame, float len)
+        {
+            var inv = Quaternion.Inverse(frame);
+            return new Placement
+            {
+                valid = true,
+                position = inv * (panel.position - origin) / len,
+                rotation = inv * panel.rotation,
+                height = panel.lossyScale.y / len
+            };
+        }
+
+        private static GameObject CreatePanel(VRCAvatarDescriptor d, Transform lower, Transform hand, bool left, Shader shader, Texture2D font, string folder, Placement placement)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            DestroyImmediate(go.GetComponent<Collider>());
+            go.name = ObjectName;
+
+            ArmFrame(d, lower, hand, left, out Vector3 origin, out Quaternion frame, out float len);
+            Vector3 up = frame * Vector3.up;
+            Vector3 facing = frame * Vector3.forward;
+
             float areaH = 1f - 2f * Padding;
             float aspect = areaH * (Cols * 0.5f / Rows) / LineSpacing + 2f * Padding;
+            float height;
 
-            go.transform.position = Vector3.Lerp(lower.position, hand.position, 0.55f) + up * (len * 0.12f + height * 0.5f);
-            go.transform.rotation = Quaternion.LookRotation(-facing, up);
+            if (placement != null && placement.valid)
+            {
+                height = placement.height * len;
+                go.transform.position = origin + frame * (placement.position * len);
+                go.transform.rotation = frame * placement.rotation;
+            }
+            else
+            {
+                height = len * 0.6f;
+                go.transform.position = Vector3.Lerp(lower.position, hand.position, 0.55f) + up * (len * 0.12f + height * 0.5f);
+                go.transform.rotation = Quaternion.LookRotation(-facing, up);
+            }
             go.transform.SetParent(lower, true);
             float s = Mathf.Max(1e-6f, lower.lossyScale.x);
             go.transform.localScale = new Vector3(height * aspect / s, height / s, 1f);

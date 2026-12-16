@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.6] - 2026-12-16
+- Changed: The window has 9 lines with 32 characters (96 parameters)
+- New: Install keeps the position, rotation and size of the window already placed on the avatar and saves it as the default for the next installs (Assets/NyrexFur/ArmChat/Placement.json)
+- Changed: The window is a bit bigger the first time it is taken over from an older install
+
 ## [0.1.5] - 2026-12-16
 - Changed: The program writes the chat straight into 80 local avatar parameters with 3 characters each, a single Direct blend tree shows them, so it works with Write Defaults on and off and with VRCFury
 - Changed: The window has 8 lines with 30 characters

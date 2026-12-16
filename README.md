@@ -14,12 +14,12 @@ The program looks for a new version on start and every 30 minutes. A bar at the 
 
 1. Unpack `NyrexArmChat-Unity-x.y.z.zip` and copy the `ArmChat` folder anywhere under `Assets` in your avatar project. The setup also puts a copy next to the program.
 2. Open `Tools > NyrexFur > Arm Chat`, drop in your avatar, pick an arm and press **Install**.
-3. The `ArmChat` object now stands upright on the forearm and faces you when you hold your arm like a watch. Move, rotate and scale it as you like.
+3. The `ArmChat` object now stands upright on the forearm and faces you when you hold your arm like a watch. Move, rotate and scale it as you like. When you press **Install** again, it keeps your placement and remembers it for the next avatars.
 4. Upload the avatar.
 
 The installer backs up your FX controller, parameters and menu to `Assets/NyrexFur/ArmChat/Generated/<Avatar>/Backup_...` first. **Remove** takes everything out again.
 
-All 81 parameters (`ArmChat_On` and `ArmChat_P0` to `ArmChat_P79`, three characters each) are local only and cost no synced bits. It works with Write Defaults on and off. VRChat allows 256 parameters in total, so the avatar needs room for 81 more. Only you and your own view or stream camera see the window, other players don't.
+All 97 parameters (`ArmChat_On` and `ArmChat_P0` to `ArmChat_P95`, three characters each) are local only and cost no synced bits. It works with Write Defaults on and off. VRChat allows 256 parameters in total, so the avatar needs room for 97 more. Only you and your own view or stream camera see the window, other players don't.
 
 ## VRChat
 

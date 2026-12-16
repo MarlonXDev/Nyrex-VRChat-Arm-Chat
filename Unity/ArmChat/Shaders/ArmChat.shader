@@ -94,6 +94,22 @@ Shader "NyrexFur/ArmChat"
         [HideInInspector] _P77 ("Packed 77", Float) = 0
         [HideInInspector] _P78 ("Packed 78", Float) = 0
         [HideInInspector] _P79 ("Packed 79", Float) = 0
+        [HideInInspector] _P80 ("Packed 80", Float) = 0
+        [HideInInspector] _P81 ("Packed 81", Float) = 0
+        [HideInInspector] _P82 ("Packed 82", Float) = 0
+        [HideInInspector] _P83 ("Packed 83", Float) = 0
+        [HideInInspector] _P84 ("Packed 84", Float) = 0
+        [HideInInspector] _P85 ("Packed 85", Float) = 0
+        [HideInInspector] _P86 ("Packed 86", Float) = 0
+        [HideInInspector] _P87 ("Packed 87", Float) = 0
+        [HideInInspector] _P88 ("Packed 88", Float) = 0
+        [HideInInspector] _P89 ("Packed 89", Float) = 0
+        [HideInInspector] _P90 ("Packed 90", Float) = 0
+        [HideInInspector] _P91 ("Packed 91", Float) = 0
+        [HideInInspector] _P92 ("Packed 92", Float) = 0
+        [HideInInspector] _P93 ("Packed 93", Float) = 0
+        [HideInInspector] _P94 ("Packed 94", Float) = 0
+        [HideInInspector] _P95 ("Packed 95", Float) = 0
     }
 
     SubShader
@@ -135,7 +151,7 @@ Shader "NyrexFur/ArmChat"
             float _Brightness;
 
             CBUFFER_START(ArmChatChars)
-                float _Packed[80] : packoffset(c0);
+                float _Packed[96] : packoffset(c0);
                 float _P0 : packoffset(c0);
                 float _P1 : packoffset(c1);
                 float _P2 : packoffset(c2);
@@ -216,6 +232,22 @@ Shader "NyrexFur/ArmChat"
                 float _P77 : packoffset(c77);
                 float _P78 : packoffset(c78);
                 float _P79 : packoffset(c79);
+                float _P80 : packoffset(c80);
+                float _P81 : packoffset(c81);
+                float _P82 : packoffset(c82);
+                float _P83 : packoffset(c83);
+                float _P84 : packoffset(c84);
+                float _P85 : packoffset(c85);
+                float _P86 : packoffset(c86);
+                float _P87 : packoffset(c87);
+                float _P88 : packoffset(c88);
+                float _P89 : packoffset(c89);
+                float _P90 : packoffset(c90);
+                float _P91 : packoffset(c91);
+                float _P92 : packoffset(c92);
+                float _P93 : packoffset(c93);
+                float _P94 : packoffset(c94);
+                float _P95 : packoffset(c95);
             CBUFFER_END
 
             struct appdata
@@ -273,11 +305,11 @@ Shader "NyrexFur/ArmChat"
                 float shape = 1.0 - smoothstep(-aa, aa, sd);
 
                 float areaH = 1.0 - 2.0 * _Padding;
-                float areaW = min(areaH * 1.875 / _LineSpacing, _Aspect - 2.0 * _Padding);
+                float areaW = min(areaH * 1.7777777777777777 / _LineSpacing, _Aspect - 2.0 * _Padding);
                 float2 areaMin = float2(-areaW * 0.5, -areaH * 0.5);
                 float2 p = (q - areaMin) / float2(areaW, areaH);
 
-                float2 cellF = float2(p.x, 1.0 - p.y) * float2(30.0, 8.0);
+                float2 cellF = float2(p.x, 1.0 - p.y) * float2(32.0, 9.0);
                 float2 k = float2(1.0 / 16.0, -_LineSpacing / 8.0);
                 float2 gradX = ddx(cellF) * k;
                 float2 gradY = ddy(cellF) * k;
@@ -288,18 +320,18 @@ Shader "NyrexFur/ArmChat"
 
                 if (p.x >= 0.0 && p.x < 1.0 && p.y >= 0.0 && p.y < 1.0)
                 {
-                    int col = min((int)floor(cellF.x), 29);
-                    int row = min((int)floor(cellF.y), 7);
+                    int col = min((int)floor(cellF.x), 31);
+                    int row = min((int)floor(cellF.y), 8);
                     float2 cuv = frac(cellF);
 
-                    int marker = cellCode(row * 30);
+                    int marker = cellCode(row * 32);
                     float3 accent = rowColor(marker);
 
                     if (col == 0)
                     {
                         if ((marker & 3) != 0)
                         {
-                            int nextMarker = row < 7 ? cellCode((row + 1) * 30) : 0;
+                            int nextMarker = row < 8 ? cellCode((row + 1) * 32) : 0;
                             float top = (marker & 4) != 0 ? -1.0 : 0.12;
                             float bottom = (nextMarker & 4) != 0 ? 2.0 : 0.88;
                             float bx = smoothstep(0.22 - w.x, 0.22 + w.x, cuv.x) * (1.0 - smoothstep(0.52 - w.x, 0.52 + w.x, cuv.x));
@@ -310,7 +342,7 @@ Shader "NyrexFur/ArmChat"
                     }
                     else
                     {
-                        int code = cellCode(row * 30 + col);
+                        int code = cellCode(row * 32 + col);
                         bool isAccent = code >= 128;
                         int g = isAccent ? code - 128 : code;
                         if (g > 3 && g != 32 && g < 127)

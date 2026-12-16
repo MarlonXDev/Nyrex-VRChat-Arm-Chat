@@ -360,8 +360,8 @@ mod tests {
         s.apply(Event::Message(m(Source::Twitch, "1", "Kev", "hi")));
         let changes = changed_params(&s.grid, None);
         assert_eq!(changes.len(), PARAMS);
-        let last_row_start = (layout::ROWS - 1) * layout::COLS / PER_PARAM;
-        let (j, v) = changes[last_row_start];
+        let row_start = (layout::ROWS - 1) * layout::COLS;
+        let (j, v) = changes[row_start / PER_PARAM];
         send(&tx, &addr, &param_packet(j, v)).unwrap();
         let mut buf = [0u8; 256];
         let n = rx.recv(&mut buf).unwrap();
@@ -370,12 +370,18 @@ mod tests {
         assert_eq!(msg.addr, format!("/avatar/parameters/ArmChat_P{j}"));
         let OscType::Float(f) = msg.args[0] else { panic!() };
         assert!((0.0..1.0).contains(&f));
-        let k = (f as f64 * 16_777_216.0) as f32;
+        let k = f * 16_777_216.0;
         assert_eq!(k.fract(), 0.0);
-        let code = k as u32;
-        assert_eq!(code & 0xff, layout::MARK_TWITCH as u32);
-        assert_eq!((code >> 8) & 0xff, (b'K' + charset::ACCENT) as u32);
-        assert_eq!((code >> 16) & 0xff, (b'e' + charset::ACCENT) as u32);
+        assert_eq!(k as u32, v);
+        let mut decoded = [0u8; CELLS];
+        for (j, v) in &changes {
+            for b in 0..PER_PARAM {
+                decoded[j * PER_PARAM + b] = ((v >> (8 * b)) & 0xff) as u8;
+            }
+        }
+        assert_eq!(decoded, s.grid);
+        assert_eq!(decoded[row_start], layout::MARK_TWITCH);
+        assert_eq!(decoded[row_start + 1], b'K' + charset::ACCENT);
         let mut sent = [0u32; PARAMS];
         for (j, v) in &changes {
             sent[*j] = *v;
