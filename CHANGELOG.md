@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.2.5] - 2026-12-16
+- Changed: The shader is listed as `!_Nyrex/Avatar/ArmChat` in the shader selection
+
 ## [0.2.4] - 2026-12-16
 - Changed: Level, team and rank badges use the TikTok dark mode colors, a smaller bold text and a separate icon area
 - Changed: The rank badge says "Nr. 1" (German) or "No. 1" (English) when there is room

@@ -1,4 +1,4 @@
-Shader "NyrexFur/ArmChat"
+Shader "!_Nyrex/Avatar/ArmChat"
 {
     Properties
     {

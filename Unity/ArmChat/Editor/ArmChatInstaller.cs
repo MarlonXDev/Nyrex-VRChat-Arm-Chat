@@ -20,7 +20,7 @@ namespace NyrexFur.ArmChat
         public const string ParamOn = "ArmChat_On";
         public const string ParamPacked = "ArmChat_P";
         public const string ObjectName = "ArmChat";
-        public const string ShaderName = "NyrexFur/ArmChat";
+        public const string ShaderName = "!_Nyrex/Avatar/ArmChat";
         public const string FontName = "NyrexArmChat_Font";
         public const string IconsName = "NyrexArmChat_Icons";
         public const string GeneratedRoot = "Assets/NyrexFur/ArmChat/Generated";
