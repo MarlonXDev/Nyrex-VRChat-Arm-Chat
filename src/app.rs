@@ -218,6 +218,8 @@ fn detail_text(lang: Lang, d: &Detail) -> Option<String> {
         Detail::NeedKey => t(lang, "d_need_key"),
         Detail::BadKey(c) => tf(lang, "d_bad_key", &[("c", c.to_string())]),
         Detail::NotLive => t(lang, "d_not_live"),
+        Detail::Refused(c, r) if r.is_empty() => tf(lang, "d_refused", &[("c", c.to_string())]),
+        Detail::Refused(c, r) => tf(lang, "d_refused_reason", &[("c", c.to_string()), ("r", r.clone())]),
     })
 }
 

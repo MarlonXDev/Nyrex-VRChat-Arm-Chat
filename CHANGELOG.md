@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.2] - 2026-12-16
+- Fix: HTTP 400 from Euler Stream was shown as a wrong key; it now shows the reason Euler sends and tries again every minute
+- Changed: Only HTTP 401 and 403 count as a refused key
+
 ## [0.2.1] - 2026-12-16
 - Fix: TikTok did not connect without a key; Euler Stream needs a free key, the program now says so and links to eulerstream.com
 - New: Clear messages when Euler Stream rejects the key or the TikTok user is not live

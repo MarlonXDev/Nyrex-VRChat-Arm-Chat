@@ -53,6 +53,12 @@ const STRINGS: &[(&str, &str, &str)] = &[
     ("d_ended", "connection ended", "Verbindung beendet"),
     ("d_need_key", "needs a free Euler Stream key, see below", "braucht einen kostenlosen Euler-Stream-Key, siehe unten"),
     ("d_bad_key", "Euler Stream refused the key ({c}), check it", "Euler Stream lehnt den Key ab ({c}), bitte prüfen"),
+    (
+        "d_refused",
+        "Euler Stream refused ({c}): is the name right and the stream live? Trying again",
+        "Euler Stream lehnt ab ({c}): Name richtig und gerade live? Neuer Versuch",
+    ),
+    ("d_refused_reason", "Euler Stream: {r} ({c}), trying again", "Euler Stream: {r} ({c}), neuer Versuch"),
     ("d_not_live", "not live right now, trying again in a minute", "gerade nicht live, neuer Versuch in einer Minute"),
     ("osc_to", "OSC to {a}", "OSC an {a}"),
     ("osc_sent", "last sent {n}s ago", "zuletzt gesendet vor {n}s"),

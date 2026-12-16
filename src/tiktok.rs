@@ -279,7 +279,7 @@ pub async fn run(user: String, api_key: String, tx: UnboundedSender<Event>) {
             Err(d) => d,
         };
         let stop = matches!(detail, Detail::BadKey(_));
-        if matches!(detail, Detail::NotLive) {
+        if matches!(detail, Detail::NotLive | Detail::Refused(..)) {
             backoff = 60;
         }
         let _ = tx.send(Event::Status(Source::TikTok, ConnState::Error, detail));
@@ -291,10 +291,25 @@ pub async fn run(user: String, api_key: String, tx: UnboundedSender<Event>) {
     }
 }
 
+pub fn refusal_text(body: &[u8]) -> String {
+    let text = String::from_utf8_lossy(body).to_string();
+    let msg = serde_json::from_str::<Value>(&text)
+        .ok()
+        .and_then(|v| ["message", "error", "reason", "detail"].iter().find_map(|k| v[*k].as_str().map(String::from)))
+        .unwrap_or(text);
+    let msg: String = msg.split_whitespace().collect::<Vec<_>>().join(" ");
+    if msg.chars().count() > 120 {
+        msg.chars().take(117).collect::<String>() + "..."
+    } else {
+        msg
+    }
+}
+
 pub fn close_detail(code: u16, reason: String) -> Detail {
     match code {
         4404 | 4005 => Detail::NotLive,
         4401 | 4403 => Detail::BadKey(code),
+        4400 => Detail::Refused(code, reason),
         _ => Detail::Closed(code, reason),
     }
 }
@@ -305,8 +320,13 @@ async fn session(user: &str, api_key: &str, tx: &UnboundedSender<Event>) -> Resu
         .await
         .map_err(|_| Detail::Timeout)?
         .map_err(|e| match &e {
-            tokio_tungstenite::tungstenite::Error::Http(r) if matches!(r.status().as_u16(), 400 | 401 | 403) => {
-                Detail::BadKey(r.status().as_u16())
+            tokio_tungstenite::tungstenite::Error::Http(r) => {
+                let code = r.status().as_u16();
+                if matches!(code, 401 | 403) {
+                    Detail::BadKey(code)
+                } else {
+                    Detail::Refused(code, refusal_text(r.body().as_deref().unwrap_or_default()))
+                }
             }
             _ => Detail::ConnectFailed(e.to_string()),
         })?;
@@ -372,6 +392,16 @@ mod tests {
         let m = &parse_payload(&v)[0];
         assert_eq!(m.badges, vec![icons::TT_FRIEND]);
         assert_eq!(m.rank, 1);
+    }
+
+    #[test]
+    fn refusal_reasons() {
+        assert_eq!(refusal_text(br#"{"message":"The requested streamer is not live."}"#), "The requested streamer is not live.");
+        assert_eq!(refusal_text(b"Bad   Request\n"), "Bad Request");
+        assert_eq!(refusal_text(b""), "");
+        assert!(matches!(close_detail(4404, String::new()), Detail::NotLive));
+        assert!(matches!(close_detail(4401, String::new()), Detail::BadKey(4401)));
+        assert!(matches!(close_detail(4400, "x".into()), Detail::Refused(4400, _)));
     }
 
     #[test]

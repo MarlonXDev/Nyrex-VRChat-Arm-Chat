@@ -40,6 +40,7 @@ pub enum Detail {
     Ended,
     NeedKey,
     BadKey(u16),
+    Refused(u16, String),
     NotLive,
     Io(String),
 }

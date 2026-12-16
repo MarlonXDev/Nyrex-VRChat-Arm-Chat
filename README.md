@@ -31,7 +31,7 @@ If the avatar uses d4rk Avatar Optimizer, the installer puts the window on its e
 
 ## Program
 
-Enter your Twitch channel and/or TikTok username and press **Connect**. Twitch doesn't need to be open in a browser. TikTok goes through [Euler Stream](https://www.eulerstream.com) and needs a free key from there, enter it as **TikTok key**. TikTok only works while you are live.
+Enter your Twitch channel and/or TikTok username and press **Connect**. Twitch doesn't need to be open in a browser. TikTok goes through [Euler Stream](https://www.eulerstream.com) and needs a free key from there, enter it as **TikTok key**. Any TikTok or Twitch name works, not only your own, so you can also show the chat of a friend's stream. TikTok only works while that stream is live.
 
 The **Events** tab picks which events show up besides normal messages: Twitch subs, gifted subs, bits and raids, TikTok gifts, follows and shares. Events get a gold bar. Twitch follows are not available without logging in, so they are not shown.
 
