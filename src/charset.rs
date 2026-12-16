@@ -60,11 +60,6 @@ pub fn decode_glyph(g: u8) -> char {
     }
 }
 
-pub fn code_to_float(code: u8) -> f32 {
-    let v = if code > 127 { code as i32 - 255 } else { code as i32 };
-    v as f32 / 127.0
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -96,16 +91,5 @@ mod tests {
         assert_eq!(back, "Angström t");
         let back: String = encode("I ❤ you").iter().map(|g| decode_glyph(*g)).collect();
         assert_eq!(back, "I ♥ you");
-    }
-
-    #[test]
-    fn float_roundtrip() {
-        for code in 0u8..=254 {
-            let f = code_to_float(code);
-            assert!((-1.0..=1.0).contains(&f));
-            let synced = (f * 127.0).round() as i32;
-            let back = if synced < 0 { synced + 255 } else { synced };
-            assert_eq!(back as u8, code);
-        }
     }
 }

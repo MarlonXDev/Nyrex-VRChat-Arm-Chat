@@ -18,16 +18,16 @@ namespace NyrexFur.ArmChat
     {
         public const string Prefix = "ArmChat_";
         public const string ParamOn = "ArmChat_On";
-        public const string ParamPtr = "ArmChat_Ptr";
-        public const string ParamChar = "ArmChat_C";
+        public const string ParamPacked = "ArmChat_P";
         public const string ObjectName = "ArmChat";
         public const string ShaderName = "NyrexFur/ArmChat";
         public const string FontName = "NyrexArmChat_Font";
         public const string GeneratedRoot = "Assets/NyrexFur/ArmChat/Generated";
-        public const int Cells = 400;
-        public const int Cols = 40;
-        public const int CharParams = 16;
-        public const int Pointers = Cells / CharParams;
+        public const int Cols = 30;
+        public const int Rows = 8;
+        public const int Cells = Cols * Rows;
+        public const int Params = Cells / 3;
+        public const float PackScale = 16777216f;
         public const float LineSpacing = 1.25f;
         public const float Padding = 0.06f;
 
@@ -68,7 +68,7 @@ namespace NyrexFur.ArmChat
             EditorGUILayout.Space(6);
             EditorGUILayout.HelpBox(
                 "Adds a chat window to the forearm, with animations, FX layers, parameters and an \"Arm Chat\" toggle in the menu. " +
-                "All 18 parameters are local only and cost no synced bits. Works with Write Defaults on and off. FX, parameters and menu are backed up to " +
+                "All 81 parameters are local only and cost no synced bits. Works with Write Defaults on and off. FX, parameters and menu are backed up to " +
                 "Assets/NyrexFur/ArmChat/Generated before anything changes.",
                 MessageType.None);
         }
@@ -290,7 +290,7 @@ namespace NyrexFur.ArmChat
 
             float height = len * 0.5f;
             float areaH = 1f - 2f * Padding;
-            float aspect = areaH * 2f / LineSpacing + 2f * Padding;
+            float aspect = areaH * (Cols * 0.5f / Rows) / LineSpacing + 2f * Padding;
 
             go.transform.position = Vector3.Lerp(lower.position, hand.position, 0.55f) + up * (len * 0.12f + height * 0.5f);
             go.transform.rotation = Quaternion.LookRotation(-facing, up);
@@ -320,44 +320,46 @@ namespace NyrexFur.ArmChat
             return go;
         }
 
-        private static float[] Placeholder()
+        private static int[] Placeholder()
         {
-            var values = new float[Cells];
-            const int row = 9;
-            var codes = new List<int> { 3 };
+            var codes = new int[Cells];
+            int start = (Rows - 1) * Cols;
+            var line = new List<int> { 3 };
             foreach (char c in "Arm Chat")
             {
-                codes.Add(c == ' ' ? 128 : c + 128);
+                line.Add(c == ' ' ? 128 : c + 128);
             }
-            codes.Add(':');
-            foreach (char c in " waiting for the program...")
+            line.Add(':');
+            foreach (char c in " waiting for chat...")
             {
-                codes.Add(c == ' ' ? 0 : c);
+                line.Add(c == ' ' ? 0 : c);
             }
-            for (int i = 0; i < codes.Count && i < Cols; i++)
+            for (int i = 0; i < line.Count && i < Cols; i++)
             {
-                int code = codes[i];
-                values[row * Cols + i] = (code > 127 ? code - 255 : code) / 127f;
+                codes[start + i] = line[i];
             }
-            return values;
+            var packed = new int[Params];
+            for (int j = 0; j < Params; j++)
+            {
+                packed[j] = codes[j * 3] | codes[j * 3 + 1] << 8 | codes[j * 3 + 2] << 16;
+            }
+            return packed;
         }
 
         private static void SetPlaceholder(Material mat)
         {
-            var values = Placeholder();
-            for (int i = 0; i < Cells; i++)
+            var packed = Placeholder();
+            for (int j = 0; j < Params; j++)
             {
-                mat.SetFloat("_Char" + i, Mathf.Round(values[i] * 127f));
+                mat.SetFloat("_P" + j, packed[j]);
             }
         }
 
         private class Clips
         {
-            public AnimationClip nothing;
             public AnimationClip on;
-            public AnimationClip off;
-            public AnimationClip[] low = new AnimationClip[Cells];
-            public AnimationClip[] high = new AnimationClip[Cells];
+            public AnimationClip[] low = new AnimationClip[Params];
+            public AnimationClip[] high = new AnimationClip[Params];
         }
 
         private static AnimationClip Clip(string name)
@@ -370,27 +372,20 @@ namespace NyrexFur.ArmChat
             var c = new Clips();
             string assetPath = folder + "/ArmChat_Clips.anim";
 
-            c.nothing = Clip("ArmChat_Nothing");
-            AssetDatabase.CreateAsset(c.nothing, assetPath);
-
             c.on = Clip("ArmChat_On");
             c.on.SetCurve(path, typeof(GameObject), "m_IsActive", AnimationCurve.Constant(0f, 1f / 60f, 1f));
-            AssetDatabase.AddObjectToAsset(c.on, assetPath);
+            AssetDatabase.CreateAsset(c.on, assetPath);
 
-            c.off = Clip("ArmChat_Off");
-            c.off.SetCurve(path, typeof(GameObject), "m_IsActive", AnimationCurve.Constant(0f, 1f / 60f, 0f));
-            AssetDatabase.AddObjectToAsset(c.off, assetPath);
-
-            for (int i = 0; i < Cells; i++)
+            for (int j = 0; j < Params; j++)
             {
-                string prop = "material._Char" + i;
-                c.low[i] = Clip("ArmChat_Char" + i + "_Low");
-                c.low[i].SetCurve(path, typeof(MeshRenderer), prop, AnimationCurve.Constant(0f, 1f / 60f, -127f));
-                AssetDatabase.AddObjectToAsset(c.low[i], assetPath);
+                string prop = "material._P" + j;
+                c.low[j] = Clip("ArmChat_P" + j + "_Low");
+                c.low[j].SetCurve(path, typeof(MeshRenderer), prop, AnimationCurve.Constant(0f, 1f / 60f, 0f));
+                AssetDatabase.AddObjectToAsset(c.low[j], assetPath);
 
-                c.high[i] = Clip("ArmChat_Char" + i + "_High");
-                c.high[i].SetCurve(path, typeof(MeshRenderer), prop, AnimationCurve.Constant(0f, 1f / 60f, 127f));
-                AssetDatabase.AddObjectToAsset(c.high[i], assetPath);
+                c.high[j] = Clip("ArmChat_P" + j + "_High");
+                c.high[j].SetCurve(path, typeof(MeshRenderer), prop, AnimationCurve.Constant(0f, 1f / 60f, PackScale));
+                AssetDatabase.AddObjectToAsset(c.high[j], assetPath);
             }
             return c;
         }
@@ -415,80 +410,45 @@ namespace NyrexFur.ArmChat
             return st;
         }
 
-        private static AnimatorStateTransition AnyTo(AnimatorStateMachine sm, AnimatorState dst)
-        {
-            var t = sm.AddAnyStateTransition(dst);
-            t.duration = 0f;
-            t.hasExitTime = false;
-            t.hasFixedDuration = true;
-            t.canTransitionToSelf = false;
-            return t;
-        }
-
-        private static AnimatorStateTransition To(AnimatorState src, AnimatorState dst)
-        {
-            var t = src.AddTransition(dst);
-            t.duration = 0f;
-            t.hasExitTime = false;
-            t.hasFixedDuration = true;
-            return t;
-        }
-
         private static void AddToFx(VRCAvatarDescriptor d, AnimatorController fx, Clips clips)
         {
-            fx.AddParameter(ParamOn, AnimatorControllerParameterType.Bool);
-            fx.AddParameter(ParamPtr, AnimatorControllerParameterType.Int);
-            for (int k = 0; k < CharParams; k++)
+            var placeholder = Placeholder();
+            fx.AddParameter(new AnimatorControllerParameter { name = ParamOn, type = AnimatorControllerParameterType.Float, defaultFloat = 0f });
+            for (int j = 0; j < Params; j++)
             {
-                fx.AddParameter(ParamChar + k, AnimatorControllerParameterType.Float);
+                fx.AddParameter(new AnimatorControllerParameter { name = ParamPacked + j, type = AnimatorControllerParameterType.Float, defaultFloat = placeholder[j] / PackScale });
             }
-
-            var ours = new List<AnimatorControllerLayer>();
-            var toggle = NewLayer(fx, Prefix + "Toggle");
-            var off = NewState(toggle.stateMachine, "Off", new Vector3(300, 100, 0), clips.off, false);
-            var on = NewState(toggle.stateMachine, "On", new Vector3(300, 200, 0), clips.on, false);
-            toggle.stateMachine.defaultState = off;
-            To(off, on).AddCondition(AnimatorConditionMode.If, 0, ParamOn);
-            To(on, off).AddCondition(AnimatorConditionMode.IfNot, 0, ParamOn);
-            ours.Add(toggle);
 
             string fxPath = AssetDatabase.GetAssetPath(fx);
-            for (int k = 0; k < CharParams; k++)
+            var root = new BlendTree { name = "ArmChat Window", blendType = BlendTreeType.Direct, hideFlags = HideFlags.HideInHierarchy };
+            AssetDatabase.AddObjectToAsset(root, fxPath);
+            root.AddChild(clips.on);
+            for (int j = 0; j < Params; j++)
             {
-                string param = ParamChar + k;
-                var layer = NewLayer(fx, Prefix + "C" + k);
-                var sm = layer.stateMachine;
-                var idle = NewState(sm, "Idle", new Vector3(300, 100, 0), clips.nothing, false);
-                sm.defaultState = idle;
-                AnyTo(sm, idle).AddCondition(AnimatorConditionMode.Equals, 0, ParamPtr);
-                for (int p = 1; p <= Pointers; p++)
+                var tree = new BlendTree
                 {
-                    int cell = (p - 1) * CharParams + k;
-                    var tree = new BlendTree
-                    {
-                        name = "ArmChat Char" + cell,
-                        blendType = BlendTreeType.Simple1D,
-                        blendParameter = param,
-                        useAutomaticThresholds = false,
-                        hideFlags = HideFlags.HideInHierarchy
-                    };
-                    AssetDatabase.AddObjectToAsset(tree, fxPath);
-                    tree.AddChild(clips.low[cell], -1f);
-                    tree.AddChild(clips.high[cell], 1f);
-                    var st = NewState(sm, "Block " + p, new Vector3(650, 40 * p, 0), tree, false);
-                    st.speed = 0f;
-                    AnyTo(sm, st).AddCondition(AnimatorConditionMode.Equals, p, ParamPtr);
-                }
-                ours.Add(layer);
+                    name = "ArmChat P" + j,
+                    blendType = BlendTreeType.Simple1D,
+                    blendParameter = ParamPacked + j,
+                    useAutomaticThresholds = false,
+                    hideFlags = HideFlags.HideInHierarchy
+                };
+                AssetDatabase.AddObjectToAsset(tree, fxPath);
+                tree.AddChild(clips.low[j], 0f);
+                tree.AddChild(clips.high[j], 1f);
+                root.AddChild(tree);
             }
-
-            var old = fx.layers;
-            if (old.Length > 0)
+            var children = root.children;
+            for (int i = 0; i < children.Length; i++)
             {
-                old[0].defaultWeight = 1f;
+                children[i].directBlendParameter = ParamOn;
             }
-            fx.layers = ours.Concat(old).ToArray();
-            ShiftLayerIndices(d, 0, ours.Count);
+            root.children = children;
+
+            var layer = NewLayer(fx, Prefix + "Window");
+            var state = NewState(layer.stateMachine, "Window", new Vector3(300, 100, 0), root, true);
+            layer.stateMachine.defaultState = state;
+            fx.AddLayer(layer);
             EditorUtility.SetDirty(fx);
         }
 
@@ -535,39 +495,9 @@ namespace NyrexFur.ArmChat
             }
         }
 
-        private static void ShiftLayerIndices(VRCAvatarDescriptor d, int from, int delta)
-        {
-            foreach (var b in FxLayerControls(d).ToList())
-            {
-                if (b.layer >= from)
-                {
-                    b.layer += delta;
-                    EditorUtility.SetDirty(b);
-                }
-            }
-            var fx = GetFx(d);
-            if (fx == null)
-            {
-                return;
-            }
-            var layers = fx.layers;
-            bool changed = false;
-            for (int i = 0; i < layers.Length; i++)
-            {
-                if (layers[i].syncedLayerIndex >= from)
-                {
-                    layers[i].syncedLayerIndex += delta;
-                    changed = true;
-                }
-            }
-            if (changed)
-            {
-                fx.layers = layers;
-            }
-        }
-
         private static void AddParameters(VRCExpressionParameters ep)
         {
+            var placeholder = Placeholder();
             var list = (ep.parameters ?? new VRCExpressionParameters.Parameter[0]).ToList();
             list.Add(new VRCExpressionParameters.Parameter
             {
@@ -577,21 +507,13 @@ namespace NyrexFur.ArmChat
                 saved = false,
                 networkSynced = false
             });
-            list.Add(new VRCExpressionParameters.Parameter
-            {
-                name = ParamPtr,
-                valueType = VRCExpressionParameters.ValueType.Int,
-                defaultValue = 0f,
-                saved = false,
-                networkSynced = false
-            });
-            for (int k = 0; k < CharParams; k++)
+            for (int j = 0; j < Params; j++)
             {
                 list.Add(new VRCExpressionParameters.Parameter
                 {
-                    name = ParamChar + k,
+                    name = ParamPacked + j,
                     valueType = VRCExpressionParameters.ValueType.Float,
-                    defaultValue = 0f,
+                    defaultValue = placeholder[j] / PackScale,
                     saved = false,
                     networkSynced = false
                 });

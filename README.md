@@ -19,7 +19,7 @@ The program looks for a new version on start and every 30 minutes. A bar at the 
 
 The installer backs up your FX controller, parameters and menu to `Assets/NyrexFur/ArmChat/Generated/<Avatar>/Backup_...` first. **Remove** takes everything out again.
 
-All 18 parameters (`ArmChat_On`, `ArmChat_Ptr`, `ArmChat_C0` to `ArmChat_C15`) are local only and cost no synced bits. It works with Write Defaults on and off: the Arm Chat layers go to the top of the FX controller. Only you and your own view or stream camera see the window, other players don't.
+All 81 parameters (`ArmChat_On` and `ArmChat_P0` to `ArmChat_P79`, three characters each) are local only and cost no synced bits. It works with Write Defaults on and off. VRChat allows 256 parameters in total, so the avatar needs room for 81 more. Only you and your own view or stream camera see the window, other players don't.
 
 ## VRChat
 
@@ -33,7 +33,7 @@ Enter your Twitch channel and/or TikTok username and press **Connect**. Twitch d
 
 The **Events** tab picks which events show up besides normal messages: Twitch subs, gifted subs, bits and raids, TikTok gifts, follows and shares. Events get a gold bar. Twitch follows are not available without logging in, so they are not shown.
 
-**Test message** shows whether anything arrives on your arm. If letters show up wrong or shifted, raise **Pause while sending** in the settings.
+**Test message** shows whether anything arrives on your arm.
 
 Settings are stored in `%APPDATA%\NyrexArmChat\settings.json`.
 

@@ -459,9 +459,6 @@ impl eframe::App for ArmChatApp {
                             ui.add(egui::DragValue::new(&mut self.edit.osc_port).range(1..=65535));
                         });
                     });
-                    setting(ui, t(lang, "step"), t(lang, "step_hint"), |ui| {
-                        ui.add(egui::Slider::new(&mut self.edit.step_ms, 5..=100).suffix(" ms"));
-                    });
 
                     section(ui, t(lang, "sec_program"));
                     setting(ui, t(lang, "language"), t(lang, "language_hint"), |ui| {

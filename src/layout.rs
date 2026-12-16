@@ -1,11 +1,11 @@
 use crate::charset::{self, ACCENT};
 use crate::i18n::{t, tf, Lang};
 
-pub const COLS: usize = 40;
-pub const ROWS: usize = 10;
+pub const COLS: usize = 30;
+pub const ROWS: usize = 8;
 pub const CELLS: usize = COLS * ROWS;
 pub const TEXT_COLS: usize = COLS - 1;
-pub const NAME_MAX: usize = 16;
+pub const NAME_MAX: usize = 14;
 
 pub const MARK_TWITCH: u8 = 1;
 pub const MARK_TIKTOK: u8 = 2;
@@ -245,8 +245,9 @@ mod tests {
         let m = vec![msg("Lukas_VR", "yo der beat ist richtig krank heute, mach weiter so bitte")];
         let g = build_grid(m.iter(), 3, Lang::En);
         let lines: Vec<String> = (0..ROWS).map(|r| row_text(&g, r)).filter(|s| !s.is_empty()).collect();
-        assert_eq!(lines.len(), 2);
-        assert_eq!(g[(ROWS - 2) * COLS], MARK_TWITCH);
+        assert_eq!(lines.len(), 3);
+        assert_eq!(g[(ROWS - 3) * COLS], MARK_TWITCH);
+        assert_eq!(g[(ROWS - 2) * COLS], MARK_TWITCH | MARK_CONT);
         assert_eq!(g[(ROWS - 1) * COLS], MARK_TWITCH | MARK_CONT);
         for l in &lines {
             assert!(l.chars().count() <= TEXT_COLS);
@@ -269,14 +270,14 @@ mod tests {
         let m: Vec<ChatMessage> = (0..12).map(|i| msg(&format!("u{i}"), "hi")).collect();
         let g = build_grid(m.iter(), 3, Lang::En);
         assert_eq!(row_text(&g, ROWS - 1), "u11: hi");
-        assert_eq!(row_text(&g, 0), "u2: hi");
+        assert_eq!(row_text(&g, 0), "u4: hi");
     }
 
     #[test]
     fn long_name_cut() {
         let m = vec![msg("AVeryVeryLongUserName123", "ok")];
         let g = build_grid(m.iter(), 3, Lang::En);
-        assert_eq!(row_text(&g, ROWS - 1), "AVeryVeryLongUse: ok");
+        assert_eq!(row_text(&g, ROWS - 1), "AVeryVeryLongU: ok");
     }
 
     #[test]
@@ -296,7 +297,7 @@ mod tests {
         assert_eq!(g[(ROWS - 1) * COLS + 5], b's' + ACCENT);
         e.text = "hype!".into();
         let g = build_grid([e.clone()].iter(), 3, Lang::De);
-        assert_eq!(row_text(&g, ROWS - 1), "Kev abonniert seit 5 Monaten: hype!");
+        assert_eq!(format!("{} {}", row_text(&g, ROWS - 2), row_text(&g, ROWS - 1)), "Kev abonniert seit 5 Monaten: hype!");
         e.kind = Kind::Gift { name: "Rose".into(), count: 5 };
         e.source = Source::TikTok;
         e.text.clear();

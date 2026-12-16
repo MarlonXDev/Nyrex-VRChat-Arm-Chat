@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.5] - 2026-12-16
+- Changed: The program writes the chat straight into 80 local avatar parameters with 3 characters each, a single Direct blend tree shows them, so it works with Write Defaults on and off and with VRCFury
+- Changed: The window has 8 lines with 30 characters
+- Removed: Block pointer and the "Pause while sending" setting
+
 ## [0.1.4] - 2026-12-16
 - Fix: The chat shows in VRChat on avatars with Write Defaults on and with VRCFury; the Arm Chat layers are placed at the top of the FX controller and layer indices of the avatar are moved along
 - Removed: The 400 helper parameters from 0.1.3, the avatar uses 18 local parameters again

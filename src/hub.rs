@@ -13,8 +13,8 @@ use crate::charset;
 use crate::config::Settings;
 use crate::layout::{self, ChatMessage, Grid, Kind, Source, CELLS};
 
-pub const CHUNK: usize = 16;
-pub const CHUNKS: usize = CELLS / CHUNK;
+pub const PER_PARAM: usize = 3;
+pub const PARAMS: usize = CELLS / PER_PARAM;
 pub const MAX_MESSAGES: usize = 40;
 pub const FULL_REFRESH: Duration = Duration::from_secs(20);
 
@@ -218,24 +218,20 @@ async fn events(mut rx: UnboundedReceiver<Event>, state: Arc<Mutex<State>>, noti
     }
 }
 
-pub fn chunk_packets(ptr: u8, chars: &[u8]) -> Vec<OscPacket> {
-    let mut v = Vec::with_capacity(chars.len());
-    for (k, c) in chars.iter().enumerate() {
-        v.push(OscPacket::Message(OscMessage {
-            addr: format!("/avatar/parameters/ArmChat_C{k}"),
-            args: vec![OscType::Float(charset::code_to_float(*c))],
-        }));
-    }
-    v.push(ptr_packet(ptr));
-    v
+pub fn packed(grid: &Grid, j: usize) -> u32 {
+    let c = &grid[j * PER_PARAM..(j + 1) * PER_PARAM];
+    c[0] as u32 | (c[1] as u32) << 8 | (c[2] as u32) << 16
+}
+
+pub fn param_packet(j: usize, value: u32) -> OscPacket {
+    OscPacket::Message(OscMessage {
+        addr: format!("/avatar/parameters/ArmChat_P{j}"),
+        args: vec![OscType::Float(value as f32 / 16_777_216.0)],
+    })
 }
 
 pub fn visible_packet(v: bool) -> OscPacket {
     OscPacket::Message(OscMessage { addr: "/avatar/parameters/ArmChat_On".into(), args: vec![OscType::Bool(v)] })
-}
-
-pub fn ptr_packet(ptr: u8) -> OscPacket {
-    OscPacket::Message(OscMessage { addr: "/avatar/parameters/ArmChat_Ptr".into(), args: vec![OscType::Int(ptr as i32)] })
 }
 
 fn send(sock: &UdpSocket, target: &str, p: &OscPacket) -> Result<(), String> {
@@ -244,80 +240,64 @@ fn send(sock: &UdpSocket, target: &str, p: &OscPacket) -> Result<(), String> {
     Ok(())
 }
 
-pub fn write_chunk(sock: &UdpSocket, target: &str, index: usize, grid: &Grid, step: Duration) -> Result<(), String> {
-    send(sock, target, &ptr_packet(0))?;
-    std::thread::sleep(step);
-    let chars = &grid[index * CHUNK..(index + 1) * CHUNK];
-    for p in chunk_packets((index + 1) as u8, chars) {
-        send(sock, target, &p)?;
-    }
-    std::thread::sleep(step * 2);
-    Ok(())
+pub fn changed_params(grid: &Grid, sent: Option<&[u32; PARAMS]>) -> Vec<(usize, u32)> {
+    (0..PARAMS).map(|j| (j, packed(grid, j))).filter(|(j, v)| sent.map_or(true, |s| s[*j] != *v)).collect()
 }
 
 fn writer(state: Arc<Mutex<State>>, notify: Arc<Notify>, repaint: Arc<dyn Fn() + Send + Sync>) {
     let rt = tokio::runtime::Builder::new_current_thread().enable_time().build().expect("tokio");
     let sock = UdpSocket::bind("0.0.0.0:0").expect("udp");
-    let mut sent: Option<Grid> = None;
+    let mut sent: Option<[u32; PARAMS]> = None;
     let mut last_full = Instant::now();
     loop {
         rt.block_on(async {
             let _ = tokio::time::timeout(Duration::from_millis(1000), notify.notified()).await;
         });
-        loop {
-            let (target_grid, addr, step, resend, visible) = {
-                let mut st = state.lock().unwrap();
-                let r = st.resend;
-                st.resend = false;
-                let full = r || last_full.elapsed() >= FULL_REFRESH;
-                let v = (st.visible_dirty || full).then_some(st.visible);
-                st.visible_dirty = false;
-                (
-                    st.grid,
-                    format!("{}:{}", st.settings.osc_host, st.settings.osc_port),
-                    Duration::from_millis(st.settings.step_ms.clamp(5, 200)),
-                    full,
-                    v,
-                )
-            };
-            if let Some(v) = visible {
-                let _ = send(&sock, &addr, &visible_packet(v));
-            }
-            if resend {
-                sent = None;
-                last_full = Instant::now();
-            }
-            let next = (0..CHUNKS).rev().find(|&i| match &sent {
-                Some(s) => s[i * CHUNK..(i + 1) * CHUNK] != target_grid[i * CHUNK..(i + 1) * CHUNK],
-                None => true,
-            });
-            let Some(i) = next else {
-                break;
-            };
-            let res = write_chunk(&sock, &addr, i, &target_grid, step);
+        let (grid, addr, full, visible) = {
             let mut st = state.lock().unwrap();
-            match res {
-                Ok(()) => {
-                    let s = sent.get_or_insert([255; CELLS]);
-                    s[i * CHUNK..(i + 1) * CHUNK].copy_from_slice(&target_grid[i * CHUNK..(i + 1) * CHUNK]);
-                    st.osc_error = None;
+            let full = st.resend || last_full.elapsed() >= FULL_REFRESH;
+            st.resend = false;
+            let v = (st.visible_dirty || full).then_some(st.visible);
+            st.visible_dirty = false;
+            (st.grid, format!("{}:{}", st.settings.osc_host, st.settings.osc_port), full, v)
+        };
+        if full {
+            sent = None;
+            last_full = Instant::now();
+        }
+        let mut result = Ok(());
+        if let Some(v) = visible {
+            result = send(&sock, &addr, &visible_packet(v));
+        }
+        let changes = changed_params(&grid, sent.as_ref());
+        for (n, (j, value)) in changes.iter().enumerate() {
+            if result.is_err() {
+                break;
+            }
+            result = send(&sock, &addr, &param_packet(*j, *value));
+            if n % 20 == 19 {
+                std::thread::sleep(Duration::from_millis(2));
+            }
+        }
+        let mut st = state.lock().unwrap();
+        match result {
+            Ok(()) => {
+                let s = sent.get_or_insert([u32::MAX; PARAMS]);
+                for (j, value) in changes {
+                    s[j] = value;
+                }
+                st.osc_error = None;
+                if visible.is_some() || !s.is_empty() {
                     st.last_sent = Some(Instant::now());
                 }
-                Err(e) => {
-                    st.osc_error = Some(e);
-                    drop(st);
-                    std::thread::sleep(Duration::from_secs(1));
-                    break;
-                }
             }
-            drop(st);
-            repaint();
+            Err(e) => {
+                st.osc_error = Some(e);
+                sent = None;
+            }
         }
-        let addr = {
-            let st = state.lock().unwrap();
-            format!("{}:{}", st.settings.osc_host, st.settings.osc_port)
-        };
-        let _ = send(&sock, &addr, &ptr_packet(0));
+        drop(st);
+        repaint();
     }
 }
 
@@ -371,35 +351,43 @@ mod tests {
     }
 
     #[test]
-    fn osc_sequence_on_wire() {
+    fn packed_params_on_wire() {
         let rx = UdpSocket::bind("127.0.0.1:0").unwrap();
         rx.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
         let addr = rx.local_addr().unwrap().to_string();
         let tx = UdpSocket::bind("127.0.0.1:0").unwrap();
         let mut s = st();
         s.apply(Event::Message(m(Source::Twitch, "1", "Kev", "hi")));
-        write_chunk(&tx, &addr, 22, &s.grid, Duration::from_millis(1)).unwrap();
-        let mut buf = [0u8; 1024];
-        let mut got: Vec<(String, OscType)> = Vec::new();
-        for _ in 0..18 {
-            let n = rx.recv(&mut buf).unwrap();
-            let (_, p) = rosc::decoder::decode_udp(&buf[..n]).unwrap();
-            if let OscPacket::Message(msg) = p {
-                got.push((msg.addr, msg.args[0].clone()));
-            }
+        let changes = changed_params(&s.grid, None);
+        assert_eq!(changes.len(), PARAMS);
+        let last_row_start = (layout::ROWS - 1) * layout::COLS / PER_PARAM;
+        let (j, v) = changes[last_row_start];
+        send(&tx, &addr, &param_packet(j, v)).unwrap();
+        let mut buf = [0u8; 256];
+        let n = rx.recv(&mut buf).unwrap();
+        let (_, p) = rosc::decoder::decode_udp(&buf[..n]).unwrap();
+        let OscPacket::Message(msg) = p else { panic!() };
+        assert_eq!(msg.addr, format!("/avatar/parameters/ArmChat_P{j}"));
+        let OscType::Float(f) = msg.args[0] else { panic!() };
+        assert!((0.0..1.0).contains(&f));
+        let k = (f as f64 * 16_777_216.0) as f32;
+        assert_eq!(k.fract(), 0.0);
+        let code = k as u32;
+        assert_eq!(code & 0xff, layout::MARK_TWITCH as u32);
+        assert_eq!((code >> 8) & 0xff, (b'K' + charset::ACCENT) as u32);
+        assert_eq!((code >> 16) & 0xff, (b'e' + charset::ACCENT) as u32);
+        let mut sent = [0u32; PARAMS];
+        for (j, v) in &changes {
+            sent[*j] = *v;
         }
-        assert_eq!(got[0], ("/avatar/parameters/ArmChat_Ptr".into(), OscType::Int(0)));
-        assert_eq!(got[17], ("/avatar/parameters/ArmChat_Ptr".into(), OscType::Int(23)));
-        let codes: Vec<u8> = got[1..17]
-            .iter()
-            .map(|(_, a)| {
-                let f = if let OscType::Float(f) = a { *f } else { panic!() };
-                let v = (f * 127.0).round() as i32;
-                (if v < 0 { v + 255 } else { v }) as u8
-            })
-            .collect();
-        assert_eq!(codes, s.grid[22 * 16..23 * 16].to_vec());
-        assert_eq!(codes[8], layout::MARK_TWITCH);
-        assert_eq!(codes[9], b'K' + charset::ACCENT);
+        assert!(changed_params(&s.grid, Some(&sent)).is_empty());
+    }
+
+    #[test]
+    fn every_packed_value_is_exact_in_f32() {
+        for v in [0u32, 1, 255, 0x00fe_fefe, 0x00ff_ffff, 0x0080_0001] {
+            let f = v as f32 / 16_777_216.0;
+            assert_eq!((f * 16_777_216.0) as u32, v);
+        }
     }
 }

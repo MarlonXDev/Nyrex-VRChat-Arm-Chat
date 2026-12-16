@@ -77,12 +77,6 @@ const STRINGS: &[(&str, &str, &str)] = &[
         "Usually 127.0.0.1 and 9000. Only change this if VRChat runs on another PC or you use a different OSC port.",
         "Normal ist 127.0.0.1 und 9000. Nur ändern, wenn VRChat auf einem anderen PC läuft oder du einen anderen OSC-Port eingestellt hast.",
     ),
-    ("step", "Pause while sending", "Pause beim Senden"),
-    (
-        "step_hint",
-        "Lower means new messages show up faster. If wrong or shifted letters appear on the arm, raise it, for example to 30 to 40 ms.",
-        "Kleiner heißt, neue Nachrichten erscheinen schneller. Wenn auf dem Arm falsche oder verrutschte Buchstaben auftauchen, den Wert höher stellen, zum Beispiel auf 30 bis 40 ms.",
-    ),
     ("sec_program", "Program", "Programm"),
     ("language", "Language", "Sprache"),
     ("language_hint", "Only changes the program, not the chat.", "Ändert nur das Programm, nicht den Chat."),
