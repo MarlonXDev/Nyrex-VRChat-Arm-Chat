@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.7] - 2026-12-16
+- Fix: The chat text stayed on "waiting for chat" on avatars with d4rk Avatar Optimizer; install adds the window to its exclusions and Remove takes it out again
+- Changed: The shader reads the chat from plain material properties, so it also works when a tool rewrites the shader
+
 ## [0.1.6] - 2026-12-16
 - Changed: The window has 9 lines with 32 characters (96 parameters)
 - New: Install keeps the position, rotation and size of the window already placed on the avatar and saves it as the default for the next installs (Assets/NyrexFur/ArmChat/Placement.json)

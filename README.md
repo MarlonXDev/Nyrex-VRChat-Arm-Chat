@@ -21,6 +21,8 @@ The installer backs up your FX controller, parameters and menu to `Assets/NyrexF
 
 All 97 parameters (`ArmChat_On` and `ArmChat_P0` to `ArmChat_P95`, three characters each) are local only and cost no synced bits. It works with Write Defaults on and off. VRChat allows 256 parameters in total, so the avatar needs room for 97 more. Only you and your own view or stream camera see the window, other players don't.
 
+If the avatar uses d4rk Avatar Optimizer, the installer puts the window on its exclusion list. Without that, the optimizer rewrites the window shader on upload and the text never changes.
+
 ## VRChat
 
 1. Turn on OSC: Action Menu > Options > OSC > Enabled.

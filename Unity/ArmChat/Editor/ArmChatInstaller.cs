@@ -140,6 +140,8 @@ namespace NyrexFur.ArmChat
             var panel = CreatePanel(d, lower, hand, left, shader, font, folder, placement);
             string path = AnimationUtility.CalculateTransformPath(panel.transform, d.transform);
 
+            bool excluded = ExcludeFromOptimizers(d, panel.transform);
+
             var clips = CreateClips(path, folder);
             AddToFx(d, fx, clips);
             AddParameters(parameters);
@@ -157,11 +159,16 @@ namespace NyrexFur.ArmChat
             {
                 msg += "\n\nYour main menu is full, so no toggle was added. Add a toggle for the parameter " + ParamOn + " yourself.";
             }
+            if (excluded)
+            {
+                msg += "\n\nd4rk Avatar Optimizer found. The window was added to its exclusions so the chat keeps working after upload.";
+            }
             EditorUtility.DisplayDialog("Arm Chat", msg, "OK");
         }
 
         public static void Remove(VRCAvatarDescriptor d, bool save)
         {
+            RemoveOptimizerExclusions(d);
             foreach (var t in d.GetComponentsInChildren<Transform>(true).Where(t => t.name == ObjectName).ToList())
             {
                 if (t != null && t != d.transform)
@@ -266,6 +273,78 @@ namespace NyrexFur.ArmChat
             if (AssetDatabase.GetAssetPath(tree) == fxPath)
             {
                 AssetDatabase.RemoveObjectFromAsset(tree);
+            }
+        }
+
+        private static IEnumerable<(Component c, List<Transform> list, List<bool> children)> OptimizerExclusions(VRCAvatarDescriptor d)
+        {
+            foreach (var c in d.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (c == null || c.GetType().Name != "d4rkAvatarOptimizer")
+                {
+                    continue;
+                }
+                var type = c.GetType();
+                var list = type.GetField("ExcludeTransforms")?.GetValue(c) as List<Transform>;
+                if (list == null)
+                {
+                    continue;
+                }
+                var children = type.GetField("ExcludeTransformChildren")?.GetValue(c) as List<bool>;
+                yield return (c, list, children);
+            }
+        }
+
+        private static bool ExcludeFromOptimizers(VRCAvatarDescriptor d, Transform panel)
+        {
+            bool any = false;
+            foreach (var (c, list, children) in OptimizerExclusions(d).ToList())
+            {
+                any = true;
+                if (list.Contains(panel))
+                {
+                    continue;
+                }
+                Undo.RecordObject(c, "Arm Chat");
+                if (children != null && children.Count >= list.Count)
+                {
+                    children.Insert(list.Count, true);
+                }
+                list.Add(panel);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(c);
+                EditorUtility.SetDirty(c);
+            }
+            return any;
+        }
+
+        private static void RemoveOptimizerExclusions(VRCAvatarDescriptor d)
+        {
+            foreach (var (c, list, children) in OptimizerExclusions(d).ToList())
+            {
+                bool changed = false;
+                for (int i = list.Count - 1; i >= 0; i--)
+                {
+                    var t = list[i];
+                    if (t == null || t.name != ObjectName || !t.IsChildOf(d.transform))
+                    {
+                        continue;
+                    }
+                    if (!changed)
+                    {
+                        Undo.RecordObject(c, "Arm Chat");
+                        changed = true;
+                    }
+                    list.RemoveAt(i);
+                    if (children != null && i < children.Count)
+                    {
+                        children.RemoveAt(i);
+                    }
+                }
+                if (changed)
+                {
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(c);
+                    EditorUtility.SetDirty(c);
+                }
             }
         }
 
