@@ -21,13 +21,14 @@ namespace NyrexFur.ArmChat
         public const string ParamPacked = "ArmChat_P";
         public const string ObjectName = "ArmChat";
         public const string ShaderName = "!_Nyrex/Avatar/ArmChat";
+        public const string MoreName = "ArmChat_More";
         public const string FontName = "NyrexArmChat_Font";
         public const string IconsName = "NyrexArmChat_Icons";
         public const string GeneratedRoot = "Assets/NyrexFur/ArmChat/Generated";
         public const string PlacementPath = "Assets/NyrexFur/ArmChat/Placement.json";
         public const int Cols = 40;
         public const int Rows = 25;
-        public const int Bytes = 360;
+        public const int Bytes = 960;
         public const int Head = 1 + Rows * 2;
         public const int Params = Bytes / 3;
         public const float PackScale = 16777216f;
@@ -71,7 +72,7 @@ namespace NyrexFur.ArmChat
             EditorGUILayout.Space(6);
             EditorGUILayout.HelpBox(
                 "Adds a chat window to the forearm, with animations, FX layers, parameters and an \"Arm Chat\" toggle in the menu. " +
-                "All 121 parameters are local only and cost no synced bits. Works with Write Defaults on and off. FX, parameters and menu are backed up to " +
+                "All 321 parameters are local only and cost no synced bits. Works with Write Defaults on and off. FX, parameters and menu are backed up to " +
                 "Assets/NyrexFur/ArmChat/Generated before anything changes.",
                 MessageType.None);
         }
@@ -89,6 +90,11 @@ namespace NyrexFur.ArmChat
             if (lower == null || hand == null)
             {
                 EditorUtility.DisplayDialog("Arm Chat", "Lower arm or hand bone not found.", "OK");
+                return;
+            }
+            if (HasOverrideFx(d))
+            {
+                EditorUtility.DisplayDialog("Arm Chat", "The FX layer uses an Animator Override Controller. Please use a normal Animator Controller there and press Install again. Nothing was changed.", "OK");
                 return;
             }
             var shader = Shader.Find(ShaderName);
@@ -135,6 +141,18 @@ namespace NyrexFur.ArmChat
             {
                 placement = fallback;
             }
+            else
+            {
+                var other = left ? file.right : file.left;
+                if (!other.valid)
+                {
+                    other = left ? defaults.right : defaults.left;
+                }
+                if (other.valid)
+                {
+                    placement = Mirror(other);
+                }
+            }
 
             Remove(d, false);
 
@@ -154,8 +172,9 @@ namespace NyrexFur.ArmChat
             var clips = CreateClips(path, folder);
             AddToFx(d, fx, clips);
             AddParameters(parameters);
-            bool menuOk = AddMenu(menu);
+            bool moved = AddMenu(menu, folder);
 
+            PrefabUtility.RecordPrefabInstancePropertyModifications(d);
             EditorUtility.SetDirty(d);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -164,9 +183,9 @@ namespace NyrexFur.ArmChat
             EditorGUIUtility.PingObject(panel);
 
             string msg = "Installed. The window is called \"" + ObjectName + "\" and sits on the forearm. Move, rotate and scale it there.";
-            if (!menuOk)
+            if (moved)
             {
-                msg += "\n\nYour main menu is full, so no toggle was added. Add a toggle for the parameter " + ParamOn + " yourself.";
+                msg += "\n\nYour main menu was full. Its last entry and the Arm Chat toggle are now in the submenu \"More\". Remove puts it back.";
             }
             if (excluded)
             {
@@ -254,11 +273,7 @@ namespace NyrexFur.ArmChat
                 EditorUtility.SetDirty(d.expressionParameters);
             }
 
-            if (d.expressionsMenu != null && d.expressionsMenu.controls != null)
-            {
-                d.expressionsMenu.controls.RemoveAll(c => c != null && c.parameter != null && c.parameter.name == ParamOn);
-                EditorUtility.SetDirty(d.expressionsMenu);
-            }
+            RemoveFromMenu(d.expressionsMenu);
 
             string folder = GeneratedRoot + "/" + Safe(d.gameObject.name);
             AssetDatabase.DeleteAsset(folder + "/ArmChat_Clips.anim");
@@ -268,6 +283,56 @@ namespace NyrexFur.ArmChat
             {
                 AssetDatabase.SaveAssets();
             }
+        }
+
+        private static void RemoveFromMenu(VRCExpressionsMenu menu)
+        {
+            if (menu == null || menu.controls == null)
+            {
+                return;
+            }
+            for (int i = menu.controls.Count - 1; i >= 0; i--)
+            {
+                var more = menu.controls[i]?.subMenu;
+                string path = more != null ? AssetDatabase.GetAssetPath(more) : null;
+                if (string.IsNullOrEmpty(path) || !path.EndsWith("/" + MoreName + ".asset"))
+                {
+                    continue;
+                }
+                var back = (more.controls ?? new List<VRCExpressionsMenu.Control>()).Where(c => !IsToggle(c)).ToList();
+                menu.controls.RemoveAt(i);
+                if (menu.controls.Count + back.Count <= VRCExpressionsMenu.MAX_CONTROLS)
+                {
+                    menu.controls.InsertRange(i, back);
+                    AssetDatabase.DeleteAsset(path);
+                }
+                else
+                {
+                    more.controls = back;
+                    EditorUtility.SetDirty(more);
+                    menu.controls.Insert(i, SubMenuControl(more));
+                }
+            }
+            menu.controls.RemoveAll(IsToggle);
+            EditorUtility.SetDirty(menu);
+        }
+
+        private static bool IsToggle(VRCExpressionsMenu.Control c)
+        {
+            return c != null && c.parameter != null && c.parameter.name == ParamOn;
+        }
+
+        private static VRCExpressionsMenu.Control SubMenuControl(VRCExpressionsMenu more)
+        {
+            return new VRCExpressionsMenu.Control
+            {
+                name = "More",
+                type = VRCExpressionsMenu.Control.ControlType.SubMenu,
+                parameter = new VRCExpressionsMenu.Control.Parameter { name = "" },
+                subMenu = more,
+                subParameters = new VRCExpressionsMenu.Control.Parameter[0],
+                labels = new VRCExpressionsMenu.Control.Label[0]
+            };
         }
 
         private static void RemoveTree(BlendTree tree, string fxPath)
@@ -477,6 +542,17 @@ namespace NyrexFur.ArmChat
             };
         }
 
+        private static Placement Mirror(Placement p)
+        {
+            return new Placement
+            {
+                valid = true,
+                position = new Vector3(-p.position.x, p.position.y, p.position.z),
+                rotation = new Quaternion(p.rotation.x, -p.rotation.y, -p.rotation.z, p.rotation.w),
+                height = p.height
+            };
+        }
+
         private static GameObject CreatePanel(VRCAvatarDescriptor d, Transform lower, Transform hand, bool left, Shader shader, Texture2D font, Texture2D icons, string folder, Placement placement)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -532,12 +608,12 @@ namespace NyrexFur.ArmChat
         private static int[] Placeholder()
         {
             var codes = new int[Bytes];
-            codes[0] = Rows;
+            codes[0] = Rows + 64;
             int pos = 0;
             for (int row = Rows - 2; row < Rows; row++)
             {
                 bool title = row == Rows - 2;
-                int head = pos | 3 << 9 | (title ? 1 << 13 : 1 << 11);
+                int head = pos | 3 << 10 | (title ? 1 << 14 : 1 << 12);
                 codes[1 + row * 2] = head & 255;
                 codes[2 + row * 2] = head >> 8;
                 foreach (char c in title ? "Arm Chat" : "waiting for chat...")
@@ -733,17 +809,13 @@ namespace NyrexFur.ArmChat
             EditorUtility.SetDirty(ep);
         }
 
-        private static bool AddMenu(VRCExpressionsMenu menu)
+        private static bool AddMenu(VRCExpressionsMenu menu, string folder)
         {
             if (menu.controls == null)
             {
                 menu.controls = new List<VRCExpressionsMenu.Control>();
             }
-            if (menu.controls.Count >= VRCExpressionsMenu.MAX_CONTROLS)
-            {
-                return false;
-            }
-            menu.controls.Add(new VRCExpressionsMenu.Control
+            var toggle = new VRCExpressionsMenu.Control
             {
                 name = "Arm Chat",
                 type = VRCExpressionsMenu.Control.ControlType.Toggle,
@@ -751,9 +823,71 @@ namespace NyrexFur.ArmChat
                 value = 1f,
                 subParameters = new VRCExpressionsMenu.Control.Parameter[0],
                 labels = new VRCExpressionsMenu.Control.Label[0]
-            });
+            };
+            bool full = menu.controls.Count >= VRCExpressionsMenu.MAX_CONTROLS;
+            if (!full)
+            {
+                menu.controls.Add(toggle);
+            }
+            else
+            {
+                int last = menu.controls.Count - 1;
+                var more = CreateInstance<VRCExpressionsMenu>();
+                more.controls = new List<VRCExpressionsMenu.Control> { menu.controls[last], toggle };
+                AssetDatabase.CreateAsset(more, folder + "/" + MoreName + ".asset");
+                menu.controls[last] = SubMenuControl(more);
+            }
             EditorUtility.SetDirty(menu);
-            return true;
+            return full;
+        }
+
+        private static bool HasOverrideFx(VRCAvatarDescriptor d)
+        {
+            return d.baseAnimationLayers != null && d.baseAnimationLayers.Any(l =>
+                l.type == VRCAvatarDescriptor.AnimLayerType.FX && !l.isDefault && l.animatorController != null && !(l.animatorController is AnimatorController));
+        }
+
+        private static T Editable<T>(T asset, string folder) where T : UnityEngine.Object
+        {
+            string src = AssetDatabase.GetAssetPath(asset);
+            if (string.IsNullOrEmpty(src) || !src.StartsWith("Packages/"))
+            {
+                return asset;
+            }
+            string dst = AssetDatabase.GenerateUniqueAssetPath(folder + "/" + Path.GetFileName(src));
+            return AssetDatabase.CopyAsset(src, dst) ? AssetDatabase.LoadAssetAtPath<T>(dst) : asset;
+        }
+
+        private static void AssignFx(VRCAvatarDescriptor d, AnimatorController fx)
+        {
+            d.customizeAnimationLayers = true;
+            var layers = (d.baseAnimationLayers ?? new VRCAvatarDescriptor.CustomAnimLayer[0]).ToList();
+            if (layers.Count == 0)
+            {
+                foreach (var type in new[]
+                {
+                    VRCAvatarDescriptor.AnimLayerType.Base, VRCAvatarDescriptor.AnimLayerType.Additive, VRCAvatarDescriptor.AnimLayerType.Gesture,
+                    VRCAvatarDescriptor.AnimLayerType.Action
+                })
+                {
+                    layers.Add(new VRCAvatarDescriptor.CustomAnimLayer { type = type, isDefault = true });
+                }
+            }
+            int i = layers.FindIndex(l => l.type == VRCAvatarDescriptor.AnimLayerType.FX);
+            var layer = i >= 0 ? layers[i] : new VRCAvatarDescriptor.CustomAnimLayer { type = VRCAvatarDescriptor.AnimLayerType.FX };
+            layer.isDefault = false;
+            layer.isEnabled = true;
+            layer.animatorController = fx;
+            if (i >= 0)
+            {
+                layers[i] = layer;
+            }
+            else
+            {
+                layers.Add(layer);
+            }
+            d.baseAnimationLayers = layers.ToArray();
+            EditorUtility.SetDirty(d);
         }
 
         private static AnimatorController GetFx(VRCAvatarDescriptor d)
@@ -777,32 +911,26 @@ namespace NyrexFur.ArmChat
             var fx = GetFx(d);
             if (fx != null)
             {
-                return fx;
-            }
-            d.customizeAnimationLayers = true;
-            fx = AnimatorController.CreateAnimatorControllerAtPath(folder + "/FX_" + Safe(d.gameObject.name) + ".controller");
-            var layers = d.baseAnimationLayers;
-            for (int i = 0; i < layers.Length; i++)
-            {
-                if (layers[i].type == VRCAvatarDescriptor.AnimLayerType.FX)
+                var editable = Editable(fx, folder);
+                if (editable != fx)
                 {
-                    layers[i].isDefault = false;
-                    layers[i].isEnabled = true;
-                    layers[i].animatorController = fx;
+                    AssignFx(d, editable);
                 }
+                return editable;
             }
-            d.baseAnimationLayers = layers;
-            EditorUtility.SetDirty(d);
+            fx = AnimatorController.CreateAnimatorControllerAtPath(folder + "/FX_" + Safe(d.gameObject.name) + ".controller");
+            AssignFx(d, fx);
             return fx;
         }
 
         private static VRCExpressionParameters EnsureParameters(VRCAvatarDescriptor d, string folder)
         {
+            d.customExpressions = true;
             if (d.expressionParameters != null)
             {
+                d.expressionParameters = Editable(d.expressionParameters, folder);
                 return d.expressionParameters;
             }
-            d.customExpressions = true;
             var ep = CreateInstance<VRCExpressionParameters>();
             ep.parameters = new VRCExpressionParameters.Parameter[0];
             AssetDatabase.CreateAsset(ep, folder + "/Parameters_" + Safe(d.gameObject.name) + ".asset");
@@ -813,11 +941,12 @@ namespace NyrexFur.ArmChat
 
         private static VRCExpressionsMenu EnsureMenu(VRCAvatarDescriptor d, string folder)
         {
+            d.customExpressions = true;
             if (d.expressionsMenu != null)
             {
+                d.expressionsMenu = Editable(d.expressionsMenu, folder);
                 return d.expressionsMenu;
             }
-            d.customExpressions = true;
             var menu = CreateInstance<VRCExpressionsMenu>();
             menu.controls = new List<VRCExpressionsMenu.Control>();
             AssetDatabase.CreateAsset(menu, folder + "/Menu_" + Safe(d.gameObject.name) + ".asset");

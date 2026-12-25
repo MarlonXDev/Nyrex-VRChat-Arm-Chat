@@ -2,7 +2,8 @@ use crate::charset::{ACCENT, ICON, PILL_LEVEL, PILL_RANK, PILL_TEAM, PILL_TEAM_O
 use crate::dict::DICT;
 use crate::layout::{Grid, MARK_CONT, MARK_EVENT, PILL_TEXT_MAX};
 
-pub const BYTES: usize = 360;
+pub const BYTES: usize = 960;
+const FORMAT: u8 = 64;
 
 const CODE_PILL: u8 = 1;
 const CODE_NAME_END: u8 = 2;
@@ -95,7 +96,7 @@ pub fn encode_row(row: &[u8]) -> (Vec<u8>, bool) {
 pub fn pack(grid: &Grid) -> Packed {
     let mut out = [0u8; BYTES];
     let start = head_bytes(grid.rows);
-    out[0] = grid.rows as u8;
+    out[0] = grid.rows as u8 + FORMAT;
     let mut pos = 0;
     for r in 0..grid.rows {
         let row = grid.row(r);
@@ -107,10 +108,10 @@ pub fn pack(grid: &Grid) -> Packed {
             }
             out[start + pos..start + pos + bytes.len()].copy_from_slice(&bytes);
             pos += bytes.len();
-            head |= ((row[0] & 3) as u16) << 9;
-            head |= u16::from(row[0] & MARK_CONT != 0) << 11;
-            head |= u16::from(row[0] & MARK_EVENT != 0) << 12;
-            head |= u16::from(starts_accent) << 13;
+            head |= ((row[0] & 3) as u16) << 10;
+            head |= u16::from(row[0] & MARK_CONT != 0) << 12;
+            head |= u16::from(row[0] & MARK_EVENT != 0) << 13;
+            head |= u16::from(starts_accent) << 14;
         }
         out[1 + r * 2..3 + r * 2].copy_from_slice(&head.to_le_bytes());
     }
@@ -120,18 +121,18 @@ pub fn pack(grid: &Grid) -> Packed {
 #[cfg(test)]
 pub fn unpack(p: &Packed) -> Grid {
     let head = |r: usize| u16::from_le_bytes([p[1 + r * 2], p[2 + r * 2]]) as usize;
-    let mut grid = Grid::new(p[0] as usize);
+    let mut grid = Grid::new((p[0] - FORMAT) as usize);
     let (rows, cols, start) = (grid.rows, grid.cols, head_bytes(grid.rows));
     for r in 0..rows {
         let h = head(r);
-        if (h >> 9) & 3 == 0 {
+        if (h >> 10) & 3 == 0 {
             continue;
         }
-        let mut pos = h & 511;
-        let end = if r + 1 < rows { head(r + 1) & 511 } else { text_bytes(rows) };
-        let mut accent = (h >> 13) & 1 == 1;
+        let mut pos = h & 1023;
+        let end = if r + 1 < rows { head(r + 1) & 1023 } else { text_bytes(rows) };
+        let mut accent = (h >> 14) & 1 == 1;
         let row = grid.row_mut(r);
-        row[0] = ((h >> 9) & 15) as u8;
+        row[0] = ((h >> 10) & 15) as u8;
         let mut c = 1;
         while pos < end && c < cols {
             let code = p[start + pos];

@@ -134,6 +134,206 @@ Shader "!_Nyrex/Avatar/ArmChat"
         [HideInInspector] _P117 ("Packed 117", Float) = 0
         [HideInInspector] _P118 ("Packed 118", Float) = 0
         [HideInInspector] _P119 ("Packed 119", Float) = 0
+        [HideInInspector] _P120 ("Packed 120", Float) = 0
+        [HideInInspector] _P121 ("Packed 121", Float) = 0
+        [HideInInspector] _P122 ("Packed 122", Float) = 0
+        [HideInInspector] _P123 ("Packed 123", Float) = 0
+        [HideInInspector] _P124 ("Packed 124", Float) = 0
+        [HideInInspector] _P125 ("Packed 125", Float) = 0
+        [HideInInspector] _P126 ("Packed 126", Float) = 0
+        [HideInInspector] _P127 ("Packed 127", Float) = 0
+        [HideInInspector] _P128 ("Packed 128", Float) = 0
+        [HideInInspector] _P129 ("Packed 129", Float) = 0
+        [HideInInspector] _P130 ("Packed 130", Float) = 0
+        [HideInInspector] _P131 ("Packed 131", Float) = 0
+        [HideInInspector] _P132 ("Packed 132", Float) = 0
+        [HideInInspector] _P133 ("Packed 133", Float) = 0
+        [HideInInspector] _P134 ("Packed 134", Float) = 0
+        [HideInInspector] _P135 ("Packed 135", Float) = 0
+        [HideInInspector] _P136 ("Packed 136", Float) = 0
+        [HideInInspector] _P137 ("Packed 137", Float) = 0
+        [HideInInspector] _P138 ("Packed 138", Float) = 0
+        [HideInInspector] _P139 ("Packed 139", Float) = 0
+        [HideInInspector] _P140 ("Packed 140", Float) = 0
+        [HideInInspector] _P141 ("Packed 141", Float) = 0
+        [HideInInspector] _P142 ("Packed 142", Float) = 0
+        [HideInInspector] _P143 ("Packed 143", Float) = 0
+        [HideInInspector] _P144 ("Packed 144", Float) = 0
+        [HideInInspector] _P145 ("Packed 145", Float) = 0
+        [HideInInspector] _P146 ("Packed 146", Float) = 0
+        [HideInInspector] _P147 ("Packed 147", Float) = 0
+        [HideInInspector] _P148 ("Packed 148", Float) = 0
+        [HideInInspector] _P149 ("Packed 149", Float) = 0
+        [HideInInspector] _P150 ("Packed 150", Float) = 0
+        [HideInInspector] _P151 ("Packed 151", Float) = 0
+        [HideInInspector] _P152 ("Packed 152", Float) = 0
+        [HideInInspector] _P153 ("Packed 153", Float) = 0
+        [HideInInspector] _P154 ("Packed 154", Float) = 0
+        [HideInInspector] _P155 ("Packed 155", Float) = 0
+        [HideInInspector] _P156 ("Packed 156", Float) = 0
+        [HideInInspector] _P157 ("Packed 157", Float) = 0
+        [HideInInspector] _P158 ("Packed 158", Float) = 0
+        [HideInInspector] _P159 ("Packed 159", Float) = 0
+        [HideInInspector] _P160 ("Packed 160", Float) = 0
+        [HideInInspector] _P161 ("Packed 161", Float) = 0
+        [HideInInspector] _P162 ("Packed 162", Float) = 0
+        [HideInInspector] _P163 ("Packed 163", Float) = 0
+        [HideInInspector] _P164 ("Packed 164", Float) = 0
+        [HideInInspector] _P165 ("Packed 165", Float) = 0
+        [HideInInspector] _P166 ("Packed 166", Float) = 0
+        [HideInInspector] _P167 ("Packed 167", Float) = 0
+        [HideInInspector] _P168 ("Packed 168", Float) = 0
+        [HideInInspector] _P169 ("Packed 169", Float) = 0
+        [HideInInspector] _P170 ("Packed 170", Float) = 0
+        [HideInInspector] _P171 ("Packed 171", Float) = 0
+        [HideInInspector] _P172 ("Packed 172", Float) = 0
+        [HideInInspector] _P173 ("Packed 173", Float) = 0
+        [HideInInspector] _P174 ("Packed 174", Float) = 0
+        [HideInInspector] _P175 ("Packed 175", Float) = 0
+        [HideInInspector] _P176 ("Packed 176", Float) = 0
+        [HideInInspector] _P177 ("Packed 177", Float) = 0
+        [HideInInspector] _P178 ("Packed 178", Float) = 0
+        [HideInInspector] _P179 ("Packed 179", Float) = 0
+        [HideInInspector] _P180 ("Packed 180", Float) = 0
+        [HideInInspector] _P181 ("Packed 181", Float) = 0
+        [HideInInspector] _P182 ("Packed 182", Float) = 0
+        [HideInInspector] _P183 ("Packed 183", Float) = 0
+        [HideInInspector] _P184 ("Packed 184", Float) = 0
+        [HideInInspector] _P185 ("Packed 185", Float) = 0
+        [HideInInspector] _P186 ("Packed 186", Float) = 0
+        [HideInInspector] _P187 ("Packed 187", Float) = 0
+        [HideInInspector] _P188 ("Packed 188", Float) = 0
+        [HideInInspector] _P189 ("Packed 189", Float) = 0
+        [HideInInspector] _P190 ("Packed 190", Float) = 0
+        [HideInInspector] _P191 ("Packed 191", Float) = 0
+        [HideInInspector] _P192 ("Packed 192", Float) = 0
+        [HideInInspector] _P193 ("Packed 193", Float) = 0
+        [HideInInspector] _P194 ("Packed 194", Float) = 0
+        [HideInInspector] _P195 ("Packed 195", Float) = 0
+        [HideInInspector] _P196 ("Packed 196", Float) = 0
+        [HideInInspector] _P197 ("Packed 197", Float) = 0
+        [HideInInspector] _P198 ("Packed 198", Float) = 0
+        [HideInInspector] _P199 ("Packed 199", Float) = 0
+        [HideInInspector] _P200 ("Packed 200", Float) = 0
+        [HideInInspector] _P201 ("Packed 201", Float) = 0
+        [HideInInspector] _P202 ("Packed 202", Float) = 0
+        [HideInInspector] _P203 ("Packed 203", Float) = 0
+        [HideInInspector] _P204 ("Packed 204", Float) = 0
+        [HideInInspector] _P205 ("Packed 205", Float) = 0
+        [HideInInspector] _P206 ("Packed 206", Float) = 0
+        [HideInInspector] _P207 ("Packed 207", Float) = 0
+        [HideInInspector] _P208 ("Packed 208", Float) = 0
+        [HideInInspector] _P209 ("Packed 209", Float) = 0
+        [HideInInspector] _P210 ("Packed 210", Float) = 0
+        [HideInInspector] _P211 ("Packed 211", Float) = 0
+        [HideInInspector] _P212 ("Packed 212", Float) = 0
+        [HideInInspector] _P213 ("Packed 213", Float) = 0
+        [HideInInspector] _P214 ("Packed 214", Float) = 0
+        [HideInInspector] _P215 ("Packed 215", Float) = 0
+        [HideInInspector] _P216 ("Packed 216", Float) = 0
+        [HideInInspector] _P217 ("Packed 217", Float) = 0
+        [HideInInspector] _P218 ("Packed 218", Float) = 0
+        [HideInInspector] _P219 ("Packed 219", Float) = 0
+        [HideInInspector] _P220 ("Packed 220", Float) = 0
+        [HideInInspector] _P221 ("Packed 221", Float) = 0
+        [HideInInspector] _P222 ("Packed 222", Float) = 0
+        [HideInInspector] _P223 ("Packed 223", Float) = 0
+        [HideInInspector] _P224 ("Packed 224", Float) = 0
+        [HideInInspector] _P225 ("Packed 225", Float) = 0
+        [HideInInspector] _P226 ("Packed 226", Float) = 0
+        [HideInInspector] _P227 ("Packed 227", Float) = 0
+        [HideInInspector] _P228 ("Packed 228", Float) = 0
+        [HideInInspector] _P229 ("Packed 229", Float) = 0
+        [HideInInspector] _P230 ("Packed 230", Float) = 0
+        [HideInInspector] _P231 ("Packed 231", Float) = 0
+        [HideInInspector] _P232 ("Packed 232", Float) = 0
+        [HideInInspector] _P233 ("Packed 233", Float) = 0
+        [HideInInspector] _P234 ("Packed 234", Float) = 0
+        [HideInInspector] _P235 ("Packed 235", Float) = 0
+        [HideInInspector] _P236 ("Packed 236", Float) = 0
+        [HideInInspector] _P237 ("Packed 237", Float) = 0
+        [HideInInspector] _P238 ("Packed 238", Float) = 0
+        [HideInInspector] _P239 ("Packed 239", Float) = 0
+        [HideInInspector] _P240 ("Packed 240", Float) = 0
+        [HideInInspector] _P241 ("Packed 241", Float) = 0
+        [HideInInspector] _P242 ("Packed 242", Float) = 0
+        [HideInInspector] _P243 ("Packed 243", Float) = 0
+        [HideInInspector] _P244 ("Packed 244", Float) = 0
+        [HideInInspector] _P245 ("Packed 245", Float) = 0
+        [HideInInspector] _P246 ("Packed 246", Float) = 0
+        [HideInInspector] _P247 ("Packed 247", Float) = 0
+        [HideInInspector] _P248 ("Packed 248", Float) = 0
+        [HideInInspector] _P249 ("Packed 249", Float) = 0
+        [HideInInspector] _P250 ("Packed 250", Float) = 0
+        [HideInInspector] _P251 ("Packed 251", Float) = 0
+        [HideInInspector] _P252 ("Packed 252", Float) = 0
+        [HideInInspector] _P253 ("Packed 253", Float) = 0
+        [HideInInspector] _P254 ("Packed 254", Float) = 0
+        [HideInInspector] _P255 ("Packed 255", Float) = 0
+        [HideInInspector] _P256 ("Packed 256", Float) = 0
+        [HideInInspector] _P257 ("Packed 257", Float) = 0
+        [HideInInspector] _P258 ("Packed 258", Float) = 0
+        [HideInInspector] _P259 ("Packed 259", Float) = 0
+        [HideInInspector] _P260 ("Packed 260", Float) = 0
+        [HideInInspector] _P261 ("Packed 261", Float) = 0
+        [HideInInspector] _P262 ("Packed 262", Float) = 0
+        [HideInInspector] _P263 ("Packed 263", Float) = 0
+        [HideInInspector] _P264 ("Packed 264", Float) = 0
+        [HideInInspector] _P265 ("Packed 265", Float) = 0
+        [HideInInspector] _P266 ("Packed 266", Float) = 0
+        [HideInInspector] _P267 ("Packed 267", Float) = 0
+        [HideInInspector] _P268 ("Packed 268", Float) = 0
+        [HideInInspector] _P269 ("Packed 269", Float) = 0
+        [HideInInspector] _P270 ("Packed 270", Float) = 0
+        [HideInInspector] _P271 ("Packed 271", Float) = 0
+        [HideInInspector] _P272 ("Packed 272", Float) = 0
+        [HideInInspector] _P273 ("Packed 273", Float) = 0
+        [HideInInspector] _P274 ("Packed 274", Float) = 0
+        [HideInInspector] _P275 ("Packed 275", Float) = 0
+        [HideInInspector] _P276 ("Packed 276", Float) = 0
+        [HideInInspector] _P277 ("Packed 277", Float) = 0
+        [HideInInspector] _P278 ("Packed 278", Float) = 0
+        [HideInInspector] _P279 ("Packed 279", Float) = 0
+        [HideInInspector] _P280 ("Packed 280", Float) = 0
+        [HideInInspector] _P281 ("Packed 281", Float) = 0
+        [HideInInspector] _P282 ("Packed 282", Float) = 0
+        [HideInInspector] _P283 ("Packed 283", Float) = 0
+        [HideInInspector] _P284 ("Packed 284", Float) = 0
+        [HideInInspector] _P285 ("Packed 285", Float) = 0
+        [HideInInspector] _P286 ("Packed 286", Float) = 0
+        [HideInInspector] _P287 ("Packed 287", Float) = 0
+        [HideInInspector] _P288 ("Packed 288", Float) = 0
+        [HideInInspector] _P289 ("Packed 289", Float) = 0
+        [HideInInspector] _P290 ("Packed 290", Float) = 0
+        [HideInInspector] _P291 ("Packed 291", Float) = 0
+        [HideInInspector] _P292 ("Packed 292", Float) = 0
+        [HideInInspector] _P293 ("Packed 293", Float) = 0
+        [HideInInspector] _P294 ("Packed 294", Float) = 0
+        [HideInInspector] _P295 ("Packed 295", Float) = 0
+        [HideInInspector] _P296 ("Packed 296", Float) = 0
+        [HideInInspector] _P297 ("Packed 297", Float) = 0
+        [HideInInspector] _P298 ("Packed 298", Float) = 0
+        [HideInInspector] _P299 ("Packed 299", Float) = 0
+        [HideInInspector] _P300 ("Packed 300", Float) = 0
+        [HideInInspector] _P301 ("Packed 301", Float) = 0
+        [HideInInspector] _P302 ("Packed 302", Float) = 0
+        [HideInInspector] _P303 ("Packed 303", Float) = 0
+        [HideInInspector] _P304 ("Packed 304", Float) = 0
+        [HideInInspector] _P305 ("Packed 305", Float) = 0
+        [HideInInspector] _P306 ("Packed 306", Float) = 0
+        [HideInInspector] _P307 ("Packed 307", Float) = 0
+        [HideInInspector] _P308 ("Packed 308", Float) = 0
+        [HideInInspector] _P309 ("Packed 309", Float) = 0
+        [HideInInspector] _P310 ("Packed 310", Float) = 0
+        [HideInInspector] _P311 ("Packed 311", Float) = 0
+        [HideInInspector] _P312 ("Packed 312", Float) = 0
+        [HideInInspector] _P313 ("Packed 313", Float) = 0
+        [HideInInspector] _P314 ("Packed 314", Float) = 0
+        [HideInInspector] _P315 ("Packed 315", Float) = 0
+        [HideInInspector] _P316 ("Packed 316", Float) = 0
+        [HideInInspector] _P317 ("Packed 317", Float) = 0
+        [HideInInspector] _P318 ("Packed 318", Float) = 0
+        [HideInInspector] _P319 ("Packed 319", Float) = 0
     }
 
     SubShader
@@ -294,110 +494,485 @@ Shader "!_Nyrex/Avatar/ArmChat"
             float _P117;
             float _P118;
             float _P119;
+            float _P120;
+            float _P121;
+            float _P122;
+            float _P123;
+            float _P124;
+            float _P125;
+            float _P126;
+            float _P127;
+            float _P128;
+            float _P129;
+            float _P130;
+            float _P131;
+            float _P132;
+            float _P133;
+            float _P134;
+            float _P135;
+            float _P136;
+            float _P137;
+            float _P138;
+            float _P139;
+            float _P140;
+            float _P141;
+            float _P142;
+            float _P143;
+            float _P144;
+            float _P145;
+            float _P146;
+            float _P147;
+            float _P148;
+            float _P149;
+            float _P150;
+            float _P151;
+            float _P152;
+            float _P153;
+            float _P154;
+            float _P155;
+            float _P156;
+            float _P157;
+            float _P158;
+            float _P159;
+            float _P160;
+            float _P161;
+            float _P162;
+            float _P163;
+            float _P164;
+            float _P165;
+            float _P166;
+            float _P167;
+            float _P168;
+            float _P169;
+            float _P170;
+            float _P171;
+            float _P172;
+            float _P173;
+            float _P174;
+            float _P175;
+            float _P176;
+            float _P177;
+            float _P178;
+            float _P179;
+            float _P180;
+            float _P181;
+            float _P182;
+            float _P183;
+            float _P184;
+            float _P185;
+            float _P186;
+            float _P187;
+            float _P188;
+            float _P189;
+            float _P190;
+            float _P191;
+            float _P192;
+            float _P193;
+            float _P194;
+            float _P195;
+            float _P196;
+            float _P197;
+            float _P198;
+            float _P199;
+            float _P200;
+            float _P201;
+            float _P202;
+            float _P203;
+            float _P204;
+            float _P205;
+            float _P206;
+            float _P207;
+            float _P208;
+            float _P209;
+            float _P210;
+            float _P211;
+            float _P212;
+            float _P213;
+            float _P214;
+            float _P215;
+            float _P216;
+            float _P217;
+            float _P218;
+            float _P219;
+            float _P220;
+            float _P221;
+            float _P222;
+            float _P223;
+            float _P224;
+            float _P225;
+            float _P226;
+            float _P227;
+            float _P228;
+            float _P229;
+            float _P230;
+            float _P231;
+            float _P232;
+            float _P233;
+            float _P234;
+            float _P235;
+            float _P236;
+            float _P237;
+            float _P238;
+            float _P239;
+            float _P240;
+            float _P241;
+            float _P242;
+            float _P243;
+            float _P244;
+            float _P245;
+            float _P246;
+            float _P247;
+            float _P248;
+            float _P249;
+            float _P250;
+            float _P251;
+            float _P252;
+            float _P253;
+            float _P254;
+            float _P255;
+            float _P256;
+            float _P257;
+            float _P258;
+            float _P259;
+            float _P260;
+            float _P261;
+            float _P262;
+            float _P263;
+            float _P264;
+            float _P265;
+            float _P266;
+            float _P267;
+            float _P268;
+            float _P269;
+            float _P270;
+            float _P271;
+            float _P272;
+            float _P273;
+            float _P274;
+            float _P275;
+            float _P276;
+            float _P277;
+            float _P278;
+            float _P279;
+            float _P280;
+            float _P281;
+            float _P282;
+            float _P283;
+            float _P284;
+            float _P285;
+            float _P286;
+            float _P287;
+            float _P288;
+            float _P289;
+            float _P290;
+            float _P291;
+            float _P292;
+            float _P293;
+            float _P294;
+            float _P295;
+            float _P296;
+            float _P297;
+            float _P298;
+            float _P299;
+            float _P300;
+            float _P301;
+            float _P302;
+            float _P303;
+            float _P304;
+            float _P305;
+            float _P306;
+            float _P307;
+            float _P308;
+            float _P309;
+            float _P310;
+            float _P311;
+            float _P312;
+            float _P313;
+            float _P314;
+            float _P315;
+            float _P316;
+            float _P317;
+            float _P318;
+            float _P319;
 
             float packedAt(int j)
             {
-                if (j < 60)
+                if (j < 160)
                 {
-                    if (j < 30)
+                    if (j < 80)
                     {
-                        if (j < 15)
+                        if (j < 40)
                         {
-                            if (j < 7)
+                            if (j < 20)
                             {
-                                if (j < 3)
+                                if (j < 10)
                                 {
-                                    if (j < 1)
-                                    {
-                                        return _P0;
-                                    }
-                                    else
+                                    if (j < 5)
                                     {
                                         if (j < 2)
                                         {
-                                            return _P1;
+                                            if (j < 1)
+                                            {
+                                                return _P0;
+                                            }
+                                            else
+                                            {
+                                                return _P1;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P2;
+                                            if (j < 3)
+                                            {
+                                                return _P2;
+                                            }
+                                            else
+                                            {
+                                                if (j < 4)
+                                                {
+                                                    return _P3;
+                                                }
+                                                else
+                                                {
+                                                    return _P4;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 7)
+                                        {
+                                            if (j < 6)
+                                            {
+                                                return _P5;
+                                            }
+                                            else
+                                            {
+                                                return _P6;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            if (j < 8)
+                                            {
+                                                return _P7;
+                                            }
+                                            else
+                                            {
+                                                if (j < 9)
+                                                {
+                                                    return _P8;
+                                                }
+                                                else
+                                                {
+                                                    return _P9;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 5)
+                                    if (j < 15)
                                     {
-                                        if (j < 4)
+                                        if (j < 12)
                                         {
-                                            return _P3;
+                                            if (j < 11)
+                                            {
+                                                return _P10;
+                                            }
+                                            else
+                                            {
+                                                return _P11;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P4;
+                                            if (j < 13)
+                                            {
+                                                return _P12;
+                                            }
+                                            else
+                                            {
+                                                if (j < 14)
+                                                {
+                                                    return _P13;
+                                                }
+                                                else
+                                                {
+                                                    return _P14;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 6)
+                                        if (j < 17)
                                         {
-                                            return _P5;
+                                            if (j < 16)
+                                            {
+                                                return _P15;
+                                            }
+                                            else
+                                            {
+                                                return _P16;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P6;
+                                            if (j < 18)
+                                            {
+                                                return _P17;
+                                            }
+                                            else
+                                            {
+                                                if (j < 19)
+                                                {
+                                                    return _P18;
+                                                }
+                                                else
+                                                {
+                                                    return _P19;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
                             else
                             {
-                                if (j < 11)
+                                if (j < 30)
                                 {
-                                    if (j < 9)
+                                    if (j < 25)
                                     {
-                                        if (j < 8)
+                                        if (j < 22)
                                         {
-                                            return _P7;
+                                            if (j < 21)
+                                            {
+                                                return _P20;
+                                            }
+                                            else
+                                            {
+                                                return _P21;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P8;
+                                            if (j < 23)
+                                            {
+                                                return _P22;
+                                            }
+                                            else
+                                            {
+                                                if (j < 24)
+                                                {
+                                                    return _P23;
+                                                }
+                                                else
+                                                {
+                                                    return _P24;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 10)
+                                        if (j < 27)
                                         {
-                                            return _P9;
+                                            if (j < 26)
+                                            {
+                                                return _P25;
+                                            }
+                                            else
+                                            {
+                                                return _P26;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P10;
+                                            if (j < 28)
+                                            {
+                                                return _P27;
+                                            }
+                                            else
+                                            {
+                                                if (j < 29)
+                                                {
+                                                    return _P28;
+                                                }
+                                                else
+                                                {
+                                                    return _P29;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 13)
+                                    if (j < 35)
                                     {
-                                        if (j < 12)
+                                        if (j < 32)
                                         {
-                                            return _P11;
+                                            if (j < 31)
+                                            {
+                                                return _P30;
+                                            }
+                                            else
+                                            {
+                                                return _P31;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P12;
+                                            if (j < 33)
+                                            {
+                                                return _P32;
+                                            }
+                                            else
+                                            {
+                                                if (j < 34)
+                                                {
+                                                    return _P33;
+                                                }
+                                                else
+                                                {
+                                                    return _P34;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 14)
+                                        if (j < 37)
                                         {
-                                            return _P13;
+                                            if (j < 36)
+                                            {
+                                                return _P35;
+                                            }
+                                            else
+                                            {
+                                                return _P36;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P14;
+                                            if (j < 38)
+                                            {
+                                                return _P37;
+                                            }
+                                            else
+                                            {
+                                                if (j < 39)
+                                                {
+                                                    return _P38;
+                                                }
+                                                else
+                                                {
+                                                    return _P39;
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -405,101 +980,276 @@ Shader "!_Nyrex/Avatar/ArmChat"
                         }
                         else
                         {
-                            if (j < 22)
+                            if (j < 60)
                             {
-                                if (j < 18)
+                                if (j < 50)
                                 {
-                                    if (j < 16)
+                                    if (j < 45)
                                     {
-                                        return _P15;
-                                    }
-                                    else
-                                    {
-                                        if (j < 17)
+                                        if (j < 42)
                                         {
-                                            return _P16;
+                                            if (j < 41)
+                                            {
+                                                return _P40;
+                                            }
+                                            else
+                                            {
+                                                return _P41;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P17;
+                                            if (j < 43)
+                                            {
+                                                return _P42;
+                                            }
+                                            else
+                                            {
+                                                if (j < 44)
+                                                {
+                                                    return _P43;
+                                                }
+                                                else
+                                                {
+                                                    return _P44;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 47)
+                                        {
+                                            if (j < 46)
+                                            {
+                                                return _P45;
+                                            }
+                                            else
+                                            {
+                                                return _P46;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            if (j < 48)
+                                            {
+                                                return _P47;
+                                            }
+                                            else
+                                            {
+                                                if (j < 49)
+                                                {
+                                                    return _P48;
+                                                }
+                                                else
+                                                {
+                                                    return _P49;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 20)
+                                    if (j < 55)
                                     {
-                                        if (j < 19)
+                                        if (j < 52)
                                         {
-                                            return _P18;
+                                            if (j < 51)
+                                            {
+                                                return _P50;
+                                            }
+                                            else
+                                            {
+                                                return _P51;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P19;
+                                            if (j < 53)
+                                            {
+                                                return _P52;
+                                            }
+                                            else
+                                            {
+                                                if (j < 54)
+                                                {
+                                                    return _P53;
+                                                }
+                                                else
+                                                {
+                                                    return _P54;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 21)
+                                        if (j < 57)
                                         {
-                                            return _P20;
+                                            if (j < 56)
+                                            {
+                                                return _P55;
+                                            }
+                                            else
+                                            {
+                                                return _P56;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P21;
+                                            if (j < 58)
+                                            {
+                                                return _P57;
+                                            }
+                                            else
+                                            {
+                                                if (j < 59)
+                                                {
+                                                    return _P58;
+                                                }
+                                                else
+                                                {
+                                                    return _P59;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
                             else
                             {
-                                if (j < 26)
+                                if (j < 70)
                                 {
-                                    if (j < 24)
+                                    if (j < 65)
                                     {
-                                        if (j < 23)
+                                        if (j < 62)
                                         {
-                                            return _P22;
+                                            if (j < 61)
+                                            {
+                                                return _P60;
+                                            }
+                                            else
+                                            {
+                                                return _P61;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P23;
+                                            if (j < 63)
+                                            {
+                                                return _P62;
+                                            }
+                                            else
+                                            {
+                                                if (j < 64)
+                                                {
+                                                    return _P63;
+                                                }
+                                                else
+                                                {
+                                                    return _P64;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 25)
+                                        if (j < 67)
                                         {
-                                            return _P24;
+                                            if (j < 66)
+                                            {
+                                                return _P65;
+                                            }
+                                            else
+                                            {
+                                                return _P66;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P25;
+                                            if (j < 68)
+                                            {
+                                                return _P67;
+                                            }
+                                            else
+                                            {
+                                                if (j < 69)
+                                                {
+                                                    return _P68;
+                                                }
+                                                else
+                                                {
+                                                    return _P69;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 28)
+                                    if (j < 75)
                                     {
-                                        if (j < 27)
+                                        if (j < 72)
                                         {
-                                            return _P26;
+                                            if (j < 71)
+                                            {
+                                                return _P70;
+                                            }
+                                            else
+                                            {
+                                                return _P71;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P27;
+                                            if (j < 73)
+                                            {
+                                                return _P72;
+                                            }
+                                            else
+                                            {
+                                                if (j < 74)
+                                                {
+                                                    return _P73;
+                                                }
+                                                else
+                                                {
+                                                    return _P74;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 29)
+                                        if (j < 77)
                                         {
-                                            return _P28;
+                                            if (j < 76)
+                                            {
+                                                return _P75;
+                                            }
+                                            else
+                                            {
+                                                return _P76;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P29;
+                                            if (j < 78)
+                                            {
+                                                return _P77;
+                                            }
+                                            else
+                                            {
+                                                if (j < 79)
+                                                {
+                                                    return _P78;
+                                                }
+                                                else
+                                                {
+                                                    return _P79;
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -508,103 +1258,278 @@ Shader "!_Nyrex/Avatar/ArmChat"
                     }
                     else
                     {
-                        if (j < 45)
+                        if (j < 120)
                         {
-                            if (j < 37)
+                            if (j < 100)
                             {
-                                if (j < 33)
+                                if (j < 90)
                                 {
-                                    if (j < 31)
+                                    if (j < 85)
                                     {
-                                        return _P30;
-                                    }
-                                    else
-                                    {
-                                        if (j < 32)
+                                        if (j < 82)
                                         {
-                                            return _P31;
+                                            if (j < 81)
+                                            {
+                                                return _P80;
+                                            }
+                                            else
+                                            {
+                                                return _P81;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P32;
+                                            if (j < 83)
+                                            {
+                                                return _P82;
+                                            }
+                                            else
+                                            {
+                                                if (j < 84)
+                                                {
+                                                    return _P83;
+                                                }
+                                                else
+                                                {
+                                                    return _P84;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 87)
+                                        {
+                                            if (j < 86)
+                                            {
+                                                return _P85;
+                                            }
+                                            else
+                                            {
+                                                return _P86;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            if (j < 88)
+                                            {
+                                                return _P87;
+                                            }
+                                            else
+                                            {
+                                                if (j < 89)
+                                                {
+                                                    return _P88;
+                                                }
+                                                else
+                                                {
+                                                    return _P89;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 35)
+                                    if (j < 95)
                                     {
-                                        if (j < 34)
+                                        if (j < 92)
                                         {
-                                            return _P33;
+                                            if (j < 91)
+                                            {
+                                                return _P90;
+                                            }
+                                            else
+                                            {
+                                                return _P91;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P34;
+                                            if (j < 93)
+                                            {
+                                                return _P92;
+                                            }
+                                            else
+                                            {
+                                                if (j < 94)
+                                                {
+                                                    return _P93;
+                                                }
+                                                else
+                                                {
+                                                    return _P94;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 36)
+                                        if (j < 97)
                                         {
-                                            return _P35;
+                                            if (j < 96)
+                                            {
+                                                return _P95;
+                                            }
+                                            else
+                                            {
+                                                return _P96;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P36;
+                                            if (j < 98)
+                                            {
+                                                return _P97;
+                                            }
+                                            else
+                                            {
+                                                if (j < 99)
+                                                {
+                                                    return _P98;
+                                                }
+                                                else
+                                                {
+                                                    return _P99;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
                             else
                             {
-                                if (j < 41)
+                                if (j < 110)
                                 {
-                                    if (j < 39)
+                                    if (j < 105)
                                     {
-                                        if (j < 38)
+                                        if (j < 102)
                                         {
-                                            return _P37;
+                                            if (j < 101)
+                                            {
+                                                return _P100;
+                                            }
+                                            else
+                                            {
+                                                return _P101;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P38;
+                                            if (j < 103)
+                                            {
+                                                return _P102;
+                                            }
+                                            else
+                                            {
+                                                if (j < 104)
+                                                {
+                                                    return _P103;
+                                                }
+                                                else
+                                                {
+                                                    return _P104;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 40)
+                                        if (j < 107)
                                         {
-                                            return _P39;
+                                            if (j < 106)
+                                            {
+                                                return _P105;
+                                            }
+                                            else
+                                            {
+                                                return _P106;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P40;
+                                            if (j < 108)
+                                            {
+                                                return _P107;
+                                            }
+                                            else
+                                            {
+                                                if (j < 109)
+                                                {
+                                                    return _P108;
+                                                }
+                                                else
+                                                {
+                                                    return _P109;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 43)
+                                    if (j < 115)
                                     {
-                                        if (j < 42)
+                                        if (j < 112)
                                         {
-                                            return _P41;
+                                            if (j < 111)
+                                            {
+                                                return _P110;
+                                            }
+                                            else
+                                            {
+                                                return _P111;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P42;
+                                            if (j < 113)
+                                            {
+                                                return _P112;
+                                            }
+                                            else
+                                            {
+                                                if (j < 114)
+                                                {
+                                                    return _P113;
+                                                }
+                                                else
+                                                {
+                                                    return _P114;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 44)
+                                        if (j < 117)
                                         {
-                                            return _P43;
+                                            if (j < 116)
+                                            {
+                                                return _P115;
+                                            }
+                                            else
+                                            {
+                                                return _P116;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P44;
+                                            if (j < 118)
+                                            {
+                                                return _P117;
+                                            }
+                                            else
+                                            {
+                                                if (j < 119)
+                                                {
+                                                    return _P118;
+                                                }
+                                                else
+                                                {
+                                                    return _P119;
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -612,101 +1537,276 @@ Shader "!_Nyrex/Avatar/ArmChat"
                         }
                         else
                         {
-                            if (j < 52)
+                            if (j < 140)
                             {
-                                if (j < 48)
+                                if (j < 130)
                                 {
-                                    if (j < 46)
+                                    if (j < 125)
                                     {
-                                        return _P45;
-                                    }
-                                    else
-                                    {
-                                        if (j < 47)
+                                        if (j < 122)
                                         {
-                                            return _P46;
+                                            if (j < 121)
+                                            {
+                                                return _P120;
+                                            }
+                                            else
+                                            {
+                                                return _P121;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P47;
+                                            if (j < 123)
+                                            {
+                                                return _P122;
+                                            }
+                                            else
+                                            {
+                                                if (j < 124)
+                                                {
+                                                    return _P123;
+                                                }
+                                                else
+                                                {
+                                                    return _P124;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 127)
+                                        {
+                                            if (j < 126)
+                                            {
+                                                return _P125;
+                                            }
+                                            else
+                                            {
+                                                return _P126;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            if (j < 128)
+                                            {
+                                                return _P127;
+                                            }
+                                            else
+                                            {
+                                                if (j < 129)
+                                                {
+                                                    return _P128;
+                                                }
+                                                else
+                                                {
+                                                    return _P129;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 50)
+                                    if (j < 135)
                                     {
-                                        if (j < 49)
+                                        if (j < 132)
                                         {
-                                            return _P48;
+                                            if (j < 131)
+                                            {
+                                                return _P130;
+                                            }
+                                            else
+                                            {
+                                                return _P131;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P49;
+                                            if (j < 133)
+                                            {
+                                                return _P132;
+                                            }
+                                            else
+                                            {
+                                                if (j < 134)
+                                                {
+                                                    return _P133;
+                                                }
+                                                else
+                                                {
+                                                    return _P134;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 51)
+                                        if (j < 137)
                                         {
-                                            return _P50;
+                                            if (j < 136)
+                                            {
+                                                return _P135;
+                                            }
+                                            else
+                                            {
+                                                return _P136;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P51;
+                                            if (j < 138)
+                                            {
+                                                return _P137;
+                                            }
+                                            else
+                                            {
+                                                if (j < 139)
+                                                {
+                                                    return _P138;
+                                                }
+                                                else
+                                                {
+                                                    return _P139;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
                             else
                             {
-                                if (j < 56)
+                                if (j < 150)
                                 {
-                                    if (j < 54)
+                                    if (j < 145)
                                     {
-                                        if (j < 53)
+                                        if (j < 142)
                                         {
-                                            return _P52;
+                                            if (j < 141)
+                                            {
+                                                return _P140;
+                                            }
+                                            else
+                                            {
+                                                return _P141;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P53;
+                                            if (j < 143)
+                                            {
+                                                return _P142;
+                                            }
+                                            else
+                                            {
+                                                if (j < 144)
+                                                {
+                                                    return _P143;
+                                                }
+                                                else
+                                                {
+                                                    return _P144;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 55)
+                                        if (j < 147)
                                         {
-                                            return _P54;
+                                            if (j < 146)
+                                            {
+                                                return _P145;
+                                            }
+                                            else
+                                            {
+                                                return _P146;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P55;
+                                            if (j < 148)
+                                            {
+                                                return _P147;
+                                            }
+                                            else
+                                            {
+                                                if (j < 149)
+                                                {
+                                                    return _P148;
+                                                }
+                                                else
+                                                {
+                                                    return _P149;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 58)
+                                    if (j < 155)
                                     {
-                                        if (j < 57)
+                                        if (j < 152)
                                         {
-                                            return _P56;
+                                            if (j < 151)
+                                            {
+                                                return _P150;
+                                            }
+                                            else
+                                            {
+                                                return _P151;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P57;
+                                            if (j < 153)
+                                            {
+                                                return _P152;
+                                            }
+                                            else
+                                            {
+                                                if (j < 154)
+                                                {
+                                                    return _P153;
+                                                }
+                                                else
+                                                {
+                                                    return _P154;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 59)
+                                        if (j < 157)
                                         {
-                                            return _P58;
+                                            if (j < 156)
+                                            {
+                                                return _P155;
+                                            }
+                                            else
+                                            {
+                                                return _P156;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P59;
+                                            if (j < 158)
+                                            {
+                                                return _P157;
+                                            }
+                                            else
+                                            {
+                                                if (j < 159)
+                                                {
+                                                    return _P158;
+                                                }
+                                                else
+                                                {
+                                                    return _P159;
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -716,105 +1816,280 @@ Shader "!_Nyrex/Avatar/ArmChat"
                 }
                 else
                 {
-                    if (j < 90)
+                    if (j < 240)
                     {
-                        if (j < 75)
+                        if (j < 200)
                         {
-                            if (j < 67)
+                            if (j < 180)
                             {
-                                if (j < 63)
+                                if (j < 170)
                                 {
-                                    if (j < 61)
+                                    if (j < 165)
                                     {
-                                        return _P60;
-                                    }
-                                    else
-                                    {
-                                        if (j < 62)
+                                        if (j < 162)
                                         {
-                                            return _P61;
+                                            if (j < 161)
+                                            {
+                                                return _P160;
+                                            }
+                                            else
+                                            {
+                                                return _P161;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P62;
+                                            if (j < 163)
+                                            {
+                                                return _P162;
+                                            }
+                                            else
+                                            {
+                                                if (j < 164)
+                                                {
+                                                    return _P163;
+                                                }
+                                                else
+                                                {
+                                                    return _P164;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 167)
+                                        {
+                                            if (j < 166)
+                                            {
+                                                return _P165;
+                                            }
+                                            else
+                                            {
+                                                return _P166;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            if (j < 168)
+                                            {
+                                                return _P167;
+                                            }
+                                            else
+                                            {
+                                                if (j < 169)
+                                                {
+                                                    return _P168;
+                                                }
+                                                else
+                                                {
+                                                    return _P169;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 65)
+                                    if (j < 175)
                                     {
-                                        if (j < 64)
+                                        if (j < 172)
                                         {
-                                            return _P63;
+                                            if (j < 171)
+                                            {
+                                                return _P170;
+                                            }
+                                            else
+                                            {
+                                                return _P171;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P64;
+                                            if (j < 173)
+                                            {
+                                                return _P172;
+                                            }
+                                            else
+                                            {
+                                                if (j < 174)
+                                                {
+                                                    return _P173;
+                                                }
+                                                else
+                                                {
+                                                    return _P174;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 66)
+                                        if (j < 177)
                                         {
-                                            return _P65;
+                                            if (j < 176)
+                                            {
+                                                return _P175;
+                                            }
+                                            else
+                                            {
+                                                return _P176;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P66;
+                                            if (j < 178)
+                                            {
+                                                return _P177;
+                                            }
+                                            else
+                                            {
+                                                if (j < 179)
+                                                {
+                                                    return _P178;
+                                                }
+                                                else
+                                                {
+                                                    return _P179;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
                             else
                             {
-                                if (j < 71)
+                                if (j < 190)
                                 {
-                                    if (j < 69)
+                                    if (j < 185)
                                     {
-                                        if (j < 68)
+                                        if (j < 182)
                                         {
-                                            return _P67;
+                                            if (j < 181)
+                                            {
+                                                return _P180;
+                                            }
+                                            else
+                                            {
+                                                return _P181;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P68;
+                                            if (j < 183)
+                                            {
+                                                return _P182;
+                                            }
+                                            else
+                                            {
+                                                if (j < 184)
+                                                {
+                                                    return _P183;
+                                                }
+                                                else
+                                                {
+                                                    return _P184;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 70)
+                                        if (j < 187)
                                         {
-                                            return _P69;
+                                            if (j < 186)
+                                            {
+                                                return _P185;
+                                            }
+                                            else
+                                            {
+                                                return _P186;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P70;
+                                            if (j < 188)
+                                            {
+                                                return _P187;
+                                            }
+                                            else
+                                            {
+                                                if (j < 189)
+                                                {
+                                                    return _P188;
+                                                }
+                                                else
+                                                {
+                                                    return _P189;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 73)
+                                    if (j < 195)
                                     {
-                                        if (j < 72)
+                                        if (j < 192)
                                         {
-                                            return _P71;
+                                            if (j < 191)
+                                            {
+                                                return _P190;
+                                            }
+                                            else
+                                            {
+                                                return _P191;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P72;
+                                            if (j < 193)
+                                            {
+                                                return _P192;
+                                            }
+                                            else
+                                            {
+                                                if (j < 194)
+                                                {
+                                                    return _P193;
+                                                }
+                                                else
+                                                {
+                                                    return _P194;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 74)
+                                        if (j < 197)
                                         {
-                                            return _P73;
+                                            if (j < 196)
+                                            {
+                                                return _P195;
+                                            }
+                                            else
+                                            {
+                                                return _P196;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P74;
+                                            if (j < 198)
+                                            {
+                                                return _P197;
+                                            }
+                                            else
+                                            {
+                                                if (j < 199)
+                                                {
+                                                    return _P198;
+                                                }
+                                                else
+                                                {
+                                                    return _P199;
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -822,101 +2097,276 @@ Shader "!_Nyrex/Avatar/ArmChat"
                         }
                         else
                         {
-                            if (j < 82)
+                            if (j < 220)
                             {
-                                if (j < 78)
+                                if (j < 210)
                                 {
-                                    if (j < 76)
+                                    if (j < 205)
                                     {
-                                        return _P75;
-                                    }
-                                    else
-                                    {
-                                        if (j < 77)
+                                        if (j < 202)
                                         {
-                                            return _P76;
+                                            if (j < 201)
+                                            {
+                                                return _P200;
+                                            }
+                                            else
+                                            {
+                                                return _P201;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P77;
+                                            if (j < 203)
+                                            {
+                                                return _P202;
+                                            }
+                                            else
+                                            {
+                                                if (j < 204)
+                                                {
+                                                    return _P203;
+                                                }
+                                                else
+                                                {
+                                                    return _P204;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 207)
+                                        {
+                                            if (j < 206)
+                                            {
+                                                return _P205;
+                                            }
+                                            else
+                                            {
+                                                return _P206;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            if (j < 208)
+                                            {
+                                                return _P207;
+                                            }
+                                            else
+                                            {
+                                                if (j < 209)
+                                                {
+                                                    return _P208;
+                                                }
+                                                else
+                                                {
+                                                    return _P209;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 80)
+                                    if (j < 215)
                                     {
-                                        if (j < 79)
+                                        if (j < 212)
                                         {
-                                            return _P78;
+                                            if (j < 211)
+                                            {
+                                                return _P210;
+                                            }
+                                            else
+                                            {
+                                                return _P211;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P79;
+                                            if (j < 213)
+                                            {
+                                                return _P212;
+                                            }
+                                            else
+                                            {
+                                                if (j < 214)
+                                                {
+                                                    return _P213;
+                                                }
+                                                else
+                                                {
+                                                    return _P214;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 81)
+                                        if (j < 217)
                                         {
-                                            return _P80;
+                                            if (j < 216)
+                                            {
+                                                return _P215;
+                                            }
+                                            else
+                                            {
+                                                return _P216;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P81;
+                                            if (j < 218)
+                                            {
+                                                return _P217;
+                                            }
+                                            else
+                                            {
+                                                if (j < 219)
+                                                {
+                                                    return _P218;
+                                                }
+                                                else
+                                                {
+                                                    return _P219;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
                             else
                             {
-                                if (j < 86)
+                                if (j < 230)
                                 {
-                                    if (j < 84)
+                                    if (j < 225)
                                     {
-                                        if (j < 83)
+                                        if (j < 222)
                                         {
-                                            return _P82;
+                                            if (j < 221)
+                                            {
+                                                return _P220;
+                                            }
+                                            else
+                                            {
+                                                return _P221;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P83;
+                                            if (j < 223)
+                                            {
+                                                return _P222;
+                                            }
+                                            else
+                                            {
+                                                if (j < 224)
+                                                {
+                                                    return _P223;
+                                                }
+                                                else
+                                                {
+                                                    return _P224;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 85)
+                                        if (j < 227)
                                         {
-                                            return _P84;
+                                            if (j < 226)
+                                            {
+                                                return _P225;
+                                            }
+                                            else
+                                            {
+                                                return _P226;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P85;
+                                            if (j < 228)
+                                            {
+                                                return _P227;
+                                            }
+                                            else
+                                            {
+                                                if (j < 229)
+                                                {
+                                                    return _P228;
+                                                }
+                                                else
+                                                {
+                                                    return _P229;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 88)
+                                    if (j < 235)
                                     {
-                                        if (j < 87)
+                                        if (j < 232)
                                         {
-                                            return _P86;
+                                            if (j < 231)
+                                            {
+                                                return _P230;
+                                            }
+                                            else
+                                            {
+                                                return _P231;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P87;
+                                            if (j < 233)
+                                            {
+                                                return _P232;
+                                            }
+                                            else
+                                            {
+                                                if (j < 234)
+                                                {
+                                                    return _P233;
+                                                }
+                                                else
+                                                {
+                                                    return _P234;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 89)
+                                        if (j < 237)
                                         {
-                                            return _P88;
+                                            if (j < 236)
+                                            {
+                                                return _P235;
+                                            }
+                                            else
+                                            {
+                                                return _P236;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P89;
+                                            if (j < 238)
+                                            {
+                                                return _P237;
+                                            }
+                                            else
+                                            {
+                                                if (j < 239)
+                                                {
+                                                    return _P238;
+                                                }
+                                                else
+                                                {
+                                                    return _P239;
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -925,103 +2375,278 @@ Shader "!_Nyrex/Avatar/ArmChat"
                     }
                     else
                     {
-                        if (j < 105)
+                        if (j < 280)
                         {
-                            if (j < 97)
+                            if (j < 260)
                             {
-                                if (j < 93)
+                                if (j < 250)
                                 {
-                                    if (j < 91)
+                                    if (j < 245)
                                     {
-                                        return _P90;
-                                    }
-                                    else
-                                    {
-                                        if (j < 92)
+                                        if (j < 242)
                                         {
-                                            return _P91;
+                                            if (j < 241)
+                                            {
+                                                return _P240;
+                                            }
+                                            else
+                                            {
+                                                return _P241;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P92;
+                                            if (j < 243)
+                                            {
+                                                return _P242;
+                                            }
+                                            else
+                                            {
+                                                if (j < 244)
+                                                {
+                                                    return _P243;
+                                                }
+                                                else
+                                                {
+                                                    return _P244;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 247)
+                                        {
+                                            if (j < 246)
+                                            {
+                                                return _P245;
+                                            }
+                                            else
+                                            {
+                                                return _P246;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            if (j < 248)
+                                            {
+                                                return _P247;
+                                            }
+                                            else
+                                            {
+                                                if (j < 249)
+                                                {
+                                                    return _P248;
+                                                }
+                                                else
+                                                {
+                                                    return _P249;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 95)
+                                    if (j < 255)
                                     {
-                                        if (j < 94)
+                                        if (j < 252)
                                         {
-                                            return _P93;
+                                            if (j < 251)
+                                            {
+                                                return _P250;
+                                            }
+                                            else
+                                            {
+                                                return _P251;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P94;
+                                            if (j < 253)
+                                            {
+                                                return _P252;
+                                            }
+                                            else
+                                            {
+                                                if (j < 254)
+                                                {
+                                                    return _P253;
+                                                }
+                                                else
+                                                {
+                                                    return _P254;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 96)
+                                        if (j < 257)
                                         {
-                                            return _P95;
+                                            if (j < 256)
+                                            {
+                                                return _P255;
+                                            }
+                                            else
+                                            {
+                                                return _P256;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P96;
+                                            if (j < 258)
+                                            {
+                                                return _P257;
+                                            }
+                                            else
+                                            {
+                                                if (j < 259)
+                                                {
+                                                    return _P258;
+                                                }
+                                                else
+                                                {
+                                                    return _P259;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
                             else
                             {
-                                if (j < 101)
+                                if (j < 270)
                                 {
-                                    if (j < 99)
+                                    if (j < 265)
                                     {
-                                        if (j < 98)
+                                        if (j < 262)
                                         {
-                                            return _P97;
+                                            if (j < 261)
+                                            {
+                                                return _P260;
+                                            }
+                                            else
+                                            {
+                                                return _P261;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P98;
+                                            if (j < 263)
+                                            {
+                                                return _P262;
+                                            }
+                                            else
+                                            {
+                                                if (j < 264)
+                                                {
+                                                    return _P263;
+                                                }
+                                                else
+                                                {
+                                                    return _P264;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 100)
+                                        if (j < 267)
                                         {
-                                            return _P99;
+                                            if (j < 266)
+                                            {
+                                                return _P265;
+                                            }
+                                            else
+                                            {
+                                                return _P266;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P100;
+                                            if (j < 268)
+                                            {
+                                                return _P267;
+                                            }
+                                            else
+                                            {
+                                                if (j < 269)
+                                                {
+                                                    return _P268;
+                                                }
+                                                else
+                                                {
+                                                    return _P269;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 103)
+                                    if (j < 275)
                                     {
-                                        if (j < 102)
+                                        if (j < 272)
                                         {
-                                            return _P101;
+                                            if (j < 271)
+                                            {
+                                                return _P270;
+                                            }
+                                            else
+                                            {
+                                                return _P271;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P102;
+                                            if (j < 273)
+                                            {
+                                                return _P272;
+                                            }
+                                            else
+                                            {
+                                                if (j < 274)
+                                                {
+                                                    return _P273;
+                                                }
+                                                else
+                                                {
+                                                    return _P274;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 104)
+                                        if (j < 277)
                                         {
-                                            return _P103;
+                                            if (j < 276)
+                                            {
+                                                return _P275;
+                                            }
+                                            else
+                                            {
+                                                return _P276;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P104;
+                                            if (j < 278)
+                                            {
+                                                return _P277;
+                                            }
+                                            else
+                                            {
+                                                if (j < 279)
+                                                {
+                                                    return _P278;
+                                                }
+                                                else
+                                                {
+                                                    return _P279;
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -1029,101 +2654,276 @@ Shader "!_Nyrex/Avatar/ArmChat"
                         }
                         else
                         {
-                            if (j < 112)
+                            if (j < 300)
                             {
-                                if (j < 108)
+                                if (j < 290)
                                 {
-                                    if (j < 106)
+                                    if (j < 285)
                                     {
-                                        return _P105;
-                                    }
-                                    else
-                                    {
-                                        if (j < 107)
+                                        if (j < 282)
                                         {
-                                            return _P106;
+                                            if (j < 281)
+                                            {
+                                                return _P280;
+                                            }
+                                            else
+                                            {
+                                                return _P281;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P107;
+                                            if (j < 283)
+                                            {
+                                                return _P282;
+                                            }
+                                            else
+                                            {
+                                                if (j < 284)
+                                                {
+                                                    return _P283;
+                                                }
+                                                else
+                                                {
+                                                    return _P284;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (j < 287)
+                                        {
+                                            if (j < 286)
+                                            {
+                                                return _P285;
+                                            }
+                                            else
+                                            {
+                                                return _P286;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            if (j < 288)
+                                            {
+                                                return _P287;
+                                            }
+                                            else
+                                            {
+                                                if (j < 289)
+                                                {
+                                                    return _P288;
+                                                }
+                                                else
+                                                {
+                                                    return _P289;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 110)
+                                    if (j < 295)
                                     {
-                                        if (j < 109)
+                                        if (j < 292)
                                         {
-                                            return _P108;
+                                            if (j < 291)
+                                            {
+                                                return _P290;
+                                            }
+                                            else
+                                            {
+                                                return _P291;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P109;
+                                            if (j < 293)
+                                            {
+                                                return _P292;
+                                            }
+                                            else
+                                            {
+                                                if (j < 294)
+                                                {
+                                                    return _P293;
+                                                }
+                                                else
+                                                {
+                                                    return _P294;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 111)
+                                        if (j < 297)
                                         {
-                                            return _P110;
+                                            if (j < 296)
+                                            {
+                                                return _P295;
+                                            }
+                                            else
+                                            {
+                                                return _P296;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P111;
+                                            if (j < 298)
+                                            {
+                                                return _P297;
+                                            }
+                                            else
+                                            {
+                                                if (j < 299)
+                                                {
+                                                    return _P298;
+                                                }
+                                                else
+                                                {
+                                                    return _P299;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
                             else
                             {
-                                if (j < 116)
+                                if (j < 310)
                                 {
-                                    if (j < 114)
+                                    if (j < 305)
                                     {
-                                        if (j < 113)
+                                        if (j < 302)
                                         {
-                                            return _P112;
+                                            if (j < 301)
+                                            {
+                                                return _P300;
+                                            }
+                                            else
+                                            {
+                                                return _P301;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P113;
+                                            if (j < 303)
+                                            {
+                                                return _P302;
+                                            }
+                                            else
+                                            {
+                                                if (j < 304)
+                                                {
+                                                    return _P303;
+                                                }
+                                                else
+                                                {
+                                                    return _P304;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 115)
+                                        if (j < 307)
                                         {
-                                            return _P114;
+                                            if (j < 306)
+                                            {
+                                                return _P305;
+                                            }
+                                            else
+                                            {
+                                                return _P306;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P115;
+                                            if (j < 308)
+                                            {
+                                                return _P307;
+                                            }
+                                            else
+                                            {
+                                                if (j < 309)
+                                                {
+                                                    return _P308;
+                                                }
+                                                else
+                                                {
+                                                    return _P309;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (j < 118)
+                                    if (j < 315)
                                     {
-                                        if (j < 117)
+                                        if (j < 312)
                                         {
-                                            return _P116;
+                                            if (j < 311)
+                                            {
+                                                return _P310;
+                                            }
+                                            else
+                                            {
+                                                return _P311;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P117;
+                                            if (j < 313)
+                                            {
+                                                return _P312;
+                                            }
+                                            else
+                                            {
+                                                if (j < 314)
+                                                {
+                                                    return _P313;
+                                                }
+                                                else
+                                                {
+                                                    return _P314;
+                                                }
+                                            }
                                         }
                                     }
                                     else
                                     {
-                                        if (j < 119)
+                                        if (j < 317)
                                         {
-                                            return _P118;
+                                            if (j < 316)
+                                            {
+                                                return _P315;
+                                            }
+                                            else
+                                            {
+                                                return _P316;
+                                            }
                                         }
                                         else
                                         {
-                                            return _P119;
+                                            if (j < 318)
+                                            {
+                                                return _P317;
+                                            }
+                                            else
+                                            {
+                                                if (j < 319)
+                                                {
+                                                    return _P318;
+                                                }
+                                                else
+                                                {
+                                                    return _P319;
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -1162,11 +2962,31 @@ Shader "!_Nyrex/Avatar/ArmChat"
                 return o;
             }
 
-            static const uint preview[120] =
+            static const uint preview[320] =
             {
-                0x000019, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
-                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x0e0926, 0x6d7241, 0x684300, 0x027461,
+                0x000059, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x1c094c, 0x6d7241, 0x684300, 0x027461,
                 0x696177, 0x6e6974, 0x660067, 0x00726f, 0x616863, 0x2e2e74, 0x00002e, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
                 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
                 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
                 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
@@ -1275,11 +3095,11 @@ Shader "!_Nyrex/Avatar/ArmChat"
                 float2 areaMin = float2(-areaW * 0.5, -areaH * 0.5);
                 float2 p = (q - areaMin) / float2(areaW, areaH);
 
-                int rows = cellCode(0);
+                int rows = cellCode(0) - 64;
                 if (rows < 12 || rows > 32)
                 {
                     showPreview = true;
-                    rows = cellCode(0);
+                    rows = cellCode(0) - 64;
                 }
                 int cols = (uint)(rows * 8 + 2) / 5u;
                 int textStart = rows * 2 + 1;
@@ -1306,7 +3126,7 @@ Shader "!_Nyrex/Avatar/ArmChat"
                     float2 cuv = frac(cellF);
 
                     int head = headAt(row);
-                    int marker = (head >> 9) & 15;
+                    int marker = (head >> 10) & 15;
                     float gy = (cuv.y - 0.5) * _LineSpacing + 0.5;
                     float3 accent = rowColor(marker);
 
@@ -1314,7 +3134,7 @@ Shader "!_Nyrex/Avatar/ArmChat"
                     {
                         if ((marker & 3) != 0)
                         {
-                            int nextMarker = row < rows - 1 ? headAt(row + 1) >> 9 : 0;
+                            int nextMarker = row < rows - 1 ? headAt(row + 1) >> 10 : 0;
                             float top = (marker & 4) != 0 ? -1.0 : 0.12;
                             float bottom = (nextMarker & 4) != 0 ? 2.0 : 0.88;
                             float bx = smoothstep(0.22 - w.x, 0.22 + w.x, cuv.x) * (1.0 - smoothstep(0.52 - w.x, 0.52 + w.x, cuv.x));
@@ -1325,14 +3145,14 @@ Shader "!_Nyrex/Avatar/ArmChat"
                     }
                     else if ((marker & 3) != 0 && gy >= 0.0 && gy <= 1.0)
                     {
-                        int pos = head & 511;
-                        int end = row < rows - 1 ? headAt(row + 1) & 511 : 360 - textStart;
+                        int pos = head & 1023;
+                        int end = row < rows - 1 ? headAt(row + 1) & 1023 : 960 - textStart;
                         int target = col - 1;
                         int x = 0;
                         int code = 0;
                         int info = 0;
                         int sub = -1;
-                        bool isAccent = (head & 8192) != 0;
+                        bool isAccent = (head & 16384) != 0;
                         int wordIndex = -1;
                         uint word = 0;
                         [loop] for (int n = 0; n < 52; n++)

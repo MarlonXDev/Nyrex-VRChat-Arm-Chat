@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0] - 2026-12-25
+- Fix: The chat stopped about halfway up the window because the space for the text was full
+- Changed: Almost three times as much space for text with 321 local parameters (before 121), they still cost no synced bits
+- Changed: The avatar needs the new Unity folder: press Install again and upload the avatar, older avatars only show the preview text with this version
+- New: `Placement.default.json` with a default placement on the arm for the first install
+- New: When the main menu of an avatar is full, the toggle goes into a submenu "More" together with the last entry, Remove puts it back
+- New: Without an own placement, the right arm uses the mirrored placement of the left arm and the other way round
+- Fix: FX controllers, parameters and menus from packages are copied into the project first, because changes there would get lost
+- Fix: Avatars without any playable layers get a complete layer list
+- Fix: Avatars with an Animator Override Controller as FX get a clear message instead of an empty FX
+
 ## [0.3.0] - 2026-12-25
 - New: Slider for the lines in the window (12 to 32) in the settings, it sets the text size right away without a new upload
 - Changed: The text is smaller, the window now has 25 lines of 39 characters by default at the same size (before 15 lines of 23)

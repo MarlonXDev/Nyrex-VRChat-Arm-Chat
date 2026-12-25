@@ -308,7 +308,7 @@ fn writer(state: Arc<Mutex<State>>, notify: Arc<Notify>, repaint: Arc<dyn Fn() +
                 break;
             }
             result = send(&sock, &addr, &param_packet(*j, *value));
-            if n % 20 == 19 {
+            if n % 80 == 79 {
                 std::thread::sleep(Duration::from_millis(2));
             }
         }
