@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.4.2] - 2026-12-25
+- New: After an update, Unity asks to update the avatar with one click, with or without the VRChat menu toggle
+- New: The upload stops with a message when Arm Chat on the avatar is still the old version
+
 ## [0.4.1] - 2026-12-25
 - New: The Unity installer has a "VRChat menu toggle" option; without it the window is only turned on and off in the program
 - Fix: Turning the window off now always turns off the whole object, before only the text could disappear while the panel stayed

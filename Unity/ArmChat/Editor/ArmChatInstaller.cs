@@ -5,10 +5,12 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 #if VRC_SDK_VRCSDK3
 using VRC.SDK3.Avatars.Components;
 using VRC.SDK3.Avatars.ScriptableObjects;
+using VRC.SDKBase.Editor.BuildPipeline;
 using LayerControl = VRC.SDK3.Avatars.Components.VRCAnimatorLayerControl;
 #endif
 
@@ -1018,5 +1020,91 @@ namespace NyrexFur.ArmChat
         }
 #endif
     }
+
+#if VRC_SDK_VRCSDK3
+    [InitializeOnLoad]
+    public static class ArmChatUpdateCheck
+    {
+        private const string AskedKey = "NyrexFur.ArmChat.Asked";
+
+        static ArmChatUpdateCheck()
+        {
+            EditorApplication.delayCall += Check;
+            EditorSceneManager.sceneOpened += (scene, mode) => EditorApplication.delayCall += Check;
+        }
+
+        public static Transform OutdatedPanel(VRCAvatarDescriptor d)
+        {
+            foreach (var renderer in d.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var mat = renderer.sharedMaterial;
+                if (renderer.transform.name != ArmChatInstaller.ObjectName || mat == null || mat.shader == null || mat.shader.name != ArmChatInstaller.ShaderName)
+                {
+                    continue;
+                }
+                if (!mat.HasProperty("_Installed") || mat.GetFloat("_Installed") < ArmChatInstaller.Params)
+                {
+                    return renderer.transform;
+                }
+            }
+            return null;
+        }
+
+        private static void Check()
+        {
+            if (Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                return;
+            }
+            foreach (var d in UnityEngine.Object.FindObjectsOfType<VRCAvatarDescriptor>(true))
+            {
+                var panel = OutdatedPanel(d);
+                string key = AskedKey + d.GetInstanceID();
+                if (panel == null || SessionState.GetBool(key, false))
+                {
+                    continue;
+                }
+                SessionState.SetBool(key, true);
+                int choice = EditorUtility.DisplayDialogComplex(
+                    "Arm Chat",
+                    "Arm Chat was updated, but the avatar \"" + d.gameObject.name + "\" still has the old version. Without this step no chat shows up.\n\n" +
+                    "Update the avatar now? Your placement stays. Upload the avatar afterwards.",
+                    "Update, with menu toggle", "Later", "Update, program only");
+                if (choice == 1)
+                {
+                    continue;
+                }
+                var animator = d.GetComponent<Animator>();
+                var right = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.RightLowerArm) : null;
+                bool left = right == null || !panel.IsChildOf(right);
+                EditorPrefs.SetBool(ArmChatInstaller.MenuTogglePref, choice == 0);
+                ArmChatInstaller.Install(d, left, choice == 0);
+            }
+        }
+    }
+
+    public class ArmChatUploadCheck : IVRCSDKPreprocessAvatarCallback
+    {
+        public int callbackOrder => -100000;
+
+        public bool OnPreprocessAvatar(GameObject avatarGameObject)
+        {
+            if (Application.isPlaying)
+            {
+                return true;
+            }
+            var d = avatarGameObject.GetComponent<VRCAvatarDescriptor>();
+            if (d == null || ArmChatUpdateCheck.OutdatedPanel(d) == null)
+            {
+                return true;
+            }
+            EditorUtility.DisplayDialog(
+                "Arm Chat",
+                "Upload stopped: Arm Chat on this avatar is still the old version.\n\nOpen Tools > NyrexFur > Arm Chat, press Install and upload again.",
+                "OK");
+            return false;
+        }
+    }
+#endif
 }
 #endif
