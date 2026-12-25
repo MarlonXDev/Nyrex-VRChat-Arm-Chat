@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0] - 2026-12-25
+- New: Slider for the lines in the window (12 to 32) in the settings, it sets the text size right away without a new upload
+- Changed: The text is smaller, the window now has 25 lines of 39 characters by default at the same size (before 15 lines of 23)
+- Changed: The preview text in Unity is built into the shader and shows as long as no chat data arrives
+- Changed: Text is sent compressed, so about 60 % more fits into the same 121 parameters
+- Changed: A message can use up to 10 lines by default (before 5)
+- Changed: The avatar needs the new Unity folder: press Install again and upload the avatar, older avatars show wrong characters with this version
+
 ## [0.2.5] - 2026-12-16
 - Changed: The shader is listed as `!_Nyrex/Avatar/ArmChat` in the shader selection
 

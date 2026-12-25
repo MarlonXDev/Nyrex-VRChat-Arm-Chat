@@ -1162,20 +1162,59 @@ Shader "!_Nyrex/Avatar/ArmChat"
                 return o;
             }
 
+            static const uint preview[120] =
+            {
+                0x000019, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x0e0926, 0x6d7241, 0x684300, 0x027461,
+                0x696177, 0x6e6974, 0x660067, 0x00726f, 0x616863, 0x2e2e74, 0x00002e, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000,
+                0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000
+            };
+
+            static bool showPreview = false;
+
+            uint wordAt(int j)
+            {
+                if (showPreview) return preview[j];
+                return (uint)round(packedAt(j));
+            }
+
             int cellCode(int index)
             {
-                uint n = (uint)round(packedAt(index / 3));
+                uint n = wordAt(index / 3);
                 return (int)((n >> (8u * (uint)(index % 3))) & 255u);
             }
 
-            bool isPillStart(int c)
+            static const uint dict[128] =
             {
-                return c == 1 || c == 2 || c == 3 || c == 129 || c == 130 || c == 131;
-            }
+                0x10003200, 0x20187200, 0x201a7200, 0x1000002c, 0x200b972e, 0x100014ba, 0x10000061, 0x10003161,
+                0x10003661, 0x201b3661, 0x100036e1, 0x10003761, 0x20003761, 0x20193761, 0x30193761, 0x10003961,
+                0x20003961, 0x100039e1, 0x200039e1, 0x301cf9e1, 0x10003a61, 0x10003ae1, 0x100032e2, 0x301a72e2,
+                0x200032e3, 0x10003463, 0x20003463, 0x10000064, 0x100032e4, 0x301bb2e4, 0x301cb2e4, 0x10000065,
+                0x100034e5, 0x201bb4e5, 0x301bb4e5, 0x10003665, 0x10003765, 0x20003765, 0x3c803765, 0x10003965,
+                0x20003965, 0x3c803965, 0x100039e5, 0x200039e5, 0x10000066, 0x301c8366, 0x10000067, 0x100032e7,
+                0x200032e7, 0x201bb2e7, 0x301bb2e7, 0x100030e8, 0x301d30e8, 0x100032e8, 0x200032e8, 0x100034e8,
+                0x10003968, 0x201a31e9, 0x301a31e9, 0x100032e9, 0x200032e9, 0x10003669, 0x10003769, 0x20003769,
+                0x3019f769, 0x200039e9, 0x301d39e9, 0x10003a69, 0x1000006b, 0x3ddbb0eb, 0x1000006c, 0x100032ec,
+                0x200032ec, 0x100034ec, 0x100037ec, 0x1000006d, 0x100030ed, 0x301d34ed, 0x1000006e, 0x100030ee,
+                0x2000326e, 0x100032ee, 0x3d18f4ee, 0x100037ee, 0x1000006f, 0x2000336f, 0x1000366f, 0x100036ef,
+                0x1000376f, 0x2000376f, 0x1000396f, 0x2000396f, 0x10003aef, 0x10000070, 0x10000072, 0x100030f2,
+                0x100032f2, 0x100034f2, 0x100037f2, 0x10000073, 0x201a31f3, 0x100032f3, 0x100034f3, 0x200037f3,
+                0x10003a73, 0x20003a73, 0x10000074, 0x100032f4, 0x200032f4, 0x301bb2f4, 0x301cb2f4, 0x10003474,
+                0x30197474, 0x100034f4, 0x200037f4, 0x10000075, 0x10003775, 0x30193775, 0x10003975, 0x100039f5,
+                0x200032f6, 0x201cb2f6, 0x301cf0f7, 0x201b32f7, 0x100034f7, 0x10000079, 0x301d77f9, 0x20003afa
+            };
 
-            bool isPlain(int c)
+            int headAt(int row)
             {
-                return c >= 4 && c < 127;
+                return cellCode(row * 2 + 1) | (cellCode(row * 2 + 2) << 8);
             }
 
             float3 pillColor(int kind, int number)
@@ -1236,7 +1275,15 @@ Shader "!_Nyrex/Avatar/ArmChat"
                 float2 areaMin = float2(-areaW * 0.5, -areaH * 0.5);
                 float2 p = (q - areaMin) / float2(areaW, areaH);
 
-                float2 cellF = float2(p.x, 1.0 - p.y) * float2(24.0, 15.0);
+                int rows = cellCode(0);
+                if (rows < 12 || rows > 32)
+                {
+                    showPreview = true;
+                    rows = cellCode(0);
+                }
+                int cols = (uint)(rows * 8 + 2) / 5u;
+                int textStart = rows * 2 + 1;
+                float2 cellF = float2(p.x, 1.0 - p.y) * float2(cols, rows);
                 float2 k = float2(1.0 / 16.0, -_LineSpacing / 8.0);
                 float2 dCX = ddx(cellF);
                 float2 dCY = ddy(cellF);
@@ -1254,18 +1301,20 @@ Shader "!_Nyrex/Avatar/ArmChat"
 
                 if (p.x >= 0.0 && p.x < 1.0 && p.y >= 0.0 && p.y < 1.0)
                 {
-                    int col = min((int)floor(cellF.x), 23);
-                    int row = min((int)floor(cellF.y), 14);
+                    int col = min((int)floor(cellF.x), cols - 1);
+                    int row = min((int)floor(cellF.y), rows - 1);
                     float2 cuv = frac(cellF);
 
-                    int marker = cellCode(row * 24);
+                    int head = headAt(row);
+                    int marker = (head >> 9) & 15;
+                    float gy = (cuv.y - 0.5) * _LineSpacing + 0.5;
                     float3 accent = rowColor(marker);
 
                     if (col == 0)
                     {
                         if ((marker & 3) != 0)
                         {
-                            int nextMarker = row < 14 ? cellCode((row + 1) * 24) : 0;
+                            int nextMarker = row < rows - 1 ? headAt(row + 1) >> 9 : 0;
                             float top = (marker & 4) != 0 ? -1.0 : 0.12;
                             float bottom = (nextMarker & 4) != 0 ? 2.0 : 0.88;
                             float bx = smoothstep(0.22 - w.x, 0.22 + w.x, cuv.x) * (1.0 - smoothstep(0.52 - w.x, 0.52 + w.x, cuv.x));
@@ -1274,67 +1323,83 @@ Shader "!_Nyrex/Avatar/ArmChat"
                             textC = accent;
                         }
                     }
-                    else
+                    else if ((marker & 3) != 0 && gy >= 0.0 && gy <= 1.0)
                     {
-                        int rowBase = row * 24;
-                        int code = cellCode(rowBase + col);
-                        int prev = cellCode(rowBase + col - 1);
-                        int pillStart = -1;
-                        if (isPillStart(code) && prev != 127)
+                        int pos = head & 511;
+                        int end = row < rows - 1 ? headAt(row + 1) & 511 : 360 - textStart;
+                        int target = col - 1;
+                        int x = 0;
+                        int code = 0;
+                        int info = 0;
+                        int sub = -1;
+                        bool isAccent = (head & 8192) != 0;
+                        int wordIndex = -1;
+                        uint word = 0;
+                        [loop] for (int n = 0; n < 52; n++)
                         {
-                            pillStart = col;
-                        }
-                        else if (isPlain(code))
-                        {
-                            [loop] for (int k = 1; k <= 4; k++)
+                            if (pos >= end || x > target) break;
+                            int at = pos + textStart;
+                            if (at / 3 != wordIndex)
                             {
-                                int cc = col - k;
-                                if (cc < 1) break;
-                                int ck = cellCode(rowBase + cc);
-                                int pk = cc > 1 ? cellCode(rowBase + cc - 1) : 0;
-                                if (isPillStart(ck) && pk != 127)
-                                {
-                                    pillStart = cc;
-                                    break;
-                                }
-                                if (!isPlain(ck)) break;
+                                wordIndex = at / 3;
+                                word = wordAt(wordIndex);
                             }
-                        }
-                        int icon = -1;
-                        float half = 0.0;
-                        if (code == 127 && col < 23)
-                        {
-                            icon = cellCode(row * 24 + col + 1);
-                        }
-                        else if (prev == 127 && col > 1)
-                        {
-                            icon = code;
-                            half = 1.0;
-                        }
-                        bool isAccent = code >= 128;
-                        int g = isAccent ? code - 128 : code;
-                        if (pillStart >= 0)
-                        {
-                            int kind = cellCode(rowBase + pillStart);
-                            int len = 0;
-                            [loop] for (int k2 = 1; k2 <= 4; k2++)
+                            code = (int)((word >> (8u * (uint)(at % 3))) & 255u);
+                            int span = 1;
+                            int bytes = 1;
+                            if (code == 1)
                             {
-                                if (pillStart + k2 > 23) break;
-                                if (!isPlain(cellCode(rowBase + pillStart + k2))) break;
-                                len = k2;
+                                info = cellCode(at + 1);
+                                span = 1 + (info & 15);
+                                bytes = 1 + span;
                             }
+                            else if (code == 127)
+                            {
+                                span = 2;
+                                bytes = 2;
+                            }
+                            else if (code >= 128)
+                            {
+                                span = (int)(dict[code - 128] >> 28) + 1;
+                            }
+                            else if (code == 2)
+                            {
+                                isAccent = false;
+                            }
+                            else if (code == 3)
+                            {
+                                isAccent = false;
+                                span = 0;
+                            }
+                            if (target < x + span)
+                            {
+                                sub = target - x;
+                                break;
+                            }
+                            x += span;
+                            pos += bytes;
+                        }
+                        int g = code;
+                        if (sub < 0) g = 0;
+                        else if (code == 2) g = 58;
+                        else if (code >= 128) g = (int)((dict[code - 128] >> (7u * (uint)sub)) & 127u);
+                        if (sub >= 0 && code == 1)
+                        {
+                            int kind = info >> 4;
+                            kind = kind < 3 ? kind + 1 : kind + 126;
+                            int len = info & 15;
+                            int textPos = pos + textStart + 2;
                             int number = 0;
                             if (kind == 1 && len >= 1)
                             {
-                                number = cellCode(rowBase + pillStart + 1) - 48;
-                                if (len >= 2) number = number * 10 + cellCode(rowBase + pillStart + 2) - 48;
+                                number = cellCode(textPos) - 48;
+                                if (len >= 2) number = number * 10 + cellCode(textPos + 1) - 48;
                             }
                             float ts = 0.66;
                             float cw = 0.5 * ts;
                             float pad = 0.07;
                             float iconW = 0.34;
-                            float gy = (cuv.y - 0.5) * _LineSpacing + 0.5;
-                            float px = (col - pillStart + cuv.x) * 0.5;
+                            float px = (sub + cuv.x) * 0.5;
                             float x0 = 0.03;
                             float pw = pad + iconW + 0.04 + len * cw + pad;
                             float aaP = max(max(w.x * 0.5, w.y * _LineSpacing), 1e-4);
@@ -1370,7 +1435,7 @@ Shader "!_Nyrex/Avatar/ArmChat"
                             float glyphA = 0.0;
                             if (px >= tx0 && ci >= 0 && ci < len)
                             {
-                                int gc = cellCode(rowBase + pillStart + 1 + ci);
+                                int gc = cellCode(textPos + ci);
                                 float lx = (px - tx0 - ci * cw) / cw;
                                 float ly = (gy - 0.5) / ts + 0.5;
                                 if (ly >= 0.0 && ly <= 1.0)
@@ -1387,9 +1452,10 @@ Shader "!_Nyrex/Avatar/ArmChat"
                             textA = max(iconA, glyphA) * pillA;
                             textC = iconA > glyphA ? pillIconColor(kind, number) : txtColor;
                         }
-                        else if (icon >= 0)
+                        else if (sub >= 0 && code == 127)
                         {
-                            float2 iuv = float2((half + cuv.x) * 0.5, (cuv.y - 0.5) * _LineSpacing + 0.5);
+                            int icon = cellCode(pos + textStart + 1);
+                            float2 iuv = float2((sub + cuv.x) * 0.5, gy);
                             iuv = (iuv - 0.5) / 0.92 + 0.5;
                             if (iuv.x >= 0.0 && iuv.x <= 1.0 && iuv.y >= 0.0 && iuv.y <= 1.0)
                             {
@@ -1401,14 +1467,10 @@ Shader "!_Nyrex/Avatar/ArmChat"
                         }
                         else if (g > 3 && g != 32 && g < 127)
                         {
-                            float gy = (cuv.y - 0.5) * _LineSpacing + 0.5;
-                            if (gy >= 0.0 && gy <= 1.0)
-                            {
-                                float2 a = float2(((g % 16) + cuv.x) / 16.0, 1.0 - ((g / 16) + gy) / 8.0);
-                                float4 t = tex2Dgrad(_FontTex, a, gradX, gradY);
-                                textA = t.a;
-                                textC = isAccent ? accent : _TextColor.rgb;
-                            }
+                            float2 a = float2(((g % 16) + cuv.x) / 16.0, 1.0 - ((g / 16) + gy) / 8.0);
+                            float4 t = tex2Dgrad(_FontTex, a, gradX, gradY);
+                            textA = t.a;
+                            textC = isAccent ? accent : _TextColor.rgb;
                         }
                     }
                 }

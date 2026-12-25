@@ -64,6 +64,12 @@ const STRINGS: &[(&str, &str, &str)] = &[
     ("osc_sent", "last sent {n}s ago", "zuletzt gesendet vor {n}s"),
     ("osc_error", "error: {e}", "Fehler: {e}"),
     ("sec_display", "What the window shows", "Was im Fenster angezeigt wird"),
+    ("rows", "Lines in the window (text size)", "Zeilen im Fenster (Schriftgröße)"),
+    (
+        "rows_hint",
+        "More lines make the text smaller and show more messages, above about 25 hardly any more fit. Works right away, no new upload. Now {n} lines of {c} characters.",
+        "Mehr Zeilen machen die Schrift kleiner und zeigen mehr Nachrichten, ab etwa 25 passt kaum noch mehr rein. Wirkt sofort, ohne neuen Upload. Jetzt {n} Zeilen mit je {c} Zeichen.",
+    ),
     ("max_rows", "Lines per message, at most", "Höchstens so viele Zeilen pro Nachricht"),
     (
         "max_rows_hint",

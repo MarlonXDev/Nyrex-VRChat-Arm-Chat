@@ -2,6 +2,8 @@ use crate::i18n::Lang;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
+pub const WINDOW: u8 = 2;
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct Settings {
@@ -12,7 +14,9 @@ pub struct Settings {
     pub use_tiktok: bool,
     pub osc_host: String,
     pub osc_port: u16,
+    pub rows: usize,
     pub max_rows: usize,
+    pub window: u8,
     pub hide_commands: bool,
     pub show_icons: bool,
     pub show_emojis: bool,
@@ -38,7 +42,9 @@ impl Default for Settings {
             use_tiktok: true,
             osc_host: "127.0.0.1".into(),
             osc_port: 9000,
-            max_rows: 5,
+            rows: crate::layout::ROWS,
+            max_rows: 10,
+            window: WINDOW,
             hide_commands: true,
             show_icons: true,
             show_emojis: true,
@@ -70,8 +76,19 @@ fn path() -> Option<PathBuf> {
     Some(dirs::config_dir()?.join("NyrexArmChat").join("settings.json"))
 }
 
+fn parse(json: &str) -> Option<Settings> {
+    let raw: serde_json::Value = serde_json::from_str(json).ok()?;
+    let old = raw.get("window").is_none();
+    let mut s: Settings = serde_json::from_value(raw).ok()?;
+    if old && s.max_rows == 5 {
+        s.max_rows = Settings::default().max_rows;
+    }
+    s.rows = s.rows.clamp(crate::layout::ROWS_MIN, crate::layout::ROWS_MAX);
+    Some(s)
+}
+
 pub fn load() -> Settings {
-    path().and_then(|p| std::fs::read_to_string(p).ok()).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
+    path().and_then(|p| std::fs::read_to_string(p).ok()).and_then(|s| parse(&s)).unwrap_or_default()
 }
 
 pub fn save(s: &Settings) {
@@ -103,5 +120,12 @@ mod tests {
         assert_eq!(s.twitch_channel, "nyrexfur");
         assert_eq!(s.osc_port, 9000);
         assert_eq!(s.lang, Lang::En);
+    }
+
+    #[test]
+    fn old_default_line_limit_moves_up_once() {
+        assert_eq!(parse(r#"{"max_rows":5}"#).unwrap().max_rows, 10);
+        assert_eq!(parse(r#"{"max_rows":3}"#).unwrap().max_rows, 3);
+        assert_eq!(parse(r#"{"max_rows":5,"window":2}"#).unwrap().max_rows, 5);
     }
 }

@@ -11,10 +11,11 @@ use tokio::task::JoinHandle;
 
 use crate::charset;
 use crate::config::Settings;
-use crate::layout::{self, ChatMessage, Grid, Kind, Source, CELLS};
+use crate::layout::{self, ChatMessage, Grid, Kind, Source};
+use crate::pack::{self, Packed, BYTES};
 
 pub const PER_PARAM: usize = 3;
-pub const PARAMS: usize = CELLS / PER_PARAM;
+pub const PARAMS: usize = BYTES / PER_PARAM;
 pub const MAX_MESSAGES: usize = 40;
 pub const FULL_REFRESH: Duration = Duration::from_secs(20);
 pub const SETTLE: Duration = Duration::from_millis(80);
@@ -73,6 +74,7 @@ pub struct State {
 impl State {
     fn rebuild(&mut self) {
         let opts = layout::Opts {
+            rows: self.settings.rows,
             max_rows: self.settings.max_rows,
             lang: self.settings.lang,
             icons: self.settings.show_icons,
@@ -126,7 +128,7 @@ impl State {
                 return true;
             }
         }
-        let before = self.grid;
+        let before = self.grid.clone();
         self.rebuild();
         before != self.grid
     }
@@ -148,7 +150,7 @@ impl Hub {
             messages: VecDeque::new(),
             twitch: (ConnState::Off, Detail::None),
             tiktok: (ConnState::Off, Detail::None),
-            grid: [0; CELLS],
+            grid: Grid::new(layout::ROWS),
             osc_error: None,
             last_sent: None,
             resend: true,
@@ -233,8 +235,8 @@ async fn events(mut rx: UnboundedReceiver<Event>, state: Arc<Mutex<State>>, noti
     }
 }
 
-pub fn packed(grid: &Grid, j: usize) -> u32 {
-    let c = &grid[j * PER_PARAM..(j + 1) * PER_PARAM];
+pub fn packed(data: &Packed, j: usize) -> u32 {
+    let c = &data[j * PER_PARAM..(j + 1) * PER_PARAM];
     c[0] as u32 | (c[1] as u32) << 8 | (c[2] as u32) << 16
 }
 
@@ -255,8 +257,8 @@ fn send(sock: &UdpSocket, target: &str, p: &OscPacket) -> Result<(), String> {
     Ok(())
 }
 
-pub fn changed_params(grid: &Grid, sent: Option<&[u32; PARAMS]>) -> Vec<(usize, u32)> {
-    (0..PARAMS).map(|j| (j, packed(grid, j))).filter(|(j, v)| sent.map_or(true, |s| s[*j] != *v)).collect()
+pub fn changed_params(data: &Packed, sent: Option<&[u32; PARAMS]>) -> Vec<(usize, u32)> {
+    (0..PARAMS).map(|j| (j, packed(data, j))).filter(|(j, v)| sent.map_or(true, |s| s[*j] != *v)).collect()
 }
 
 fn writer(state: Arc<Mutex<State>>, notify: Arc<Notify>, repaint: Arc<dyn Fn() + Send + Sync>) {
@@ -287,7 +289,7 @@ fn writer(state: Arc<Mutex<State>>, notify: Arc<Notify>, repaint: Arc<dyn Fn() +
             st.resend = false;
             let v = (st.visible_dirty || full).then_some(st.visible);
             st.visible_dirty = false;
-            (st.grid, format!("{}:{}", st.settings.osc_host, st.settings.osc_port), full, v)
+            (st.grid.clone(), format!("{}:{}", st.settings.osc_host, st.settings.osc_port), full, v)
         };
         if full {
             sent = None;
@@ -297,7 +299,7 @@ fn writer(state: Arc<Mutex<State>>, notify: Arc<Notify>, repaint: Arc<dyn Fn() +
         if let Some(v) = visible {
             result = send(&sock, &addr, &visible_packet(v));
         }
-        let changes = changed_params(&grid, sent.as_ref());
+        let changes = changed_params(&pack::pack(&grid), sent.as_ref());
         if visible.is_some() || !changes.is_empty() {
             last_send = Instant::now();
         }
@@ -342,7 +344,7 @@ mod tests {
             messages: VecDeque::new(),
             twitch: (ConnState::Off, Detail::None),
             tiktok: (ConnState::Off, Detail::None),
-            grid: [0; CELLS],
+            grid: Grid::new(layout::ROWS),
             osc_error: None,
             last_sent: None,
             resend: false,
@@ -382,7 +384,7 @@ mod tests {
         assert_eq!(s.messages.len(), 2);
         assert!(s.apply(Event::ClearUser(Source::TikTok, "zoe".into())));
         assert!(s.messages.is_empty());
-        assert_eq!(s.grid, [0; CELLS]);
+        assert_eq!(s.grid, Grid::new(layout::ROWS));
     }
 
     #[test]
@@ -393,10 +395,10 @@ mod tests {
         let tx = UdpSocket::bind("127.0.0.1:0").unwrap();
         let mut s = st();
         s.apply(Event::Message(m(Source::Twitch, "1", "Kev", "hi")));
-        let changes = changed_params(&s.grid, None);
+        let data = pack::pack(&s.grid);
+        let changes = changed_params(&data, None);
         assert_eq!(changes.len(), PARAMS);
-        let row_start = (layout::ROWS - 1) * layout::COLS;
-        let (j, v) = changes[row_start / PER_PARAM];
+        let (j, v) = changes[pack::head_bytes(layout::ROWS) / PER_PARAM];
         send(&tx, &addr, &param_packet(j, v)).unwrap();
         let mut buf = [0u8; 256];
         let n = rx.recv(&mut buf).unwrap();
@@ -408,20 +410,23 @@ mod tests {
         let k = f * 16_777_216.0;
         assert_eq!(k.fract(), 0.0);
         assert_eq!(k as u32, v);
-        let mut decoded = [0u8; CELLS];
+        let mut decoded = [0u8; BYTES];
         for (j, v) in &changes {
             for b in 0..PER_PARAM {
                 decoded[j * PER_PARAM + b] = ((v >> (8 * b)) & 0xff) as u8;
             }
         }
-        assert_eq!(decoded, s.grid);
-        assert_eq!(decoded[row_start], layout::MARK_TWITCH);
-        assert_eq!(decoded[row_start + 1], b'K' + charset::ACCENT);
+        assert_eq!(decoded, data);
+        let grid = pack::unpack(&decoded);
+        assert_eq!(grid, s.grid);
+        let row_start = (layout::ROWS - 1) * layout::COLS;
+        assert_eq!(grid[row_start], layout::MARK_TWITCH);
+        assert_eq!(grid[row_start + 1], b'K' + charset::ACCENT);
         let mut sent = [0u32; PARAMS];
         for (j, v) in &changes {
             sent[*j] = *v;
         }
-        assert!(changed_params(&s.grid, Some(&sent)).is_empty());
+        assert!(changed_params(&data, Some(&sent)).is_empty());
     }
 
     #[test]

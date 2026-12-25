@@ -3,10 +3,12 @@
 mod app;
 mod charset;
 mod config;
+mod dict;
 mod hub;
 mod i18n;
 mod icons;
 mod layout;
+mod pack;
 mod tiktok;
 mod twitch;
 mod update;

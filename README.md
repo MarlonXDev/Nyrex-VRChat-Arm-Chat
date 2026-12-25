@@ -19,7 +19,7 @@ The program looks for a new version on start and every 30 minutes. A bar at the 
 
 The installer backs up your FX controller, parameters and menu to `Assets/NyrexFur/ArmChat/Generated/<Avatar>/Backup_...` first. **Remove** takes everything out again.
 
-The window shows 15 lines with 23 characters. All 121 parameters (`ArmChat_On` and `ArmChat_P0` to `ArmChat_P119`, three characters each) are local only and cost no synced bits. It works with Write Defaults on and off. VRChat allows 256 parameters in total, so the avatar needs room for 121 more. Only you and your own view or stream camera see the window, other players don't.
+The window shows 25 lines with 39 characters by default. The slider **Lines in the window** in the program settings changes that from 12 to 32 lines right away, without a new upload; more lines mean smaller text. The text is compressed, so rare characters, links and random letters take more room than normal chat and the oldest lines drop out earlier. Program and avatar have to match: after an update that changes the window, press **Install** again and upload the avatar. All 121 parameters (`ArmChat_On` and `ArmChat_P0` to `ArmChat_P119`) are local only and cost no synced bits. It works with Write Defaults on and off. VRChat allows 256 parameters in total, so the avatar needs room for 121 more. Only you and your own view or stream camera see the window, other players don't.
 
 If the avatar uses d4rk Avatar Optimizer, the installer puts the window on its exclusion list. Without that, the optimizer rewrites the window shader on upload and the text never changes.
 

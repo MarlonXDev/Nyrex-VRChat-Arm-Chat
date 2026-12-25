@@ -1,10 +1,14 @@
 use crate::charset::{self, Tok, ICON, PILL_LEVEL, PILL_RANK, PILL_TEAM, PILL_TEAM_OFF, SPACE};
 use crate::i18n::{t, tf, Lang};
 use crate::icons;
+use crate::pack;
 
-pub const COLS: usize = 24;
-pub const ROWS: usize = 15;
-pub const CELLS: usize = COLS * ROWS;
+pub const ROWS: usize = 25;
+pub const ROWS_MIN: usize = 12;
+pub const ROWS_MAX: usize = 32;
+#[cfg(test)]
+pub const COLS: usize = 40;
+#[cfg(test)]
 pub const TEXT_COLS: usize = COLS - 1;
 pub const NAME_MAX: usize = 12;
 pub const BADGES_MAX: usize = 2;
@@ -28,7 +32,40 @@ pub fn marker_event(m: u8) -> bool {
     m & MARK_EVENT != 0
 }
 
-pub type Grid = [u8; CELLS];
+pub fn cols_for(rows: usize) -> usize {
+    (rows * 8 + 2) / 5
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Grid {
+    pub rows: usize,
+    pub cols: usize,
+    cells: Vec<u8>,
+}
+
+impl Grid {
+    pub fn new(rows: usize) -> Self {
+        let rows = rows.clamp(ROWS_MIN, ROWS_MAX);
+        let cols = cols_for(rows);
+        Self { rows, cols, cells: vec![0; rows * cols] }
+    }
+
+    pub fn row(&self, r: usize) -> &[u8] {
+        &self.cells[r * self.cols..(r + 1) * self.cols]
+    }
+
+    pub fn row_mut(&mut self, r: usize) -> &mut [u8] {
+        &mut self.cells[r * self.cols..(r + 1) * self.cols]
+    }
+}
+
+impl<I: std::slice::SliceIndex<[u8]>> std::ops::Index<I> for Grid {
+    type Output = I::Output;
+
+    fn index(&self, i: I) -> &I::Output {
+        &self.cells[i]
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Source {
@@ -127,6 +164,7 @@ pub fn event_icon(kind: &Kind) -> Option<u8> {
 
 #[derive(Clone, Copy, Debug)]
 pub struct Opts {
+    pub rows: usize,
     pub max_rows: usize,
     pub lang: Lang,
     pub icons: bool,
@@ -136,7 +174,7 @@ pub struct Opts {
 impl Opts {
     #[cfg(test)]
     pub fn new(max_rows: usize, lang: Lang) -> Self {
-        Self { max_rows, lang, icons: true, emojis: true }
+        Self { rows: ROWS, max_rows, lang, icons: true, emojis: true }
     }
 }
 
@@ -210,6 +248,7 @@ fn name_tokens(msg: &ChatMessage, opts: &Opts, max: usize) -> Vec<Tok> {
 }
 
 fn tiktok_tokens(msg: &ChatMessage, opts: &Opts) -> Vec<Tok> {
+    let text_cols = cols_for(opts.rows) - 1;
     let mut icons_part: Vec<Tok> = Vec::new();
     let mut level: Vec<Tok> = Vec::new();
     let mut team: Vec<Tok> = Vec::new();
@@ -256,7 +295,7 @@ fn tiktok_tokens(msg: &ChatMessage, opts: &Opts) -> Vec<Tok> {
     };
     let mut header = build(&icons_part, &level, &team, &name, &rank);
     for step in 0..5 {
-        if width(&header) <= TEXT_COLS {
+        if width(&header) <= text_cols {
             break;
         }
         match step {
@@ -266,7 +305,7 @@ fn tiktok_tokens(msg: &ChatMessage, opts: &Opts) -> Vec<Tok> {
             2 => icons_part.clear(),
             3 => level.clear(),
             _ => {
-                let room = TEXT_COLS - (width(&header) - width(&name));
+                let room = text_cols - (width(&header) - width(&name));
                 name = name_tokens(msg, opts, room);
             }
         }
@@ -280,7 +319,7 @@ fn tiktok_tokens(msg: &ChatMessage, opts: &Opts) -> Vec<Tok> {
     header
 }
 
-fn wrap(flat: &[Tok], max_rows: usize) -> Vec<Vec<Tok>> {
+fn wrap(flat: &[Tok], max_rows: usize, text_cols: usize) -> Vec<Vec<Tok>> {
     let mut rows: Vec<Vec<Tok>> = Vec::new();
     let mut cur: Vec<Tok> = Vec::new();
     for &tok in flat {
@@ -291,7 +330,7 @@ fn wrap(flat: &[Tok], max_rows: usize) -> Vec<Vec<Tok>> {
             rows.push(std::mem::take(&mut cur));
             continue;
         }
-        if width(&cur) + tok.width() > TEXT_COLS {
+        if width(&cur) + tok.width() > text_cols {
             while cur.last() == Some(&SPACE) {
                 cur.pop();
             }
@@ -311,7 +350,7 @@ fn wrap(flat: &[Tok], max_rows: usize) -> Vec<Vec<Tok>> {
     if rows.len() > max_rows {
         rows.truncate(max_rows);
         let last = rows.last_mut().unwrap();
-        while width(last) > TEXT_COLS - 1 {
+        while width(last) > text_cols - 1 {
             last.pop();
         }
         while last.last() == Some(&SPACE) {
@@ -322,15 +361,16 @@ fn wrap(flat: &[Tok], max_rows: usize) -> Vec<Vec<Tok>> {
     rows
 }
 
-pub fn message_rows(msg: &ChatMessage, opts: &Opts) -> Vec<[u8; COLS]> {
+pub fn message_rows(msg: &ChatMessage, opts: &Opts) -> Vec<Vec<u8>> {
+    let cols = cols_for(opts.rows);
     let marker = msg.source.marker() | if msg.kind == Kind::Chat { 0 } else { MARK_EVENT };
     let flat = tokens(msg, opts);
     let extra = usize::from(flat.contains(&Tok::Break));
-    wrap(&flat, opts.max_rows.max(1) + extra)
+    wrap(&flat, opts.max_rows.max(1) + extra, cols - 1)
         .into_iter()
         .enumerate()
         .map(|(i, r)| {
-            let mut row = [0u8; COLS];
+            let mut row = vec![0u8; cols];
             row[0] = if i == 0 { marker } else { marker | MARK_CONT };
             let mut c = 1;
             for tok in r {
@@ -356,31 +396,30 @@ pub fn build_grid<'a, I>(messages: I, opts: &Opts) -> Grid
 where
     I: DoubleEndedIterator<Item = &'a ChatMessage>,
 {
-    let mut rows: Vec<[u8; COLS]> = Vec::new();
-    for msg in messages.rev() {
-        let mut r = message_rows(msg, opts);
-        while let Some(row) = r.pop() {
-            rows.push(row);
-            if rows.len() == ROWS {
-                break;
+    let mut grid = Grid::new(opts.rows);
+    let opts = &Opts { rows: grid.rows, ..*opts };
+    let mut rows: Vec<Vec<u8>> = Vec::new();
+    let mut room = pack::text_bytes(grid.rows);
+    'fill: for msg in messages.rev() {
+        for row in message_rows(msg, opts).into_iter().rev() {
+            let cost = pack::encode_row(&row).0.len();
+            if rows.len() == grid.rows || cost > room {
+                break 'fill;
             }
-        }
-        if rows.len() == ROWS {
-            break;
+            room -= cost;
+            rows.push(row);
         }
     }
-    let mut grid = [0u8; CELLS];
-    let offset = ROWS - rows.len();
+    let offset = grid.rows - rows.len();
     for (k, row) in rows.iter().rev().enumerate() {
-        let r = offset + k;
-        grid[r * COLS..(r + 1) * COLS].copy_from_slice(row);
+        grid.row_mut(offset + k).copy_from_slice(row);
     }
     grid
 }
 
 #[cfg(test)]
 pub fn row_text(grid: &Grid, row: usize) -> String {
-    let cells = &grid[row * COLS + 1..(row + 1) * COLS];
+    let cells = &grid.row(row)[1..];
     let mut out = String::new();
     let mut i = 0;
     while i < cells.len() {
@@ -425,7 +464,10 @@ mod tests {
 
     #[test]
     fn fills_lines() {
-        let m = vec![msg("Lukas_VR", "yo der beat ist richtig krank heute, mach weiter so")];
+        let m = vec![msg(
+            "Lukas_VR",
+            "yo der beat ist richtig krank heute, mach weiter so und spiel den noch mal, der ist so gut dass alle tanzen",
+        )];
         let g = build_grid(m.iter(), &Opts::new(5, Lang::En));
         let lines: Vec<String> = (0..ROWS).map(|r| row_text(&g, r)).filter(|s| !s.is_empty()).collect();
         let n = lines.len();
@@ -437,7 +479,10 @@ mod tests {
         for l in &lines[..n - 1] {
             assert!(l.chars().count() >= TEXT_COLS - 1 && l.chars().count() <= TEXT_COLS);
         }
-        assert_eq!(squash(&lines.concat()), squash("Lukas_VR: yo der beat ist richtig krank heute, mach weiter so"));
+        assert_eq!(
+            squash(&lines.concat()),
+            squash("Lukas_VR: yo der beat ist richtig krank heute, mach weiter so und spiel den noch mal, der ist so gut dass alle tanzen")
+        );
     }
 
     #[test]
@@ -513,10 +558,10 @@ mod tests {
         let g = build_grid([m.clone()].iter(), &Opts::new(3, Lang::De));
         let r0 = ROWS - 2;
         assert_eq!(g[r0 * COLS], MARK_TIKTOK);
-        let row = &g[r0 * COLS + 1..r0 * COLS + 24];
+        let row = &g[r0 * COLS + 1..(r0 + 1) * COLS];
         assert_eq!(&row[..7], &[PILL_LEVEL, b'5', PILL_TEAM[1], b'W', b'i', b'l', b'd']);
         assert_eq!(row[7], b'P' + ACCENT);
-        assert_eq!(&row[19..23], &[0, PILL_RANK, b'1', 0]);
+        assert_eq!(&row[19..25], &[0, PILL_RANK, b'N', b'r', b'.', b'1']);
         assert_eq!(row_text(&g, ROWS - 1), "War tbh n versehen");
         assert_eq!(g[(ROWS - 1) * COLS], MARK_TIKTOK | MARK_CONT);
 
@@ -524,8 +569,8 @@ mod tests {
         m.badges = vec![icons::TT_MODERATOR];
         let g = build_grid([m.clone()].iter(), &Opts::new(3, Lang::De));
         let row = &g[r0 * COLS + 1..(r0 + 1) * COLS];
-        assert_eq!(&row[..5], &[ICON, icons::TT_MODERATOR, PILL_LEVEL, b'5', 0]);
-        assert!(!row.contains(&PILL_TEAM[1]));
+        assert_eq!(&row[..6], &[ICON, icons::TT_MODERATOR, PILL_LEVEL, b'5', PILL_TEAM[1], b'W']);
+        assert!(row.contains(&PILL_RANK));
 
         m.team.as_mut().unwrap().active = false;
         m.badges.clear();
@@ -537,27 +582,44 @@ mod tests {
     }
 
     #[test]
+    fn every_window_size_fits() {
+        for rows in ROWS_MIN..=ROWS_MAX {
+            let mut o = Opts::new(5, Lang::De);
+            o.rows = rows;
+            let mut m = ChatMessage::chat(Source::TikTok, None, "p".into(), "PlotGoneWild".into(), "War tbh n versehen 🔥".repeat(4));
+            m.level = 27;
+            m.rank = 1;
+            m.badges = vec![icons::TT_MODERATOR];
+            m.team = Some(Team { name: "Wild".into(), level: 2, active: true });
+            let g = build_grid([m].iter(), &o);
+            assert_eq!((g.rows, g.cols), (rows, cols_for(rows)));
+            assert_eq!(g.row(rows - 1)[0], MARK_TIKTOK | MARK_CONT);
+        }
+        assert_eq!(cols_for(ROWS), COLS);
+    }
+
+    #[test]
     fn events_have_gold_marker_and_phrase() {
-        let mut e = msg("Kev", "");
-        e.kind = Kind::Sub { months: 5, tier: "1000".into() };
+        let mut e = msg("Kevin_the_VJ", "");
+        e.kind = Kind::Sub { months: 555, tier: "1000".into() };
         let g = build_grid([e.clone()].iter(), &Opts::new(3, Lang::En));
         assert_eq!(
             squash(&format!("{}{}", row_text(&g, ROWS - 2), row_text(&g, ROWS - 1))),
-            squash(&format!("[{}]Kev subscribed for 5 months", icons::EV_SUB))
+            squash(&format!("[{}]Kevin_the_VJ subscribed for 555 months", icons::EV_SUB))
         );
         assert_eq!(g[(ROWS - 2) * COLS], MARK_TWITCH | MARK_EVENT);
         assert_eq!(g[(ROWS - 2) * COLS + 1], ICON);
         assert_eq!(g[(ROWS - 2) * COLS + 2], icons::EV_SUB);
-        assert_eq!(g[(ROWS - 2) * COLS + 8], b's' + ACCENT);
+        assert_eq!(g[(ROWS - 2) * COLS + 17], b's' + ACCENT);
         e.text = "hype!".into();
         let g = build_grid([e.clone()].iter(), &Opts::new(3, Lang::De));
         let all: Vec<String> = (0..ROWS).map(|r| row_text(&g, r)).filter(|s| !s.is_empty()).collect();
-        assert_eq!(squash(&all.concat()), squash(&format!("[{}]Kev abonniert seit 5 Monaten: hype!", icons::EV_SUB)));
+        assert_eq!(squash(&all.concat()), squash(&format!("[{}]Kevin_the_VJ abonniert seit 555 Monaten: hype!", icons::EV_SUB)));
         e.kind = Kind::Gift { name: "Rose".into(), count: 5 };
         e.source = Source::TikTok;
         e.text.clear();
         let g = build_grid([e].iter(), &Opts::new(3, Lang::En));
-        assert_eq!(row_text(&g, ROWS - 1), format!("[{}] Kev sent Rose x5", icons::EV_GIFT));
+        assert_eq!(row_text(&g, ROWS - 1), format!("[{}] Kevin_the_VJ sent Rose x5", icons::EV_GIFT));
         assert_eq!(g[(ROWS - 1) * COLS], MARK_TIKTOK | MARK_EVENT);
     }
 }

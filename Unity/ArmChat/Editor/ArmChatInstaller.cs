@@ -25,10 +25,11 @@ namespace NyrexFur.ArmChat
         public const string IconsName = "NyrexArmChat_Icons";
         public const string GeneratedRoot = "Assets/NyrexFur/ArmChat/Generated";
         public const string PlacementPath = "Assets/NyrexFur/ArmChat/Placement.json";
-        public const int Cols = 24;
-        public const int Rows = 15;
-        public const int Cells = Cols * Rows;
-        public const int Params = Cells / 3;
+        public const int Cols = 40;
+        public const int Rows = 25;
+        public const int Bytes = 360;
+        public const int Head = 1 + Rows * 2;
+        public const int Params = Bytes / 3;
         public const float PackScale = 16777216f;
         public const float LineSpacing = 1.25f;
         public const float Padding = 0.015f;
@@ -70,7 +71,7 @@ namespace NyrexFur.ArmChat
             EditorGUILayout.Space(6);
             EditorGUILayout.HelpBox(
                 "Adds a chat window to the forearm, with animations, FX layers, parameters and an \"Arm Chat\" toggle in the menu. " +
-                "All 81 parameters are local only and cost no synced bits. Works with Write Defaults on and off. FX, parameters and menu are backed up to " +
+                "All 121 parameters are local only and cost no synced bits. Works with Write Defaults on and off. FX, parameters and menu are backed up to " +
                 "Assets/NyrexFur/ArmChat/Generated before anything changes.",
                 MessageType.None);
         }
@@ -530,25 +531,23 @@ namespace NyrexFur.ArmChat
 
         private static int[] Placeholder()
         {
-            var codes = new int[Cells];
-            var first = new List<int> { 3 };
-            foreach (char c in "Arm Chat")
+            var codes = new int[Bytes];
+            codes[0] = Rows;
+            int pos = 0;
+            for (int row = Rows - 2; row < Rows; row++)
             {
-                first.Add(c == ' ' ? 128 : c + 128);
-            }
-            first.Add(':');
-            var second = new List<int> { 3 | 4 };
-            foreach (char c in "waiting for chat...")
-            {
-                second.Add(c == ' ' ? 0 : c);
-            }
-            for (int i = 0; i < first.Count && i < Cols; i++)
-            {
-                codes[(Rows - 2) * Cols + i] = first[i];
-            }
-            for (int i = 0; i < second.Count && i < Cols; i++)
-            {
-                codes[(Rows - 1) * Cols + i] = second[i];
+                bool title = row == Rows - 2;
+                int head = pos | 3 << 9 | (title ? 1 << 13 : 1 << 11);
+                codes[1 + row * 2] = head & 255;
+                codes[2 + row * 2] = head >> 8;
+                foreach (char c in title ? "Arm Chat" : "waiting for chat...")
+                {
+                    codes[Head + pos++] = c == ' ' ? 0 : c;
+                }
+                if (title)
+                {
+                    codes[Head + pos++] = 2;
+                }
             }
             var packed = new int[Params];
             for (int j = 0; j < Params; j++)

@@ -8,7 +8,7 @@ use crate::config::{self, Settings};
 use crate::hub::{ConnState, Detail, Event, Hub};
 use crate::i18n::{t, tf, Lang};
 use crate::icons;
-use crate::layout::{self, ChatMessage, Kind, Source, COLS, ROWS};
+use crate::layout::{self, ChatMessage, Kind, Source};
 use crate::update::{self, Updater};
 
 const TWITCH: Color32 = Color32::from_rgb(169, 112, 255);
@@ -290,23 +290,24 @@ fn icon_texture(ctx: &egui::Context) -> Option<egui::TextureHandle> {
 }
 
 fn preview(ui: &mut egui::Ui, grid: &layout::Grid, tex: Option<&egui::TextureHandle>) {
+    let (rows, cols) = (grid.rows, grid.cols);
     let full = ui.available_width();
-    let cell_h = ((full - 24.0) / COLS as f32 * 2.5).min(22.0);
+    let cell_h = ((full - 24.0) / cols as f32 * 2.5).min(22.0);
     let cell_w = cell_h / 2.5;
-    let width = cell_w * COLS as f32 + 24.0;
-    let height = cell_h * ROWS as f32 + 20.0;
+    let width = cell_w * cols as f32 + 24.0;
+    let height = cell_h * rows as f32 + 20.0;
     let (outer, _) = ui.allocate_exact_size(Vec2::new(full, height), egui::Sense::hover());
     let rect = Rect::from_center_size(outer.center(), Vec2::new(width, height));
     let p = ui.painter_at(rect);
     p.rect_filled(rect, CornerRadius::same(8), BG);
     let font = FontId::monospace(cell_w * 1.4);
     let origin = rect.min + Vec2::new(12.0, 10.0);
-    for r in 0..ROWS {
-        let marker = grid[r * COLS];
+    for r in 0..rows {
+        let marker = grid[r * cols];
         let accent = row_color(marker);
         let y = origin.y + r as f32 * cell_h;
         if marker != 0 {
-            let next_cont = r + 1 < ROWS && layout::marker_cont(grid[(r + 1) * COLS]);
+            let next_cont = r + 1 < rows && layout::marker_cont(grid[(r + 1) * cols]);
             let top = if layout::marker_cont(marker) { 0.0 } else { 0.15 };
             let bottom = if next_cont { 1.0 } else { 0.85 };
             let bar = Rect::from_min_max(
@@ -316,14 +317,14 @@ fn preview(ui: &mut egui::Ui, grid: &layout::Grid, tex: Option<&egui::TextureHan
             p.rect_filled(bar, CornerRadius::ZERO, accent);
         }
         let mut c = 1;
-        while c < COLS {
-            let code = grid[r * COLS + c];
+        while c < cols {
+            let code = grid[r * cols + c];
             c += 1;
             if is_pill(code) {
                 let start = c - 1;
                 let mut text = String::new();
-                while c < COLS && (4..ICON).contains(&grid[r * COLS + c]) && text.chars().count() < layout::PILL_TEXT_MAX {
-                    text.push(charset::decode_glyph(grid[r * COLS + c]));
+                while c < cols && (4..ICON).contains(&grid[r * cols + c]) && text.chars().count() < layout::PILL_TEXT_MAX {
+                    text.push(charset::decode_glyph(grid[r * cols + c]));
                     c += 1;
                 }
                 let number: u32 = if code == PILL_LEVEL { text.parse().unwrap_or(0) } else { 0 };
@@ -355,8 +356,8 @@ fn preview(ui: &mut egui::Ui, grid: &layout::Grid, tex: Option<&egui::TextureHan
                 p.text(Pos2::new(tx + 0.6, y + cell_h * 0.5), Align2::LEFT_CENTER, &text, small, tcolor);
                 continue;
             }
-            if code == ICON && c < COLS {
-                let index = grid[r * COLS + c] as f32;
+            if code == ICON && c < cols {
+                let index = grid[r * cols + c] as f32;
                 c += 1;
                 if let Some(tex) = tex {
                     let side = cell_w * 2.0 * 0.92;
@@ -421,7 +422,7 @@ impl eframe::App for ArmChatApp {
 
                 let (twitch_st, tiktok_st, grid, osc_error, last_sent) = {
                     let st = self.hub.state.lock().unwrap();
-                    (st.twitch.clone(), st.tiktok.clone(), st.grid, st.osc_error.clone(), st.last_sent)
+                    (st.twitch.clone(), st.tiktok.clone(), st.grid.clone(), st.osc_error.clone(), st.last_sent)
                 };
                 let connected = self.hub.connected();
 
@@ -555,8 +556,17 @@ impl eframe::App for ArmChatApp {
 
                 if self.tab == Tab::Settings {
                     section(ui, t(lang, "sec_display"));
-                    setting(ui, t(lang, "max_rows"), tf(lang, "max_rows_hint", &[("n", ROWS.to_string())]), |ui| {
-                        ui.add(egui::Slider::new(&mut self.edit.max_rows, 1..=ROWS));
+                    let cols = layout::cols_for(self.edit.rows) - 1;
+                    setting(
+                        ui,
+                        t(lang, "rows"),
+                        tf(lang, "rows_hint", &[("n", self.edit.rows.to_string()), ("c", cols.to_string())]),
+                        |ui| {
+                            ui.add(egui::Slider::new(&mut self.edit.rows, layout::ROWS_MIN..=layout::ROWS_MAX));
+                        },
+                    );
+                    setting(ui, t(lang, "max_rows"), tf(lang, "max_rows_hint", &[("n", self.edit.rows.to_string())]), |ui| {
+                        ui.add(egui::Slider::new(&mut self.edit.max_rows, 1..=layout::ROWS_MAX));
                     });
                     setting(ui, t(lang, "icons"), t(lang, "icons_hint"), |ui| {
                         ui.checkbox(&mut self.edit.show_icons, t(lang, "show"));
