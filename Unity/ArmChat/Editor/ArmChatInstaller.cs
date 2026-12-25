@@ -18,6 +18,9 @@ namespace NyrexFur.ArmChat
     {
         public const string Prefix = "ArmChat_";
         public const string ParamOn = "ArmChat_On";
+        public const string ParamMenu = "ArmChat_Menu";
+        public const string ParamAlways = "ArmChat_Always";
+        public const string MenuTogglePref = "NyrexFur.ArmChat.MenuToggle";
         public const string ParamPacked = "ArmChat_P";
         public const string ObjectName = "ArmChat";
         public const string ShaderName = "!_Nyrex/Avatar/ArmChat";
@@ -29,7 +32,6 @@ namespace NyrexFur.ArmChat
         public const int Cols = 40;
         public const int Rows = 25;
         public const int Bytes = 960;
-        public const int Head = 1 + Rows * 2;
         public const int Params = Bytes / 3;
         public const float PackScale = 16777216f;
         public const float LineSpacing = 1.25f;
@@ -38,12 +40,18 @@ namespace NyrexFur.ArmChat
 #if VRC_SDK_VRCSDK3
         private VRCAvatarDescriptor avatar;
         private int side;
+        private bool menuToggle = true;
+
+        private void OnEnable()
+        {
+            menuToggle = EditorPrefs.GetBool(MenuTogglePref, true);
+        }
 
         [MenuItem("Tools/NyrexFur/Arm Chat")]
         private static void Open()
         {
             var w = GetWindow<ArmChatInstaller>("Arm Chat");
-            w.minSize = new Vector2(360, 260);
+            w.minSize = new Vector2(360, 330);
         }
 
         private void OnGUI()
@@ -53,12 +61,23 @@ namespace NyrexFur.ArmChat
             EditorGUILayout.Space(4);
             avatar = (VRCAvatarDescriptor)EditorGUILayout.ObjectField("Avatar", avatar, typeof(VRCAvatarDescriptor), true);
             side = EditorGUILayout.Popup("Arm", side, new[] { "Left", "Right" });
+            EditorGUI.BeginChangeCheck();
+            menuToggle = EditorGUILayout.Toggle("VRChat menu toggle", menuToggle);
+            if (EditorGUI.EndChangeCheck())
+            {
+                EditorPrefs.SetBool(MenuTogglePref, menuToggle);
+            }
+            EditorGUILayout.HelpBox(
+                menuToggle
+                    ? "Adds an \"Arm Chat\" toggle to the VRChat menu. It turns the whole window on and off. The button in the program works too."
+                    : "No entry in the VRChat menu. The window is only turned on and off in the program.",
+                MessageType.None);
             EditorGUILayout.Space(6);
             using (new EditorGUI.DisabledScope(avatar == null))
             {
                 if (GUILayout.Button("Install", GUILayout.Height(28)))
                 {
-                    Install(avatar, side == 0);
+                    Install(avatar, side == 0, menuToggle);
                 }
                 if (GUILayout.Button("Remove"))
                 {
@@ -71,13 +90,13 @@ namespace NyrexFur.ArmChat
             }
             EditorGUILayout.Space(6);
             EditorGUILayout.HelpBox(
-                "Adds a chat window to the forearm, with animations, FX layers, parameters and an \"Arm Chat\" toggle in the menu. " +
-                "All 321 parameters are local only and cost no synced bits. Works with Write Defaults on and off. FX, parameters and menu are backed up to " +
+                "Adds a chat window to the forearm, with animations, FX layers, parameters and, if you want, a toggle in the menu. " +
+                "All parameters are local only and cost no synced bits. Works with Write Defaults on and off. FX, parameters and menu are backed up to " +
                 "Assets/NyrexFur/ArmChat/Generated before anything changes.",
                 MessageType.None);
         }
 
-        public static void Install(VRCAvatarDescriptor d, bool left)
+        public static void Install(VRCAvatarDescriptor d, bool left, bool withMenu)
         {
             var animator = d.GetComponent<Animator>();
             if (animator == null || !animator.isHuman)
@@ -162,7 +181,7 @@ namespace NyrexFur.ArmChat
 
             var fx = EnsureFx(d, folder);
             var parameters = EnsureParameters(d, folder);
-            var menu = EnsureMenu(d, folder);
+            var menu = withMenu ? EnsureMenu(d, folder) : null;
 
             var panel = CreatePanel(d, lower, hand, left, shader, font, icons, folder, placement);
             string path = AnimationUtility.CalculateTransformPath(panel.transform, d.transform);
@@ -170,9 +189,9 @@ namespace NyrexFur.ArmChat
             bool excluded = ExcludeFromOptimizers(d, panel.transform);
 
             var clips = CreateClips(path, folder);
-            AddToFx(d, fx, clips);
-            AddParameters(parameters);
-            bool moved = AddMenu(menu, folder);
+            AddToFx(d, fx, clips, withMenu);
+            AddParameters(parameters, withMenu);
+            bool moved = withMenu && AddMenu(menu, folder);
 
             PrefabUtility.RecordPrefabInstancePropertyModifications(d);
             EditorUtility.SetDirty(d);
@@ -183,6 +202,9 @@ namespace NyrexFur.ArmChat
             EditorGUIUtility.PingObject(panel);
 
             string msg = "Installed. The window is called \"" + ObjectName + "\" and sits on the forearm. Move, rotate and scale it there.";
+            msg += withMenu
+                ? "\n\nThe \"Arm Chat\" toggle in the VRChat menu turns the whole window on and off."
+                : "\n\nNo toggle in the VRChat menu. Turn the window on and off in the program.";
             if (moved)
             {
                 msg += "\n\nYour main menu was full. Its last entry and the Arm Chat toggle are now in the submenu \"More\". Remove puts it back.";
@@ -319,7 +341,7 @@ namespace NyrexFur.ArmChat
 
         private static bool IsToggle(VRCExpressionsMenu.Control c)
         {
-            return c != null && c.parameter != null && c.parameter.name == ParamOn;
+            return c != null && c.parameter != null && (c.parameter.name == ParamMenu || c.parameter.name == ParamOn);
         }
 
         private static VRCExpressionsMenu.Control SubMenuControl(VRCExpressionsMenu more)
@@ -589,7 +611,7 @@ namespace NyrexFur.ArmChat
             mat.SetTexture("_IconTex", icons);
             mat.SetFloat("_Padding", Padding);
             mat.SetFloat("_LineSpacing", LineSpacing);
-            SetPlaceholder(mat);
+            mat.SetFloat("_Installed", Params);
             AssetDatabase.CreateAsset(mat, folder + "/ArmChat.mat");
 
             var mr = go.GetComponent<MeshRenderer>();
@@ -605,46 +627,10 @@ namespace NyrexFur.ArmChat
             return go;
         }
 
-        private static int[] Placeholder()
-        {
-            var codes = new int[Bytes];
-            codes[0] = Rows + 64;
-            int pos = 0;
-            for (int row = Rows - 2; row < Rows; row++)
-            {
-                bool title = row == Rows - 2;
-                int head = pos | 3 << 10 | (title ? 1 << 14 : 1 << 12);
-                codes[1 + row * 2] = head & 255;
-                codes[2 + row * 2] = head >> 8;
-                foreach (char c in title ? "Arm Chat" : "waiting for chat...")
-                {
-                    codes[Head + pos++] = c == ' ' ? 0 : c;
-                }
-                if (title)
-                {
-                    codes[Head + pos++] = 2;
-                }
-            }
-            var packed = new int[Params];
-            for (int j = 0; j < Params; j++)
-            {
-                packed[j] = codes[j * 3] | codes[j * 3 + 1] << 8 | codes[j * 3 + 2] << 16;
-            }
-            return packed;
-        }
-
-        private static void SetPlaceholder(Material mat)
-        {
-            var packed = Placeholder();
-            for (int j = 0; j < Params; j++)
-            {
-                mat.SetFloat("_P" + j, packed[j]);
-            }
-        }
-
         private class Clips
         {
             public AnimationClip on;
+            public AnimationClip off;
             public AnimationClip[] low = new AnimationClip[Params];
             public AnimationClip[] high = new AnimationClip[Params];
         }
@@ -662,6 +648,9 @@ namespace NyrexFur.ArmChat
             c.on = Clip("ArmChat_On");
             c.on.SetCurve(path, typeof(GameObject), "m_IsActive", AnimationCurve.Constant(0f, 1f / 60f, 1f));
             AssetDatabase.CreateAsset(c.on, assetPath);
+            c.off = Clip("ArmChat_Off");
+            c.off.SetCurve(path, typeof(GameObject), "m_IsActive", AnimationCurve.Constant(0f, 1f / 60f, 0f));
+            AssetDatabase.AddObjectToAsset(c.off, assetPath);
 
             for (int j = 0; j < Params; j++)
             {
@@ -697,38 +686,48 @@ namespace NyrexFur.ArmChat
             return st;
         }
 
-        private static void AddToFx(VRCAvatarDescriptor d, AnimatorController fx, Clips clips)
+        private static BlendTree Switch(string fxPath, string name, string parameter, Motion low, Motion high)
         {
-            var placeholder = Placeholder();
+            var tree = new BlendTree
+            {
+                name = name,
+                blendType = BlendTreeType.Simple1D,
+                blendParameter = parameter,
+                useAutomaticThresholds = false,
+                hideFlags = HideFlags.HideInHierarchy
+            };
+            AssetDatabase.AddObjectToAsset(tree, fxPath);
+            tree.AddChild(low, 0f);
+            tree.AddChild(high, 1f);
+            return tree;
+        }
+
+        private static void AddToFx(VRCAvatarDescriptor d, AnimatorController fx, Clips clips, bool withMenu)
+        {
             fx.AddParameter(new AnimatorControllerParameter { name = ParamOn, type = AnimatorControllerParameterType.Float, defaultFloat = 0f });
+            fx.AddParameter(new AnimatorControllerParameter { name = ParamAlways, type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            if (withMenu)
+            {
+                fx.AddParameter(new AnimatorControllerParameter { name = ParamMenu, type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            }
             for (int j = 0; j < Params; j++)
             {
-                fx.AddParameter(new AnimatorControllerParameter { name = ParamPacked + j, type = AnimatorControllerParameterType.Float, defaultFloat = placeholder[j] / PackScale });
+                fx.AddParameter(new AnimatorControllerParameter { name = ParamPacked + j, type = AnimatorControllerParameterType.Float, defaultFloat = 0f });
             }
 
             string fxPath = AssetDatabase.GetAssetPath(fx);
             var root = new BlendTree { name = "ArmChat Window", blendType = BlendTreeType.Direct, hideFlags = HideFlags.HideInHierarchy };
             AssetDatabase.AddObjectToAsset(root, fxPath);
-            root.AddChild(clips.on);
+            Motion shown = withMenu ? Switch(fxPath, "ArmChat Menu", ParamMenu, clips.off, clips.on) : (Motion)clips.on;
+            root.AddChild(Switch(fxPath, "ArmChat Object", ParamOn, clips.off, shown));
             for (int j = 0; j < Params; j++)
             {
-                var tree = new BlendTree
-                {
-                    name = "ArmChat P" + j,
-                    blendType = BlendTreeType.Simple1D,
-                    blendParameter = ParamPacked + j,
-                    useAutomaticThresholds = false,
-                    hideFlags = HideFlags.HideInHierarchy
-                };
-                AssetDatabase.AddObjectToAsset(tree, fxPath);
-                tree.AddChild(clips.low[j], 0f);
-                tree.AddChild(clips.high[j], 1f);
-                root.AddChild(tree);
+                root.AddChild(Switch(fxPath, "ArmChat P" + j, ParamPacked + j, clips.low[j], clips.high[j]));
             }
             var children = root.children;
             for (int i = 0; i < children.Length; i++)
             {
-                children[i].directBlendParameter = ParamOn;
+                children[i].directBlendParameter = i == 0 ? ParamAlways : ParamOn;
             }
             root.children = children;
 
@@ -782,9 +781,8 @@ namespace NyrexFur.ArmChat
             }
         }
 
-        private static void AddParameters(VRCExpressionParameters ep)
+        private static void AddParameters(VRCExpressionParameters ep, bool withMenu)
         {
-            var placeholder = Placeholder();
             var list = (ep.parameters ?? new VRCExpressionParameters.Parameter[0]).ToList();
             list.Add(new VRCExpressionParameters.Parameter
             {
@@ -794,13 +792,24 @@ namespace NyrexFur.ArmChat
                 saved = false,
                 networkSynced = false
             });
+            if (withMenu)
+            {
+                list.Add(new VRCExpressionParameters.Parameter
+                {
+                    name = ParamMenu,
+                    valueType = VRCExpressionParameters.ValueType.Bool,
+                    defaultValue = 1f,
+                    saved = true,
+                    networkSynced = false
+                });
+            }
             for (int j = 0; j < Params; j++)
             {
                 list.Add(new VRCExpressionParameters.Parameter
                 {
                     name = ParamPacked + j,
                     valueType = VRCExpressionParameters.ValueType.Float,
-                    defaultValue = placeholder[j] / PackScale,
+                    defaultValue = 0f,
                     saved = false,
                     networkSynced = false
                 });
@@ -819,7 +828,7 @@ namespace NyrexFur.ArmChat
             {
                 name = "Arm Chat",
                 type = VRCExpressionsMenu.Control.ControlType.Toggle,
-                parameter = new VRCExpressionsMenu.Control.Parameter { name = ParamOn },
+                parameter = new VRCExpressionsMenu.Control.Parameter { name = ParamMenu },
                 value = 1f,
                 subParameters = new VRCExpressionsMenu.Control.Parameter[0],
                 labels = new VRCExpressionsMenu.Control.Label[0]

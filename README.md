@@ -13,13 +13,13 @@ The program looks for a new version on start and every 30 minutes. A bar at the 
 ## Unity
 
 1. Unpack `NyrexArmChat-Unity-x.y.z.zip` and copy the `ArmChat` folder anywhere under `Assets` in your avatar project. The setup also puts a copy next to the program.
-2. Open `Tools > NyrexFur > Arm Chat`, drop in your avatar, pick an arm and press **Install**.
+2. Open `Tools > NyrexFur > Arm Chat`, drop in your avatar, pick an arm, choose whether you want a toggle in the VRChat menu and press **Install**.
 3. The `ArmChat` object now stands upright on the forearm and faces you when you hold your arm like a watch. Move, rotate and scale it as you like. The width always follows the height so the text fits. When you press **Install** again, it keeps your placement and saves it to `Placement.default.json` in the `ArmChat` folder, which is used for the first install on other avatars.
 4. Upload the avatar.
 
 The installer backs up your FX controller, parameters and menu to `Assets/NyrexFur/ArmChat/Generated/<Avatar>/Backup_...` first. **Remove** takes everything out again. If the main menu is already full, the toggle goes into a submenu "More" together with the last entry. It works on any humanoid PC avatar; the window is not visible on Quest and Android.
 
-The window shows 25 lines with 39 characters by default. The slider **Lines in the window** in the program settings changes that from 12 to 32 lines right away, without a new upload; more lines mean smaller text. The text is compressed, so rare characters, links and random letters take more room than normal chat and the oldest lines drop out earlier. Program and avatar have to match: after an update that changes the window, press **Install** again and upload the avatar. All 321 parameters (`ArmChat_On` and `ArmChat_P0` to `ArmChat_P319`) are local only and cost no synced bits. It works with Write Defaults on and off. VRChat allows 8192 parameters in total, the limit of 256 only counts for synced ones. Only you and your own view or stream camera see the window, other players don't.
+The window shows 25 lines with 39 characters by default. The slider **Lines in the window** in the program settings changes that from 12 to 32 lines right away, without a new upload; more lines mean smaller text. The text is compressed, so rare characters, links and random letters take more room than normal chat and the oldest lines drop out earlier. Program and avatar have to match: after an update that changes the window, press **Install** again and upload the avatar. All 321 parameters (`ArmChat_On` and `ArmChat_P0` to `ArmChat_P319`, plus `ArmChat_Menu` with the menu toggle) are local only and cost no synced bits. It works with Write Defaults on and off. VRChat allows 8192 parameters in total, the limit of 256 only counts for synced ones. Only you and your own view or stream camera see the window, other players don't.
 
 If the avatar uses d4rk Avatar Optimizer, the installer puts the window on its exclusion list. Without that, the optimizer rewrites the window shader on upload and the text never changes.
 
@@ -27,7 +27,7 @@ If the avatar uses d4rk Avatar Optimizer, the installer puts the window on its e
 
 1. Turn on OSC: Action Menu > Options > OSC > Enabled.
 2. If you used the avatar with OSC before, press Action Menu > Options > OSC > **Reset Config** and reload the avatar, so VRChat knows the new parameters.
-3. Press **Connect** in the program. It turns the window on by itself, the **Arm Chat** toggle in your menu works too.
+3. Press **Connect** in the program. It turns the window on by itself, **Hide on arm** turns the whole window off. If you installed the **Arm Chat** toggle in your VRChat menu, it does the same; the window shows when both are on.
 
 ## Program
 

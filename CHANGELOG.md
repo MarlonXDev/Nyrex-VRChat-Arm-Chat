@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1] - 2026-12-25
+- New: The Unity installer has a "VRChat menu toggle" option; without it the window is only turned on and off in the program
+- Fix: Turning the window off now always turns off the whole object, before only the text could disappear while the panel stayed
+- Fix: The program no longer turns the window back on after it was turned off in the VRChat menu
+- New: The window says "Press Install in Unity, then upload" when only the shader was replaced, and "Update program or reset OSC config" when VRChat does not get all of the text
+- Changed: The menu toggle has its own local parameter `ArmChat_Menu`, it is on by default and saved between worlds
+
 ## [0.4.0] - 2026-12-25
 - Fix: The chat stopped about halfway up the window because the space for the text was full
 - Changed: Almost three times as much space for text with 321 local parameters (before 121), they still cost no synced bits

@@ -4,6 +4,7 @@ use crate::layout::{Grid, MARK_CONT, MARK_EVENT, PILL_TEXT_MAX};
 
 pub const BYTES: usize = 960;
 const FORMAT: u8 = 64;
+const COMPLETE: u8 = 165;
 
 const CODE_PILL: u8 = 1;
 const CODE_NAME_END: u8 = 2;
@@ -17,7 +18,7 @@ pub fn head_bytes(rows: usize) -> usize {
 }
 
 pub fn text_bytes(rows: usize) -> usize {
-    BYTES - head_bytes(rows)
+    BYTES - 1 - head_bytes(rows)
 }
 
 fn entry(i: usize) -> ([u8; 4], usize) {
@@ -97,13 +98,14 @@ pub fn pack(grid: &Grid) -> Packed {
     let mut out = [0u8; BYTES];
     let start = head_bytes(grid.rows);
     out[0] = grid.rows as u8 + FORMAT;
+    out[BYTES - 1] = COMPLETE;
     let mut pos = 0;
     for r in 0..grid.rows {
         let row = grid.row(r);
         let mut head = pos as u16;
         if row[0] != 0 {
             let (bytes, starts_accent) = encode_row(row);
-            if start + pos + bytes.len() > BYTES {
+            if start + pos + bytes.len() > BYTES - 1 {
                 break;
             }
             out[start + pos..start + pos + bytes.len()].copy_from_slice(&bytes);
@@ -224,6 +226,13 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn last_byte_marks_complete_data() {
+        for rows in [ROWS_MIN, ROWS, ROWS_MAX] {
+            assert_eq!(pack(&Grid::new(rows))[BYTES - 1], COMPLETE);
         }
     }
 
